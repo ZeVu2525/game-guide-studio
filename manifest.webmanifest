@@ -1,0 +1,14 @@
+{
+  "name": "ゲームガイドスタジオ",
+  "short_name": "ガイドスタジオ",
+  "description": "どのゲームでも使える攻略チャート。データはこのブラウザに残ります。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e151b",
+  "theme_color": "#0b2438",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

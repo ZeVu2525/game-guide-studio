@@ -1,0 +1,10 @@
+{
+  "name": "game-guide-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "どのゲームでも使える、ブラウザだけの攻略チャート作成ツール",
+  "scripts": {
+    "validate": "node validate-guide.js",
+    "test": "node test-guide.js"
+  }
+}

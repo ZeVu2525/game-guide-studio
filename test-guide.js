@@ -1,0 +1,1442 @@
+#!/usr/bin/env node
+"use strict";
+
+const assert = require("assert");
+const progress = require("./progress.js");
+const { loadGuide, validateGuide } = require("./validate-guide.js");
+
+const guide = loadGuide();
+const errors = validateGuide(guide);
+assert.deepStrictEqual(errors, [], errors.join("\n"));
+
+assert.strictEqual(guide.GAME.storage.state, "ggs-sample-state");
+assert.strictEqual(guide.GAME.storage.textEdits, "ggs-sample-text");
+assert.strictEqual(guide.GAME.storage.cardEdits, "ggs-sample-cards");
+assert.ok(!JSON.stringify(guide.GAME.storage).includes("ff7r"));
+assert.strictEqual(guide.GAME.cache, "game-guide-studio-v1");
+assert.strictEqual(progress.APP, "game-guide-studio");
+
+const fresh = progress.emptyState();
+assert.strictEqual(fresh.version, 1);
+assert.deepStrictEqual(fresh.checks, {});
+
+const kept = progress.normalizeState({
+  version: 9,
+  checks: { "ch01-01": true, "ch01-02": false, bad: 1, "": true },
+  updatedAt: "2026-11-21T00:00:00.000Z",
+  route: { "c1-01": true }
+});
+assert.deepStrictEqual(kept.checks, { "ch01-01": true });
+assert.strictEqual(kept.version, 1);
+assert.strictEqual(kept.updatedAt, "2026-11-21T00:00:00.000Z");
+
+assert.strictEqual(progress.acceptImport({ app: "xcde-guide", state: { checks: { "ch01-01": true } } }), null);
+assert.strictEqual(progress.acceptImport({ app: "ff7r-guide", state: { route: { "ch01-01": true } } }), null);
+assert.strictEqual(progress.acceptImport({ app: "other-guide", state: { checks: { a: true } } }), null);
+const imported = progress.acceptImport({
+  app: "ff7r-guide",
+  state: { checks: { "ch01-01": true, "hard-ch01-01": true, "quest-ex-01": false } }
+});
+assert.deepStrictEqual(imported.checks, { "ch01-01": true, "hard-ch01-01": true });
+
+const band = guide.GAME.flags.filter(flag => flag.band).map(flag => flag.id);
+const mainItems = guide.ROUTE.main.flatMap(row => row.items);
+const bandItem = mainItems.find(item => band.includes(item.flag));
+assert.ok(bandItem, "期限が1件以上ある");
+const before = progress.summarize(mainItems, {}, band);
+const after = progress.summarize(mainItems, { [bandItem.id]: true }, band);
+assert.ok(before.total >= 4);
+assert.strictEqual(after.done, 1);
+assert.strictEqual(after.openBand, before.openBand - 1);
+assert.ok(before.openBand > 0);
+
+for (const id of ["trophy", "item", "battle"]) {
+  const flag = guide.GAME.flags.find(item => item.id === id);
+  assert.ok(flag && flag.chip, id);
+  assert.ok(mainItems.some(item => item.flag === id || (item.flags || []).includes(id)), id);
+}
+assert.ok(!guide.GAME.flags.some(flag => flag.id === "tips" || flag.id === "missable"));
+assert.ok(!mainItems.some(item => item.flag === "tips" || item.flag === "missable"));
+assert.ok(mainItems.some(item => (item.flags || []).includes("trophy") && item.trophy === "ach-depart"));
+assert.ok(guide.CATALOGS.trophies.items.some(item => item.auto === "rest"));
+assert.ok(mainItems.some(item => JSON.stringify(item.blocks || []).includes("TIPS")));
+
+const meta = {
+  cardToTrophy: { "card-a": "trophy-one", "card-b": "trophy-one" },
+  trophyToCards: { "trophy-one": ["card-a", "card-b"] },
+  trophyIds: ["trophy-all", "trophy-one", "trophy-two"],
+  platinumId: "trophy-all"
+};
+let synced = progress.applyToggle({}, "card-a", true, meta);
+assert.strictEqual(synced["card-a"], true);
+assert.strictEqual(synced["trophy-one"], true);
+synced = progress.applyToggle(synced, "card-b", true, meta);
+synced = progress.applyToggle(synced, "card-a", false, meta);
+assert.strictEqual(synced["trophy-one"], true);
+assert.strictEqual(synced["card-b"], true);
+synced = progress.applyToggle(synced, "card-b", false, meta);
+assert.strictEqual(synced["trophy-one"], undefined);
+synced = progress.applyToggle({}, "trophy-one", true, meta);
+assert.strictEqual(synced["trophy-one"], true);
+assert.strictEqual(synced["card-a"], undefined);
+synced = progress.applyToggle(synced, "trophy-two", true, meta);
+assert.strictEqual(synced["trophy-all"], true);
+synced = progress.applyToggle(synced, "trophy-one", false, meta);
+assert.strictEqual(synced["trophy-all"], undefined);
+assert.strictEqual(synced["trophy-one"], undefined);
+
+const linked = mainItems.find(item => item.trophy === "ach-depart");
+const fromCard = progress.applyToggle({}, linked.id, true, {
+  cardToTrophy: { [linked.id]: "ach-depart" },
+  trophyToCards: { "ach-depart": [linked.id] },
+  trophyIds: guide.CATALOGS.trophies.items.map(item => item.id).concat(["ach-extra"]),
+  platinumId: "ach-all"
+});
+assert.strictEqual(fromCard[linked.id], true);
+assert.strictEqual(fromCard["ach-depart"], true);
+assert.strictEqual(fromCard["ach-all"], undefined);
+
+const titles = guide.GAME.chapters.main.map(chapter => String(chapter.title));
+assert.strictEqual(titles.join("|"), "はじまりの村|古い森");
+const routeIds = guide.ROUTE.main.map(row => String(row.chapterId));
+const gameIds = guide.GAME.chapters.main.map(chapter => String(chapter.id));
+let chapterAt = 0;
+gameIds.forEach(id => {
+  const found = routeIds.indexOf(id, chapterAt);
+  assert.ok(found >= 0, id);
+  chapterAt = found + 1;
+});
+const chapterBase = [{ id: "ch01", title: "Chapter 1" }];
+const chapterRoute = { main: [{ chapterId: "ch01", items: [{ id: "card-1", flag: "story", title: "t", detail: "d" }], sections: [{ id: "s1", title: "本章", map: "", note: "" }] }] };
+const chapterBook = progress.emptyCardBook();
+const addedChapter = progress.insertChapter(progress.resolveChapterList(chapterBase, chapterRoute.main, chapterBook, "main"), "ch01");
+chapterBook.chapterLists.main = addedChapter.list;
+const chapterMerged = progress.mergeTrack(chapterRoute, chapterBase, chapterBook, "main");
+assert.strictEqual(chapterMerged.length, 2);
+assert.strictEqual(chapterMerged[1].chapterId, addedChapter.id);
+assert.strictEqual(chapterMerged[1].title, addedChapter.title);
+assert.ok(chapterMerged[1].sections.length >= 1);
+const chapterSource = progress.routeModuleSource({ main: chapterMerged });
+assert.ok(chapterSource.includes(addedChapter.id));
+assert.ok(chapterSource.includes(addedChapter.title));
+const chapterGlobal = {};
+new Function("globalThis", chapterSource)(chapterGlobal);
+const chapterAgain = progress.resolveChapterList(chapterBase, chapterGlobal.ROUTE.main, progress.emptyCardBook(), "main");
+assert.deepStrictEqual(chapterAgain.map(chapter => chapter.id), addedChapter.list.map(chapter => chapter.id));
+assert.deepStrictEqual(progress.moveChapter(addedChapter.list, addedChapter.id, -1).map(chapter => chapter.id), [addedChapter.id, "ch01"]);
+assert.deepStrictEqual(progress.deleteChapter(addedChapter.list, addedChapter.id).map(chapter => chapter.id), ["ch01"]);
+assert.ok(guide.ROUTE.extra.some(row => row.items.some(item => item.id === "extra-01-boss")));
+assert.ok(guide.GAME.hubs.find(hub => hub.kind === "items").sections.some(section => section.catalog === "gear"));
+const torch = guide.CATALOGS.consumables.items.find(item => item.id === "item-torch");
+assert.ok(torch);
+assert.match(torch.detail, /30/);
+const keyCard = guide.ROUTE.main[0].items.find(item => item.id === "area-01-key");
+assert.ok(keyCard.items.some(link => link.id === "item-key" && link.qty === 1));
+assert.strictEqual(keyCard.parent, "area-01-gate");
+const torchCard = guide.ROUTE.main[0].items.find(item => item.id === "area-01-torch");
+assert.ok(torchCard.items.some(link => link.id === torch.id && link.qty === 2));
+assert.deepStrictEqual(progress.numberCards([
+  { id: "a" },
+  { id: "b", parent: "a" },
+  { id: "c", parent: "a" },
+  { id: "d" }
+]), { a: "1", b: "1-1", c: "1-2", d: "2" });
+assert.deepStrictEqual(progress.numberCards([
+  { id: "a" },
+  { id: "b", parent: "a" },
+  { id: "c", parent: "b" },
+  { id: "d" }
+]), { a: "1", b: "1-1", c: "1-1-1", d: "2" });
+const folded = progress.foldCards({}, "c", { p: ["c"], c: ["g"] }, true);
+assert.strictEqual(folded.c, true);
+assert.strictEqual(folded.g, true);
+assert.strictEqual(folded["kids:c"], true);
+assert.strictEqual(folded.p, undefined);
+const allFolded = progress.foldAll({}, ["p", "c"], true);
+assert.strictEqual(allFolded.p, true);
+assert.strictEqual(allFolded.c, true);
+assert.strictEqual(allFolded["kids:p"], true);
+assert.strictEqual(allFolded["kids:c"], true);
+const allOpened = progress.foldAll(allFolded, ["p", "c"], false);
+assert.strictEqual(allOpened.p, false);
+assert.strictEqual(allOpened["kids:c"], false);
+const opened = progress.foldCards(folded, "p", { p: ["c"], c: ["g"] }, false);
+assert.strictEqual(opened.p, false);
+assert.strictEqual(opened.c, false);
+assert.strictEqual(opened.g, false);
+const deskMap = progress.defaultMapFrame({ width: 1200, height: 800 });
+assert.strictEqual(deskMap.width, 320);
+assert.ok(deskMap.left > 800);
+assert.ok(deskMap.top > 400);
+const phoneMap = progress.defaultMapFrame({ width: 390, height: 700 });
+assert.ok(phoneMap.width <= 260);
+assert.ok(phoneMap.left + phoneMap.width <= 382);
+assert.ok(phoneMap.top + phoneMap.height <= 692);
+const shifted = progress.defaultMapFrame({ width: 1200, height: 800 }, { left: 900, top: 520, right: 1000, bottom: 560 });
+assert.ok(shifted.top < 80);
+assert.strictEqual(progress.imageKeyFromUrl("https://finalfantasy-jun-site.com/ff7_remake/story/chapter01/01.png"), "maps/jun-ch01-01.png");
+assert.strictEqual(progress.imageKeyFromUrl("https://finalfantasy-jun-site.com/ff7_remake/story/chapter03/q01.png"), "maps/jun-ch03-q01.png");
+assert.strictEqual(progress.imageKeyFromUrl("https://finalfantasy-jun-site.com/ff7_remake/quest/images/15b.png"), "maps/jun-quest-15b.png");
+assert.strictEqual(progress.imageKeyFromUrl("https://finalfantasy-jun-site.com/ff7_remake/field/images/chapter01.png"), "maps/jun-field-chapter01.png");
+assert.strictEqual(progress.imageKeyFromUrl("https://finalfantasy-jun-site.com/ff7_remake/enemy/img/001.png"), "enemies/jun-enemy-001.png");
+assert.deepStrictEqual(progress.LIBRARY_FOLDERS.map(folder => folder.label), ["MAP", "エネミー", "その他"]);
+assert.strictEqual(progress.libraryKey("maps", "Jun-ch01-01.PNG"), "maps/jun-ch01-01.png");
+assert.strictEqual(progress.libraryKey("maps/Chapter1", "Photo.PNG"), "maps/Chapter1/photo.png");
+assert.strictEqual(progress.isLibraryKey("maps/Chapter1/photo.png"), true);
+assert.deepStrictEqual(progress.libraryExportPlan([{ id: "maps/Chapter1/photo.png" }], { includeLibrary: true }).map(file => file.path), ["maps/Chapter1/photo.png"]);
+assert.strictEqual(progress.libraryExportPlan([{ id: "maps/Chapter1/jun-a.png" }], { includeLibrary: true }).length, 0);
+assert.strictEqual(progress.moveLibraryKey("maps/jun-ch01-01.png", "enemies"), "enemies/jun-ch01-01.png");
+assert.strictEqual(progress.normalizeLibraryKey("jun-ch01-01.png"), "maps/jun-ch01-01.png");
+assert.strictEqual(progress.isLibraryKey("maps/jun-ch01-01.png"), true);
+assert.strictEqual(progress.isLibraryKey("jun-ch01-01.png"), true);
+assert.strictEqual(progress.isLibraryKey("https://example.com/a.png"), false);
+globalThis.MAP_FILES = [{ file: "maps/01.png" }];
+assert.strictEqual(progress.isLibraryKey("maps/01.png"), false);
+delete globalThis.MAP_FILES;
+assert.deepStrictEqual(progress.libraryExportPlan([
+  { id: "maps/jun-ch01-01.png" },
+  { id: "images/photo.png" }
+], { includeLibrary: true }).map(file => file.path), ["images/photo.png"]);
+assert.deepStrictEqual(progress.libraryExportPlan([
+  { id: "images/photo.png" }
+]).map(file => file.path), []);
+assert.strictEqual(progress.replaceLibraryKey({ map: "maps/a.png", blocks: [{ src: "maps/a.png" }] }, "maps/a.png", "enemies/a.png").blocks[0].src, "enemies/a.png");
+assert.strictEqual(progress.hideMapAfterError(true, "blob:map", "blob:map"), false);
+assert.strictEqual(progress.hideMapAfterError(false, "blob:old", "blob:map"), false);
+assert.strictEqual(progress.hideMapAfterError(false, "blob:map", "blob:map"), true);
+assert.deepStrictEqual(progress.excludeLibraryExports([
+  { path: "data/route.js" },
+  { path: "image-library/jun-ch01-01.png" },
+  { path: "ff7r-maps.zip" },
+  { path: "maps/own.png" }
+]).map(file => file.path), ["data/route.js", "maps/own.png"]);
+const zip = require("./zip-store.js");
+const packed = zip.zipStore([{ name: "maps/jun-ch01-01.png", bytes: new TextEncoder().encode("png-bytes") }]);
+const unpacked = zip.unzip(packed);
+assert.strictEqual(unpacked.length, 1);
+assert.strictEqual(unpacked[0].name, "maps/jun-ch01-01.png");
+assert.strictEqual(new TextDecoder().decode(unpacked[0].bytes), "png-bytes");
+const routeSource = require("fs").readFileSync(require("path").join(__dirname, "data/route.js"), "utf8");
+const catalogSource = require("fs").readFileSync(require("path").join(__dirname, "data/catalogs.js"), "utf8");
+assert.ok(!/finalfantasy-jun-site\.com[^"']+\.png/.test(routeSource + catalogSource));
+assert.ok(routeSource.includes("area-01-gate"));
+assert.ok(routeSource.includes("TIPS"));
+const fitted = progress.fitMapPanel({ left: 20, top: 30, imageWidth: 200, ratio: 2, chrome: 80, padX: 16 }, { width: 1200, height: 800 });
+assert.strictEqual(fitted.width, 216);
+assert.strictEqual(fitted.height, 180);
+assert.strictEqual(fitted.left, 20);
+assert.strictEqual(fitted.top, 30);
+const fromLeft = progress.fitMapPanel({ anchorRight: 400, top: 40, imageWidth: 200, ratio: 2, chrome: 80, padX: 16 }, { width: 1200, height: 800 });
+assert.strictEqual(fromLeft.left + fromLeft.width, 400);
+const squeezed = progress.fitMapPanel({ left: 8, top: 8, imageWidth: 5000, ratio: 2, chrome: 80, padX: 16 }, { width: 400, height: 700 });
+assert.ok(squeezed.width <= 384);
+assert.ok(Math.abs((squeezed.width - 16) / (squeezed.height - 80) - 2) < 0.08);
+const shoved = progress.clampMapFrame({ left: 5000, top: -40, width: 9000, height: 20 }, { width: 800, height: 600 });
+assert.ok(shoved.left >= 8);
+assert.ok(shoved.top >= 8);
+assert.ok(shoved.left + shoved.width <= 792);
+assert.ok(shoved.width < 800);
+const appMap = require("fs").readFileSync(require("path").join(__dirname, "app.js"), "utf8");
+assert.ok(appMap.includes("storage.mapPanel"));
+assert.ok(appMap.includes("map-pop-resize"));
+assert.ok(appMap.includes('class="subch-num'));
+assert.ok(!appMap.includes('subch-num">('));
+assert.ok(!appMap.includes("(${index + 1})"));
+const cardEditSource = require("fs").readFileSync(require("path").join(__dirname, "card-edit.js"), "utf8");
+assert.ok(cardEditSource.includes("${index + 1} "));
+assert.ok(!cardEditSource.includes("(${index + 1})"));
+const sheetKey = cardEditSource.slice(cardEditSource.indexOf("function sheetHostFromKey"), cardEditSource.indexOf("function clearSheetSelection"));
+assert.ok(sheetKey.includes('.blk-sheet-edit table'));
+assert.ok(!sheetKey.includes("data-sheet-path"));
+assert.ok(cardEditSource.includes("function clearSheetSelection"));
+assert.ok(appMap.includes("pointerdown"));
+assert.ok(appMap.includes("mapIgnoreClick"));
+assert.ok(appMap.includes('map.id !== "map-pop"'));
+assert.ok(appMap.includes("if (!next) hideMap();"));
+const editMode = require("fs").readFileSync(require("path").join(__dirname, "edit-mode.js"), "utf8");
+assert.ok(editMode.includes('addEventListener("dblclick", onInteract, true)'));
+assert.ok(!editMode.includes('if (event.type === "click") beginEdit(event)'));
+const appSource = require("fs").readFileSync(require("path").join(__dirname, "app.js"), "utf8");
+const pageSource = require("fs").readFileSync(require("path").join(__dirname, "index.html"), "utf8");
+assert.ok(appSource.includes("kids-disclosure"));
+assert.ok(appSource.includes("（${kids.length}枚）"));
+assert.ok(appSource.includes('aria-controls="kids-'));
+assert.ok(pageSource.includes(".kids-panel.is-shut"));
+assert.ok(pageSource.includes("prefers-reduced-motion"));
+assert.ok(!pageSource.includes("kids-chevron{display:inline-flex"));
+assert.ok(guide.CATALOGS.quests.items.length >= 1);
+assert.ok(guide.CATALOGS.quests.items.some(item => item.id === "quest-bridge"));
+assert.strictEqual(guide.CATALOGS.consumables.items.find(item => item.id === "item-torch").buy, "30");
+const roundTrip = progress.exportCatalogs(guide.CATALOGS, progress.emptyCardBook());
+Object.keys(guide.CATALOGS).forEach(name => {
+  assert.strictEqual(roundTrip[name].items.length, guide.CATALOGS[name].items.length, name);
+});
+const partialCatalogs = { quests: guide.CATALOGS.quests, trophies: guide.CATALOGS.trophies };
+assert.ok(progress.validateExportBundle(guide.ROUTE, partialCatalogs, guide.CATALOGS).some(line => line.includes("consumables")));
+assert.deepStrictEqual(progress.validateExportBundle(guide.ROUTE, roundTrip, guide.CATALOGS), []);
+assert.ok(Array.isArray(guide.CATALOGS.trophies.items));
+
+const baseRoute = {
+  main: [{
+    chapterId: "ch01",
+    items: [
+      { id: "a", flag: "story", title: "A", detail: "da", source: "https://example.com/a" },
+      { id: "b", flag: "item", title: "B", detail: "db" }
+    ]
+  }, {
+    chapterId: "ch02",
+    items: [
+      { id: "c", flag: "story", title: "C", detail: "dc" }
+    ]
+  }]
+};
+const baseDefs = {
+  main: [
+    { id: "ch01", title: "Chapter 1" },
+    { id: "ch02", title: "Chapter 2" }
+  ]
+};
+const plain = progress.mergeTrack(baseRoute, baseDefs.main, progress.emptyCardBook(), "main");
+assert.deepStrictEqual(plain[0].items.map(item => item.id), ["a", "b"]);
+
+let edited = progress.upsertRouteCard(
+  progress.emptyCardBook(),
+  baseRoute.main[0].items[0],
+  "a",
+  { title: "A2", detail: "da", flag: "story", deadline: "", source: "https://example.com/a", trophy: "" },
+  "main",
+  "ch01",
+  ["b", "a"],
+  ["a", "b"]
+);
+let merged = progress.mergeTrack(baseRoute, baseDefs.main, edited, "main");
+assert.deepStrictEqual(merged[0].items.map(item => item.id), ["b", "a"]);
+assert.strictEqual(merged[0].items[1].title, "A2");
+assert.strictEqual(merged[0].items[1].detail, "da");
+
+const grown = {
+  main: [{
+    chapterId: "ch01",
+    items: baseRoute.main[0].items.concat({ id: "d", flag: "tips", title: "D", detail: "dd" })
+  }, baseRoute.main[1]]
+};
+merged = progress.mergeTrack(grown, baseDefs.main, edited, "main");
+assert.deepStrictEqual(merged[0].items.map(item => item.id), ["b", "d", "a"]);
+
+edited = progress.removeCard(edited, "b");
+merged = progress.mergeTrack(baseRoute, baseDefs.main, edited, "main");
+assert.deepStrictEqual(merged[0].items.map(item => item.id), ["a"]);
+
+const newId = progress.createCardId(new Set(["a", "b"]));
+assert.match(newId, /^user-[a-z0-9]+-[a-z0-9]+$/);
+const added = progress.upsertRouteCard(
+  progress.emptyCardBook(),
+  null,
+  newId,
+  { title: "追加", detail: "本文", flag: "tips", deadline: "", source: "", trophy: "" },
+  "main",
+  "ch02",
+  ["c", newId],
+  ["c"]
+);
+merged = progress.mergeTrack(baseRoute, baseDefs.main, added, "main");
+assert.deepStrictEqual(merged[1].items.map(item => item.id), ["c", newId]);
+assert.strictEqual(merged[1].items[1].title, "追加");
+
+let moved = progress.saveOrder(added, "main:ch02", ["c"], ["c"]);
+moved = progress.saveOrder(moved, "main:ch01", ["a", "b", newId], ["a", "b"]);
+if (moved.custom[newId]) {
+  moved.custom[newId].trackId = "main";
+  moved.custom[newId].chapterId = "ch01";
+}
+merged = progress.mergeTrack(baseRoute, baseDefs.main, moved, "main");
+assert.deepStrictEqual(merged[1].items.map(item => item.id), ["c"]);
+assert.ok(merged[0].items.some(item => item.id === newId));
+assert.deepStrictEqual(progress.orderWithMove(["a", "b", "c"], "a", "c", false), ["b", "a", "c"]);
+assert.deepStrictEqual(progress.orderWithMove(["a", "b", "c"], "a", "c", true), ["b", "c", "a"]);
+assert.deepStrictEqual(progress.orderWithMove(["a", "b"], "c", null, false), ["a", "b", "c"]);
+assert.deepStrictEqual(progress.orderWithMove(["a", "b", "c"], "b", "missing", true), ["a", "c", "b"]);
+
+const emptyBody = progress.validateRouteFields({ title: "t", detail: "", flag: "story" }, ["story"], []);
+assert.strictEqual(emptyBody.error, undefined);
+assert.strictEqual(emptyBody.value.detail, "");
+assert.deepStrictEqual(progress.orderForSave(["p", "c1", "c2"], "c2", "p", "p", ""), ["p", "c1", "c2"]);
+assert.deepStrictEqual(progress.orderForSave(["p", "c1", "c2"], "new", "p", "", "c2"), ["p", "c1", "c2", "new"]);
+const childRoute = { main: [{ chapterId: "ch01", items: [
+  { id: "p", flag: "story", title: "P", detail: "d", source: "https://example.com/p" },
+  { id: "c1", flag: "item", title: "C1", detail: "d", parent: "p" },
+  { id: "c2", flag: "item", title: "C2", detail: "d", parent: "p" }
+] }] };
+const childDefs = { main: [{ id: "ch01", title: "Chapter 1" }] };
+const childOrder = progress.orderForSave(["p", "c1", "c2"], "c2", "p", "p", "");
+const childBook = progress.upsertRouteCard(progress.emptyCardBook(), childRoute.main[0].items[2], "c2", {
+  title: "C2b", detail: "d", flag: "item", deadline: "", source: "", trophy: "", map: "", parent: "p", quest: "", items: []
+}, "main", "ch01", childOrder, ["p", "c1", "c2"]);
+const childMerged = progress.mergeTrack(childRoute, childDefs.main, childBook, "main");
+assert.deepStrictEqual(childMerged[0].items.map(item => item.id), ["p", "c1", "c2"]);
+assert.strictEqual(childMerged[0].items[2].title, "C2b");
+assert.strictEqual(childMerged[0].items[2].parent, "p");
+assert.deepStrictEqual(progress.numberCards(childMerged[0].items), { p: "1", c1: "1-1", c2: "1-2" });
+assert.deepStrictEqual(progress.numberChapter([
+  { id: "a", section: "s1" },
+  { id: "a1", section: "s1", parent: "a" },
+  { id: "b", section: "s2" },
+  { id: "c", section: "s2" },
+  { id: "c1", section: "s2", parent: "c" }
+], [{ id: "s1" }, { id: "s2" }]), { a: "1", a1: "1-1", b: "2", c: "3", c1: "3-1" });
+assert.deepStrictEqual(progress.numberChapter([
+  { id: "a", section: "s1" },
+  { id: "b", section: "s2" }
+], [{ id: "s2" }, { id: "s1" }]), { b: "1", a: "2" });
+assert.strictEqual(progress.circledNumber(1), "①");
+assert.strictEqual(progress.circledNumber(20), "⑳");
+assert.strictEqual(progress.circledNumber(21), "(21)");
+assert.deepStrictEqual(progress.templateHeadings([
+  { id: "a", template: "tpl-chest" },
+  { id: "b", template: "tpl-chest" },
+  { id: "c", template: "tpl-look" }
+], progress.DEFAULT_TEMPLATES), { a: "宝箱①", b: "宝箱②", c: "調べる①" });
+assert.deepStrictEqual(progress.numbersFromTitle("宝箱①②", "宝箱"), [1, 2]);
+assert.deepStrictEqual(progress.numbersFromTitle("宝箱①〜③", "宝箱"), [1, 2, 3]);
+assert.deepStrictEqual(progress.templateHeadings([
+  { id: "free", title: "宝箱①②" },
+  { id: "child", template: "tpl-chest", parent: "p" },
+  { id: "next", template: "tpl-chest" }
+], progress.DEFAULT_TEMPLATES), { child: "宝箱③", next: "宝箱④" });
+const discTemplates = progress.DEFAULT_TEMPLATES.concat([{ id: "tpl-disc", label: "ミュージックディスク", scope: "route" }]);
+assert.deepStrictEqual(progress.templateHeadings([
+  { id: "b", template: "tpl-disc" }
+], discTemplates, { "ミュージックディスク": 4 }), { b: "ミュージックディスク⑤" });
+assert.deepStrictEqual(progress.templateHeadings([
+  { id: "c", template: "tpl-chest" }
+], discTemplates, { "宝箱": 4 }), { c: "宝箱①" });
+const discChapters = [
+  { id: "c1", sections: [{ id: "a" }], items: [
+    { id: "chest1", section: "a", template: "tpl-chest" },
+    { id: "disc1", section: "a", template: "tpl-disc" }
+  ] },
+  { id: "c2", sections: [{ id: "b" }], items: [
+    { id: "chest2", section: "b", template: "tpl-chest" },
+    { id: "disc2", section: "b", template: "tpl-disc" },
+    { id: "disc3", section: "b", template: "tpl-disc" }
+  ] }
+];
+assert.deepStrictEqual(progress.routeTemplateHeadings(discChapters, discTemplates), {
+  chest1: "宝箱①",
+  disc1: "ミュージックディスク①",
+  chest2: "宝箱①",
+  disc2: "ミュージックディスク②",
+  disc3: "ミュージックディスク③"
+});
+const movedDiscs = [
+  { id: "c1", sections: [{ id: "a" }], items: [
+    { id: "chest1", section: "a", template: "tpl-chest" },
+    { id: "disc1", section: "a", template: "tpl-disc" },
+    { id: "disc2", section: "a", template: "tpl-disc" }
+  ] },
+  { id: "c2", sections: [{ id: "b" }], items: [
+    { id: "chest2", section: "b", template: "tpl-chest" },
+    { id: "disc3", section: "b", template: "tpl-disc" }
+  ] }
+];
+assert.strictEqual(progress.routeTemplateHeadings(movedDiscs, discTemplates).disc2, "ミュージックディスク②");
+assert.strictEqual(progress.routeTemplateHeadings(movedDiscs, discTemplates).disc3, "ミュージックディスク③");
+const droppedDisc = [
+  { id: "c1", sections: [{ id: "a" }], items: [{ id: "disc2", section: "a", template: "tpl-disc" }] },
+  { id: "c2", sections: [{ id: "b" }], items: [{ id: "disc3", section: "b", template: "tpl-disc" }] }
+];
+assert.strictEqual(progress.routeTemplateHeadings(droppedDisc, discTemplates).disc2, "ミュージックディスク①");
+assert.strictEqual(progress.routeTemplateHeadings(droppedDisc, discTemplates).disc3, "ミュージックディスク②");
+assert.strictEqual(progress.routeTemplateHeadings([
+  { id: "c1", items: [{ id: "free", title: "ミュージックディスク①②" }] },
+  { id: "c2", items: [{ id: "next", template: "tpl-disc" }] }
+], discTemplates).next, "ミュージックディスク③");
+const scopedBook = progress.normalizeCardBook({ templates: [
+  { id: "tpl-x", label: "宝箱" },
+  { id: "tpl-y", label: "ディスク", scope: "route" },
+  { id: "tpl-z", label: "無視", scope: "chapter" }
+] });
+assert.strictEqual(scopedBook.templates[0].scope, undefined);
+assert.strictEqual(scopedBook.templates[1].scope, "route");
+assert.strictEqual(scopedBook.templates[2].scope, undefined);
+const chapterBody = appSource.slice(appSource.indexOf("function chapterBodyHtml"), appSource.indexOf("function fillLazyChapter"));
+assert.ok(!chapterBody.includes("card-edit-chapter-end"));
+assert.strictEqual(chapterBody.split("data-section-add").length - 1, 1);
+assert.ok(appSource.includes("data-template-scope"));
+assert.ok(appSource.includes("routeTemplateHeadings"));
+assert.strictEqual(progress.visibleMap({ map: "" }, { map: "chapter01" }), "chapter01");
+assert.strictEqual(progress.visibleMap({ map: "chapter01" }, { map: "chapter01" }), "chapter01");
+assert.strictEqual(progress.visibleMap({ map: "maps/01.png" }, { map: "chapter01" }), "maps/01.png");
+assert.strictEqual(progress.visibleMap({ map: "" }, { map: "" }), "");
+const blank = progress.validateRouteFields({ title: "", detail: "", flag: "item", template: "tpl-chest" }, ["item"], []);
+assert.strictEqual(blank.error, undefined);
+assert.strictEqual(blank.value.template, "tpl-chest");
+assert.deepStrictEqual(progress.withChildIds(["p"], [
+  { id: "p" }, { id: "c", parent: "p" }, { id: "x" }
+]), ["p", "c"]);
+assert.deepStrictEqual(progress.orderAfterSectionMove(
+  ["a", "b", "c"], ["b"], id => id === "a" ? "s1" : "s2", "s1"
+), ["a", "b", "c"]);
+const ch1 = guide.ROUTE.main.find(row => row.chapterId === "area-01");
+assert.ok(ch1.sections && ch1.sections.length >= 1);
+const ch1Sections = new Set(ch1.sections.map(section => section.id));
+assert.ok(ch1.items.every(item => !item.section || ch1Sections.has(item.section)));
+assert.ok(ch1.sections.some(section => section.map));
+const firstMap = progress.assignMapFile("abcdef1234567890", "png", []);
+const sameMap = progress.assignMapFile("abcdef1234567890", "png", firstMap.manifest);
+assert.strictEqual(sameMap.file, firstMap.file);
+assert.strictEqual(sameMap.added, null);
+const rewritten = progress.replaceMapValues({
+  main: [{ chapterId: "ch01", items: [{ id: "a", map: "data:image/png;base64,aa" }] }]
+}, {}, { "data:image/png;base64,aa": "maps/user-abcdef123456.png" });
+assert.strictEqual(rewritten.route.main[0].items[0].map, "maps/user-abcdef123456.png");
+const repoMap = progress.validateRouteFields({ title: "t", detail: "d", flag: "story", map: "maps/user-abcdef123456.png" }, ["story"], []);
+assert.strictEqual(repoMap.value.map, "maps/user-abcdef123456.png");
+const bad = progress.validateRouteFields({ title: "", detail: "x", flag: "story" }, ["story"], []);
+assert.ok(bad.error);
+const url = progress.validateRouteFields({ title: "t", detail: "d", flag: "story", source: "http://example.com" }, ["story"], []);
+assert.ok(url.error);
+const ok = progress.validateRouteFields({
+  title: "t",
+  detail: "d",
+  flag: "trophy",
+  source: "https://example.com",
+  trophy: "trophy-ch01"
+}, ["trophy"], ["trophy-ch01"]);
+assert.strictEqual(ok.value.trophy, "trophy-ch01");
+const imageMap = progress.validateRouteFields({
+  title: "t",
+  detail: "d",
+  flag: "story",
+  map: "data:image/png;base64,aaaa"
+}, ["story"], []);
+assert.strictEqual(imageMap.value.map, "data:image/png;base64,aaaa");
+const badMap = progress.validateRouteFields({ title: "t", detail: "d", flag: "story", map: "javascript:alert(1)" }, ["story"], []);
+assert.ok(badMap.error);
+const questBase = { items: [{ id: "q", name: "Q", detail: "d", map: "https://example.com/a.png", steps: ["s"] }] };
+const questBook = progress.upsertCatalogCard(progress.emptyCardBook(), questBase.items[0], "q", {
+  name: "Q",
+  detail: "d",
+  area: "",
+  source: "",
+  missable: false,
+  map: "https://example.com/b.png"
+}, "quests", ["q"], ["q"]);
+const questMerged = progress.mergeCatalog(questBase, questBook, "quests");
+assert.strictEqual(questMerged[0].map, "https://example.com/b.png");
+assert.deepStrictEqual(questMerged[0].steps, ["s"]);
+const bundle = progress.acceptBundle({
+  app: "ff7r-guide",
+  cards: added,
+  state: { checks: { "ch01-01": true } }
+});
+assert.strictEqual(bundle.state.checks["ch01-01"], true);
+assert.strictEqual(bundle.cards.custom[newId].title, "追加");
+const source = progress.routeModuleSource(progress.mergedRoute(baseRoute, baseDefs, added));
+assert.ok(source.startsWith("const ROUTE = "));
+assert.ok(source.includes("追加"));
+assert.ok(source.includes("globalThis.ROUTE = ROUTE;"));
+assert.strictEqual(progress.sectionName("(1) 壱番魔晄炉"), "壱番魔晄炉");
+assert.strictEqual(progress.sectionName("（12） 陥没道路"), "陥没道路");
+assert.strictEqual(progress.sectionName("3. 本章"), "本章");
+assert.strictEqual(progress.sectionName("新しい区分"), "新しい区分");
+assert.deepStrictEqual(progress.orderInsertGroup(["a", "b", "c", "d"], ["b", "d"], "c", false), ["a", "b", "d", "c"]);
+assert.deepStrictEqual(progress.orderInsertGroup(["a", "b", "c"], ["a", "c"], "b", true), ["b", "a", "c"]);
+const labeled = progress.normalizeCardBook({ labels: { "delete": "消す", "empty": "  " }, templates: [{ id: "tpl-x", label: "宝箱" }] });
+assert.strictEqual(labeled.labels.delete, "消す");
+assert.strictEqual(labeled.labels.empty, undefined);
+assert.strictEqual(progress.labelText(labeled, "delete"), "消す");
+assert.strictEqual(progress.labelText(labeled, "copy"), "コピー");
+const named = progress.resolveSections({ sections: [{ id: "s", title: "(2) 六番街", map: "", note: "" }] }, progress.emptyCardBook(), "main", "ch09");
+assert.strictEqual(named[0].title, "六番街");
+const broken = progress.blocksFromDetail("1行目\n2行目<script>alert(1)</script>");
+assert.ok(broken[0].html.includes("<br>"));
+assert.ok(!broken[0].html.includes("<script"));
+assert.ok(progress.blockHtml(broken).includes("1行目<br>2行目"));
+const rich = progress.sanitizeRich('<b onclick="x">太</b><span style="color:red;background-color:#fff3bf;font-size:1.25em;font-family:serif">字</span><i>斜</i>');
+assert.strictEqual(rich.includes("onclick"), false);
+assert.ok(rich.includes("<b>太</b>"));
+assert.ok(rich.includes("background-color:#fff3bf"));
+assert.ok(rich.includes("font-size:1.25em"));
+assert.ok(rich.includes("font-family:serif"));
+assert.ok(!rich.includes("color:red"));
+let amped = "MATERIA&amp;EQUIPMENT";
+for (let cycle = 0; cycle < 5; cycle += 1) amped = progress.sanitizeRich(amped);
+assert.strictEqual(amped, "MATERIA&amp;EQUIPMENT");
+assert.strictEqual(progress.sanitizeRich("MATERIA&amp;amp;amp;amp;amp;amp;amp;amp;EQUIPMENT"), "MATERIA&amp;EQUIPMENT");
+assert.strictEqual(progress.sanitizeRich("<b>チョコボ&amp;モーグリ</b>"), "<b>チョコボ&amp;モーグリ</b>");
+assert.strictEqual(progress.sanitizeRich("A &lt; B"), "A &lt; B");
+assert.strictEqual(progress.sanitizeRich("&quot;quote&quot;"), "&quot;quote&quot;");
+assert.ok(!progress.sanitizeRich("<script>alert(1)</script>MATERIA&amp;EQUIPMENT").includes("<script"));
+let ampedBlocks = [{ type: "text", html: "MATERIA&amp;amp;amp;amp;amp;amp;amp;amp;EQUIPMENT" }];
+for (let cycle = 0; cycle < 5; cycle += 1) ampedBlocks = progress.normalizeBlocks(ampedBlocks);
+assert.strictEqual(ampedBlocks[0].html, "MATERIA&amp;EQUIPMENT");
+assert.ok(!progress.blockHtml(ampedBlocks).includes("&amp;amp;"));
+const ampedList = progress.normalizeBlocks([{ type: "list", heading: "チョコボ&amp;amp;モーグリ", items: ["A &amp;amp;lt; B"] }]);
+assert.strictEqual(ampedList[0].heading, "チョコボ&モーグリ");
+assert.strictEqual(ampedList[0].items[0], "A < B");
+assert.deepStrictEqual(progress.normalizeBlocks([{ type: "image", src: "javascript:alert(1)" }]), []);
+const columns = progress.normalizeBlocks([{
+  type: "columns",
+  count: 2,
+  arrow: true,
+  columns: [[{ type: "text", html: "左" }], [{ type: "image", src: "https://example.com/a.png", width: "l", align: "left" }]]
+}]);
+assert.strictEqual(columns[0].type, "row");
+assert.strictEqual(columns[0].children[1].type, "text");
+assert.strictEqual(columns[0].children[2].type, "column");
+assert.strictEqual(columns[0].children[2].children[0].width, "l");
+const untouched = progress.upsertRouteCard(progress.emptyCardBook(), { id: "a", title: "t", detail: "そのまま", flag: "story" }, "a", {
+  title: "t", detail: "そのまま", flag: "story", deadline: "", source: "", trophy: "", map: "", parent: "", quest: "", section: "", template: "", items: [],
+  blocks: progress.blocksFromDetail("そのまま")
+}, "main", "ch01", ["a"], ["a"]);
+assert.strictEqual(untouched.patches.a, undefined);
+const imageFile = progress.assignImageFile("abc123abc123", "png", []);
+assert.strictEqual(imageFile.file, "images/user-abc123abc123.png");
+const again = progress.assignImageFile("abc123abc123", "png", imageFile.manifest);
+assert.strictEqual(again.added, null);
+
+assert.deepStrictEqual(progress.cardFlags({ flag: "story" }), ["story"]);
+assert.deepStrictEqual(progress.cardFlags({ flag: "story", flags: ["tips", "battle"] }), ["battle"]);
+assert.deepStrictEqual(progress.cardFlags({ flag: "missable" }), ["deadline"]);
+assert.deepStrictEqual(progress.cardFlags({ flags: ["deadline", "missable"] }), ["deadline"]);
+assert.strictEqual(progress.deadlineNoteText({ deadline: "先に進む前", missableNote: "衣装が決まる" }), "先に進む前\n衣装が決まる");
+assert.strictEqual(progress.blockTemplateList(progress.emptyCardBook())[0].id, "builtin-tips");
+assert.strictEqual(progress.blockTemplateList(progress.emptyCardBook())[0].block.type, "container");
+const tagged = progress.normalizeCardBook({ customTags: [{ id: "tag-boss", label: "ボス", tone: "battle", chip: true }], tagEdits: { deadline: { label: "締切", tone: "deadline" } }, hiddenTags: ["optional"] });
+assert.strictEqual(tagged.customTags[0].label, "ボス");
+assert.strictEqual(tagged.tagEdits.deadline.label, "締切");
+assert.deepStrictEqual(tagged.hiddenTags, ["optional"]);
+const visibleTags = progress.activeTags(tagged, guide.GAME.flags);
+assert.ok(visibleTags.some(flag => flag.id === "tag-boss"));
+assert.ok(visibleTags.some(flag => flag.id === "deadline" && flag.label === "締切"));
+assert.ok(!visibleTags.some(flag => flag.id === "optional" || flag.id === "tips" || flag.id === "missable"));
+assert.strictEqual(progress.countTagUsers([{ flag: "missable" }, { flags: ["deadline"] }, { missable: true, flag: "story" }], "deadline"), 3);
+const multiFlags = progress.validateRouteFields({
+  title: "t", detail: "d", flags: ["story", "battle"], enemies: ["e001"], trophy: "trophy-ch01"
+}, ["story", "battle", "trophy", "item"], ["trophy-ch01"]);
+assert.strictEqual(multiFlags.error, undefined);
+assert.deepStrictEqual(multiFlags.value.flags, ["story", "battle"]);
+assert.deepStrictEqual(multiFlags.value.enemies, ["e001"]);
+assert.strictEqual(multiFlags.value.trophy, "trophy-ch01");
+const listed = progress.normalizeBlocks([{
+  type: "list",
+  heading: " 第一段階で使用するアクション ",
+  columns: 2,
+  items: ["98式機関砲", "電磁フィールド", "ジャンプ", "電磁ブレス", "スコーピオンテイル", "クローアーム", "ターゲットサーチ", "なぎはらい", "99式小型ミサイル", ""]
+}]);
+assert.strictEqual(listed[0].heading, "第一段階で使用するアクション");
+assert.strictEqual(listed[0].columns, 2);
+assert.strictEqual(listed[0].items.length, 9);
+const longListItem = "あ".repeat(1000);
+const longList = progress.normalizeBlocks([{ type: "list", heading: "見".repeat(120), items: [longListItem, "短い"] }]);
+assert.strictEqual(longList[0].items[0], longListItem);
+assert.strictEqual(longList[0].heading.length, 120);
+assert.ok(progress.blockHtml(longList).includes(longListItem));
+const grandHeads = progress.templateHeadings(progress.displayItems([
+  { id: "p", template: "tpl-chest" },
+  { id: "c", parent: "p", template: "tpl-chest" },
+  { id: "g", parent: "c", template: "tpl-chest" }
+], [{ id: "" }]), progress.DEFAULT_TEMPLATES);
+assert.deepStrictEqual(grandHeads, { p: "宝箱①", c: "宝箱②", g: "宝箱③" });
+const routeGrand = progress.routeTemplateHeadings([
+  { id: "c1", items: [{ id: "p", template: "tpl-disc" }, { id: "c", parent: "p", template: "tpl-disc" }, { id: "g", parent: "c", template: "tpl-disc" }] },
+  { id: "c2", items: [{ id: "n", template: "tpl-disc" }] }
+], [{ id: "tpl-disc", label: "ディスク", scope: "route" }]);
+assert.strictEqual(routeGrand.g, "ディスク③");
+assert.strictEqual(routeGrand.n, "ディスク④");
+const grouped = progress.groupBlockRange([{ type: "text", html: "左" }, { type: "divider" }, { type: "text", html: "右" }], 0, 1);
+assert.strictEqual(grouped[0].type, "group");
+assert.strictEqual(grouped[0].children.length, 2);
+assert.strictEqual(grouped.length, 2);
+const ungrouped = progress.ungroupBlock(grouped, 0);
+assert.strictEqual(ungrouped[0].html, "左");
+assert.strictEqual(ungrouped[1].type, "divider");
+const groupHtml = progress.blockHtml(progress.normalizeBlocks([{ type: "group", children: [{ type: "text", html: "中の文章" }] }]));
+assert.ok(groupHtml.includes("中の文章"));
+assert.ok(!groupHtml.includes("blk-stack"));
+assert.ok(!groupHtml.includes("まとまり"));
+assert.deepStrictEqual(progress.templatePickPaths(["1", "0"]), ["0", "1"]);
+assert.deepStrictEqual(progress.templatePickPaths(["0", "0.0", "0.1"]), ["0"]);
+assert.deepStrictEqual(progress.templatePickPaths(["0.0", "1"]), ["0.0", "1"]);
+assert.deepStrictEqual(progress.templatePickPaths(["1.0", "0.1"]), ["0.1", "1.0"]);
+const visualGroup = progress.groupRootSelection(
+  [{ type: "text", html: "A" }, { type: "text", html: "B" }, { type: "text", html: "C" }],
+  ["b:0", "b:2", "b:1"],
+  [0, 2]
+);
+assert.strictEqual(visualGroup.blocks[visualGroup.groupIndex].children[0].html, "A");
+assert.strictEqual(visualGroup.blocks[visualGroup.groupIndex].children[1].html, "C");
+assert.strictEqual(visualGroup.blocks.find(block => block.type !== "group").html, "B");
+assert.strictEqual(visualGroup.flow[0], "b:" + visualGroup.groupIndex);
+assert.strictEqual(progress.groupRootSelection(
+  [{ type: "text", html: "A" }, { type: "text", html: "B" }],
+  ["b:0", "s:enemies", "b:1"],
+  [0, 1]
+), null);
+const savedTemplates = progress.normalizeCardBook({ blockTemplates: [{
+  id: "bt1",
+  name: "手順",
+  block: { type: "group", children: [{ type: "text", html: "残す" }, { type: "image", src: "data:image/png;base64,AAAA", caption: "埋込" }, { type: "image", src: "maps/photo.png", caption: "参照" }] }
+}] });
+assert.strictEqual(savedTemplates.blockTemplates[0].name, "手順");
+assert.strictEqual(savedTemplates.blockTemplates[0].block.children[1].src, "");
+assert.strictEqual(savedTemplates.blockTemplates[0].block.children[2].src, "maps/photo.png");
+const multiTemplate = progress.normalizeCardBook({ blockTemplates: [{ id: "bt-multi", name: "手順", blocks: [{ type: "text", html: "先" }, { type: "text", html: "後" }] }] });
+assert.strictEqual(progress.templateBlocks(multiTemplate.blockTemplates[0]).length, 2);
+assert.strictEqual(multiTemplate.blockTemplates[0].block.type, "group");
+assert.strictEqual(progress.blockHtml([{ type: "text", html: "そのまま" }]), '<div class="blk-text" data-bpath="0">そのまま</div>');
+assert.ok(progress.blockHtml([{ type: "text", html: "ヒント", icon: { kind: "badge", label: "TIPS", color: "#1677a8", bg: "#e5f4ff" } }]).includes("blk-badge"));
+assert.ok(progress.blockHtml([{ type: "text", html: "注意", icon: { kind: "svg", id: "alert" } }]).includes("blk-svg"));
+assert.ok(progress.blockHtml([{ type: "list", heading: "手順", items: ["a"], icon: { kind: "svg", id: "check" } }]).includes("blk-lead"));
+const iconBook = progress.normalizeCardBook({ customIcons: [{ id: "icon-star1", kind: "emoji", text: "⭐", name: "星" }] });
+assert.strictEqual(iconBook.customIcons[0].text, "⭐");
+assert.deepStrictEqual(progress.listColumns(listed[0].items, 2).map(col => col.length), [5, 4]);
+assert.deepStrictEqual(progress.listColumns(listed[0].items, 3).map(col => col.length), [3, 3, 3]);
+assert.deepStrictEqual(progress.listColumns(listed[0].items, 1).map(col => col.length), [9]);
+const nestedList = progress.normalizeBlocks([{
+  type: "columns",
+  count: 2,
+  columns: [[{ type: "text", html: "左" }, { type: "list", heading: "手順", items: ["A", "B"] }], [{ type: "image", src: "https://example.com/a.png" }]]
+}]);
+assert.strictEqual(nestedList[0].type, "row");
+assert.strictEqual(nestedList[0].children[0].children[1].type, "list");
+const listHtml = progress.blockHtml(listed);
+assert.ok(listHtml.includes("blk-list-head"));
+assert.ok(listHtml.includes("98式機関砲"));
+assert.ok(listHtml.includes("99式小型ミサイル"));
+assert.strictEqual(progress.plainInsertHtml("太字\n<b>次</b>"), "太字<br>&lt;b&gt;次&lt;/b&gt;");
+const textBlock = { type: "text", html: "98式機関砲<br>電磁フィールド" };
+const asList = progress.convertBlock(textBlock, "list");
+assert.strictEqual(asList.loss, false);
+assert.deepStrictEqual(asList.block.items, ["98式機関砲", "電磁フィールド"]);
+const backText = progress.convertBlock(asList.block, "text");
+assert.ok(backText.block.html.includes("98式機関砲"));
+assert.ok(backText.block.html.includes("電磁フィールド"));
+const callout = progress.convertBlock(textBlock, "container");
+assert.strictEqual(callout.loss, false);
+assert.strictEqual(callout.block.type, "container");
+assert.ok(callout.block.children[0].html.includes("98式機関砲"));
+const groupMoved = progress.groupMovePlan(
+  [{ id: "a", section: "s1" }, { id: "b", section: "s1", parent: "a" }, { id: "c", section: "s2" }],
+  ["a"],
+  { same: true, sourceOrder: ["a", "b", "c"], destOrder: ["a", "b", "c"], beforeId: "c", after: false, sectionId: "s2", neighborParent: "", mode: "card" }
+);
+assert.deepStrictEqual(groupMoved.moving, ["a", "b"]);
+assert.deepStrictEqual(groupMoved.order, ["a", "b", "c"]);
+assert.strictEqual(groupMoved.sections.a, "s2");
+assert.strictEqual(groupMoved.sections.b, "s2");
+assert.strictEqual(groupMoved.parents.b, "a");
+assert.strictEqual(groupMoved.parents.a, "");
+const nestMoved = progress.groupMovePlan(
+  [{ id: "child", section: "s1", parent: "old" }, { id: "old", section: "s1" }, { id: "parent", section: "s2" }, { id: "sib", section: "s2", parent: "parent" }],
+  ["child"],
+  { same: true, sourceOrder: ["child", "old", "parent", "sib"], destOrder: ["child", "old", "parent", "sib"], beforeId: "parent", sectionId: "s2", mode: "nest", nestUnder: "parent" }
+);
+assert.strictEqual(nestMoved.parents.child, "parent");
+assert.strictEqual(nestMoved.sections.child, "s2");
+assert.deepStrictEqual(nestMoved.order, ["old", "parent", "sib", "child"]);
+const sheet = progress.normalizeBlocks([{
+  type: "table",
+  header: true,
+  rows: [
+    { cells: [{ text: "回" }, { text: "敵" }, { text: "数" }] },
+    { cells: [{ text: "1回戦", rowspan: 2 }, { text: "警備兵" }, { text: "2" }] },
+    { cells: [{ skip: true }, { text: "ガードハウンド" }, { text: "1" }] }
+  ]
+}]);
+assert.strictEqual(sheet[0].rows[1].cells[0].rowspan, 2);
+const sheetHtml = progress.blockHtml(sheet);
+assert.ok(sheetHtml.includes('rowspan="2"'));
+assert.ok(sheetHtml.includes("ガードハウンド"));
+assert.ok(!sheetHtml.includes("skip"));
+const toImage = progress.convertBlock(textBlock, "image");
+assert.strictEqual(toImage.loss, true);
+assert.strictEqual(toImage.block.caption, "98式機関砲");
+const headed = progress.headerCopyFields({ title: "宝箱", flag: "story", flags: ["story", "item"], section: "s1", map: "maps/01.png", blocks: [{ type: "image", src: "maps/01.png" }] });
+assert.strictEqual(headed.title, "宝箱");
+assert.deepStrictEqual(headed.flags, ["story", "item"]);
+assert.deepStrictEqual(headed.blocks, [{ type: "text", html: "" }]);
+assert.strictEqual(headed.map, "");
+assert.strictEqual(progress.headerCopyFields({ title: "子", parent: "p", flag: "story" }).parent, "p");
+const headedSaved = progress.upsertRouteCard(progress.emptyCardBook(), null, "user-head", progress.headerCopyFields({ title: "子", parent: "p", flag: "story", section: "s1" }), "main", "ch01", ["p", "user-head"], []);
+assert.deepStrictEqual(headedSaved.custom["user-head"].blocks, [{ type: "text", html: "" }]);
+assert.strictEqual(headedSaved.custom["user-head"].parent, "p");
+assert.ok(!headedSaved.custom["user-head"].checks);
+const copyItems = [
+  { id: "p" },
+  { id: "c", parent: "p" },
+  { id: "g", parent: "c" },
+  { id: "s", parent: "p" }
+];
+const copyOrder = ["p", "c", "g", "s"];
+const childCopy = progress.planCardCopy(copyOrder, copyItems, "c", true);
+assert.strictEqual(childCopy.parents.c, "p");
+assert.deepStrictEqual(childCopy.sources, ["c", "g"]);
+assert.strictEqual(childCopy.anchor, 3);
+const headerChild = progress.planCardCopy(copyOrder, copyItems, "c", false);
+assert.strictEqual(headerChild.parents.c, "p");
+assert.deepStrictEqual(headerChild.sources, ["c"]);
+assert.strictEqual(headerChild.anchor, 3);
+const parentCopy = progress.planCardCopy(copyOrder, copyItems, "p", true);
+assert.strictEqual(parentCopy.parents.p, "");
+assert.deepStrictEqual(parentCopy.sources, ["p", "c", "s"]);
+assert.strictEqual(parentCopy.anchor, 1);
+const nest = progress.nestMany(["b", "c"], [
+  { id: "a" },
+  { id: "b" },
+  { id: "c" },
+  { id: "d", parent: "a" }
+], "a");
+assert.deepStrictEqual(nest.order, ["a", "d", "b", "c"]);
+assert.deepStrictEqual(nest.parents, { b: "a", c: "a" });
+const nestedParent = progress.nestMany(["p"], [{ id: "p" }, { id: "k", parent: "p" }, { id: "t" }], "t");
+assert.strictEqual(nestedParent.parents.p, "t");
+assert.ok(nestedParent.order.indexOf("p") >= 0);
+assert.strictEqual(progress.nestMany(["p"], [{ id: "t" }, { id: "c", parent: "t" }, { id: "p" }, { id: "k", parent: "p" }], "c"), null);
+assert.strictEqual(progress.cardDepth([{ id: "p" }, { id: "c", parent: "p" }, { id: "g", parent: "c" }], "g"), 2);
+assert.strictEqual(progress.cardSpan([{ id: "p" }, { id: "c", parent: "p" }, { id: "g", parent: "c" }], "p"), 2);
+const movedGrand = progress.groupMovePlan(
+  [{ id: "p", section: "s1" }, { id: "c", section: "s1", parent: "p" }, { id: "g", section: "s1", parent: "c" }],
+  ["g"],
+  { same: false, sourceOrder: ["p", "c", "g"], destOrder: ["p2", "c2"], extraItems: [{ id: "p2", section: "s2" }, { id: "c2", section: "s2", parent: "p2" }], beforeId: "c2", after: true, sectionId: "s2", neighborParent: "p2", mode: "card" }
+);
+assert.strictEqual(movedGrand.parents.g, "p2");
+assert.strictEqual(movedGrand.sections.g, "s2");
+assert.deepStrictEqual(movedGrand.order, ["p2", "c2", "g"]);
+const nestGrand = progress.groupMovePlan(
+  [{ id: "g", section: "s1", parent: "c" }],
+  ["g"],
+  { same: false, sourceOrder: ["g"], destOrder: ["p2", "c2"], extraItems: [{ id: "p2", section: "s2" }, { id: "c2", section: "s2", parent: "p2" }], beforeId: "c2", after: true, sectionId: "s2", mode: "nest", nestUnder: "c2" }
+);
+assert.strictEqual(nestGrand.parents.g, "c2");
+assert.strictEqual(nestGrand.sections.g, "s2");
+const savedSections = progress.saveSections(progress.emptyCardBook(), "main:ch01", [
+  { id: "a", title: "子" },
+  { id: "b", title: "孫", parent: "a" },
+  { id: "c", title: "ひ孫", parent: "b" },
+  { id: "d", title: "迷子", parent: "missing" }
+]);
+const savedList = savedSections.chapters["main:ch01"].sections;
+assert.strictEqual(savedList[1].parent, "a");
+assert.strictEqual(savedList[2].parent, undefined);
+assert.strictEqual(savedList[3].parent, undefined);
+const sectionRows = [
+  { id: "a", title: "A" },
+  { id: "a1", title: "A1", parent: "a" },
+  { id: "b", title: "B" },
+  { id: "c", title: "C" }
+];
+const sectionNest = progress.planSectionMove(sectionRows, sectionRows, "c", { same: true, targetId: "b", mode: "nest" });
+assert.strictEqual(sectionNest.dest.find(item => item.id === "c").parent, "b");
+assert.ok(sectionNest.dest.findIndex(item => item.id === "c") > sectionNest.dest.findIndex(item => item.id === "b"));
+assert.strictEqual(progress.planSectionMove(sectionRows, sectionRows, "a", { same: true, targetId: "b", mode: "nest" }), null);
+assert.strictEqual(progress.planSectionMove(sectionRows, sectionRows, "c", { same: true, targetId: "a1", mode: "nest" }), null);
+const sectionOut = progress.planSectionMove(sectionNest.dest, sectionNest.dest, "c", { same: true, targetId: "b", mode: "insert", after: true, unnest: true });
+assert.strictEqual(sectionOut.dest.find(item => item.id === "c").parent, undefined);
+const sectionShift = progress.planSectionMove(sectionRows, sectionRows, "c", { same: true, targetId: "a", mode: "insert", after: false });
+assert.strictEqual(sectionShift.dest[0].id, "c");
+assert.ok(!appSource.includes("data-section-grand"));
+assert.ok(!appSource.includes("data-card-add-child"));
+assert.ok(appSource.includes("data-section-drag"));
+const childClosed = progress.foldChildDetails({ p: false, "kids:p": false }, "p", { p: ["c"], c: ["g"] });
+assert.strictEqual(childClosed.p, false);
+assert.strictEqual(childClosed["kids:p"], false);
+assert.strictEqual(childClosed.c, true);
+assert.strictEqual(childClosed.g, true);
+const childToggle = progress.toggleChildDetails({ p: false, "kids:p": false, c: true, g: true }, "p", { p: ["c"], c: ["g"] });
+assert.strictEqual(childToggle.closed, false);
+assert.strictEqual(childToggle.flags.c, false);
+assert.strictEqual(childToggle.flags.g, false);
+assert.strictEqual(childToggle.flags.p, false);
+assert.strictEqual(childToggle.flags["kids:p"], false);
+const childClose = progress.toggleChildDetails(childToggle.flags, "p", { p: ["c"], c: ["g"] });
+assert.strictEqual(childClose.closed, true);
+assert.strictEqual(childClose.flags.c, true);
+assert.deepStrictEqual(progress.achieveTagList({}), ["trophy", "deadline", "request", "item"]);
+assert.deepStrictEqual(progress.achieveTagList({ achieveTags: ["trophy", "nope"] }, ["trophy", "story"]), ["trophy"]);
+assert.strictEqual(progress.hasAchievementTag({ flags: ["story", "request"] }, progress.DEFAULT_ACHIEVE_TAGS), true);
+assert.strictEqual(progress.hasAchievementTag({ flag: "story" }, progress.DEFAULT_ACHIEVE_TAGS), false);
+const counted = [{ id: "a", flags: ["trophy"] }, { id: "b", flag: "story" }].filter(item => progress.hasAchievementTag(item, progress.DEFAULT_ACHIEVE_TAGS));
+assert.deepStrictEqual(progress.summarize(counted, { a: true }, []), { total: 1, done: 1, openBand: 0 });
+const tagsBefore = JSON.stringify({ book: progress.emptyCardBook() });
+const tagsAfter = JSON.stringify({ book: Object.assign(progress.emptyCardBook(), { achieveTags: ["trophy"] }) });
+assert.strictEqual(progress.toHalfWidth("Ａ１！　、。「」・"), "A1!　、。「」・");
+assert.strictEqual(progress.toHalfWidth("カタカナ"), "カタカナ");
+assert.strictEqual(progress.toHalfWidth("かｋ"), "かk");
+let placeBook = progress.rememberPlace(progress.emptyCardBook(), "しんじゅく", 10);
+placeBook = progress.rememberPlace(placeBook, "シンジュク", 30);
+assert.strictEqual(Object.keys(placeBook.places).length, 1);
+assert.strictEqual(placeBook.places[progress.placeKey("しんじゅく")].name, "シンジュク");
+assert.strictEqual(placeBook.places[progress.placeKey("しんじゅく")].usedAt, 30);
+placeBook = progress.rememberPlace(placeBook, "スラム", 20);
+assert.strictEqual(progress.suggestPlaces(placeBook.places, "")[0].name, "シンジュク");
+assert.strictEqual(progress.suggestPlaces(placeBook.places, "しん").length, 1);
+assert.strictEqual(progress.suggestPlaces(placeBook.places, "スラ").length, 1);
+placeBook = progress.rememberPlace(placeBook, "ＡＢＣ通り", 40);
+assert.strictEqual(progress.suggestPlaces(placeBook.places, "abc").length, 1);
+assert.strictEqual(progress.suggestPlaces(placeBook.places, "", 2).length, 2);
+const placed = progress.upsertRouteCard(progress.emptyCardBook(), null, "user-place", Object.assign(progress.headerCopyFields({ title: "店", flag: "story" }), { location: "スラム" }), "main", "ch01", ["user-place"], []);
+assert.strictEqual(placed.custom["user-place"].location, "スラム");
+assert.ok(progress.routeModuleSource({ main: [{ chapterId: "ch01", items: [{ id: "a", title: "店", flag: "story", detail: "d", location: "スラム" }] }] }).includes("location"));
+const placeBase = { id: "c1", title: "親", detail: "本文", flag: "story" };
+const placeRoute = { main: [{ chapterId: "ch01", sections: [{ id: "s", title: "区分" }], items: [placeBase, { id: "c2", title: "子", detail: "子", flag: "story", parent: "c1", section: "s" }] }] };
+const placeDefs = [{ id: "ch01", title: "Chapter 1" }];
+const placeSaved = progress.upsertRouteCard(progress.emptyCardBook(), placeBase, "c1", {
+  title: "親", detail: "本文", flag: "story", flags: ["story"], location: "壱番魔晄炉"
+}, "main", "ch01", ["c1", "c2"], ["c1", "c2"]);
+assert.strictEqual(placeSaved.patches.c1.location, "壱番魔晄炉");
+const placeChild = progress.upsertRouteCard(placeSaved, placeRoute.main[0].items[1], "c2", {
+  title: "子", detail: "子", flag: "story", flags: ["story"], parent: "c1", section: "s", location: "七番街"
+}, "main", "ch01", ["c1", "c2"], ["c1", "c2"]);
+const placeMerged = progress.mergeTrack(placeRoute, placeDefs, placeChild, "main");
+assert.strictEqual(placeMerged[0].items.find(item => item.id === "c1").location, "壱番魔晄炉");
+assert.strictEqual(placeMerged[0].items.find(item => item.id === "c2").location, "七番街");
+const placeCustom = progress.upsertRouteCard(progress.emptyCardBook(), null, "made", {
+  title: "追加", detail: "", flag: "story", flags: ["story"], location: "スラム", section: "s"
+}, "main", "ch01", ["made"], []);
+assert.strictEqual(progress.mergeTrack({ main: [{ chapterId: "ch01", sections: [], items: [] }] }, placeDefs, placeCustom, "main")[0].items[0].location, "スラム");
+const placeRound = progress.acceptBundle({ app: progress.APP, cards: placeChild });
+assert.strictEqual(progress.mergeTrack(placeRoute, placeDefs, placeRound.cards, "main")[0].items.find(item => item.id === "c1").location, "壱番魔晄炉");
+const questBaseItem = { id: "q1", name: "依頼", detail: "内容" };
+const questSaved = progress.upsertCatalogCard(progress.emptyCardBook(), questBaseItem, "q1", {
+  name: "依頼", detail: "内容", location: "ウォールマーケット"
+}, "quests", ["q1"], ["q1"]);
+assert.strictEqual(progress.mergeCatalog({ items: [questBaseItem] }, questSaved, "quests")[0].location, "ウォールマーケット");
+const questCustom = progress.upsertCatalogCard(progress.emptyCardBook(), null, "qnew", {
+  name: "新しい依頼", detail: "説明", location: "神羅ビル"
+}, "quests", ["qnew"], []);
+assert.strictEqual(progress.mergeCatalog({ items: [] }, questCustom, "quests")[0].location, "神羅ビル");
+["app.js", "card-edit.js", "edit-mode.js"].forEach(file => {
+  const source = require("fs").readFileSync(require("path").join(__dirname, file), "utf8");
+  ["input", "keydown", "paste"].forEach(name => {
+    let from = 0;
+    const token = 'addEventListener("' + name + '"';
+    while (source.indexOf(token, from) >= 0) {
+      const start = source.indexOf(token, from);
+      const next = source.indexOf("addEventListener(", start + token.length);
+      const end = next < 0 ? start + token.length : next;
+      assert.ok(!source.slice(start, end).includes("toHalfWidth"), file + " " + name);
+      from = start + token.length;
+    }
+  });
+});
+const enemyBase = [{ id: "e001", name: "警備兵", kind: "normal", tactic: "近い" }];
+const enemyMerged = progress.mergeEnemies(enemyBase, { enemyEdits: { patches: { e001: { name: "兵" } }, deleted: {}, custom: { e9: { id: "e9", name: "追加", kind: "boss" } }, order: ["e9", "e001"] } });
+assert.strictEqual(enemyMerged[0].name, "追加");
+assert.strictEqual(enemyMerged[1].name, "兵");
+assert.strictEqual(enemyMerged[1].tactic, "近い");
+assert.strictEqual(progress.mergeEnemies(enemyBase, { enemyEdits: { deleted: { e001: true }, patches: {}, custom: {}, order: [] } }).length, 0);
+assert.ok(progress.validateEnemies([]).some(line => line.includes("空")));
+const colored = progress.saveSections(progress.emptyCardBook(), "main:ch01", [{ id: "s", title: "見出し", note: "小", map: "", bg: "#abc", border: "rgb(1, 2, 3)" }]);
+assert.strictEqual(colored.chapters["main:ch01"].sections[0].bg, "#aabbcc");
+assert.strictEqual(colored.chapters["main:ch01"].sections[0].border, "#010203");
+assert.strictEqual(colored.chapters["main:ch01"].sections[0].note, "小");
+assert.strictEqual(progress.describeEdit(tagsBefore, tagsAfter), "達成表示するタグ");
+assert.ok(progress.plainFromBlocks(listed).includes("第一段階で使用するアクション"));
+const historyBefore = JSON.stringify({ book: progress.emptyCardBook() });
+const historyDeleted = JSON.stringify({ book: progress.removeCard(progress.emptyCardBook(), "card-a") });
+assert.strictEqual(progress.describeEdit(historyBefore, historyDeleted), "カード削除");
+const historyAdded = progress.emptyCardBook();
+historyAdded.custom.card = { kind: "route", id: "card", title: "追加" };
+assert.strictEqual(progress.describeEdit(historyBefore, JSON.stringify({ book: historyAdded })), "カード追加");
+const historyOrder = progress.emptyCardBook();
+historyOrder.chapters["main:ch01"] = { order: ["b", "a"], known: ["a", "b"] };
+const historyOrderNext = progress.emptyCardBook();
+historyOrderNext.chapters["main:ch01"] = { order: ["a", "b"], known: ["a", "b"] };
+assert.strictEqual(progress.describeEdit(JSON.stringify({ book: historyOrder }), JSON.stringify({ book: historyOrderNext })), "並べ替え");
+const historyMap = progress.emptyCardBook();
+historyMap.patches.card = { map: "maps/01.png" };
+assert.strictEqual(progress.describeEdit(historyBefore, JSON.stringify({ book: historyMap })), "地図");
+const historyReset = progress.emptyCardBook();
+historyReset.deleted.card = true;
+assert.strictEqual(progress.describeEdit(JSON.stringify({ book: historyReset }), historyBefore), "編集をすべて戻す");
+let edits = progress.emptyEditHistory(2);
+edits = progress.pushEditHistory(edits, { before: "1", after: "2", label: "カード削除" }, 1000);
+edits = progress.pushEditHistory(edits, { before: "2", after: "3", label: "並べ替え" }, 2000);
+edits = progress.pushEditHistory(edits, { before: "3", after: "4", label: "本文" }, 3000);
+assert.strictEqual(edits.undo.length, 2);
+assert.strictEqual(edits.undo[0].label, "並べ替え");
+const undone = progress.undoEditHistory(edits);
+assert.strictEqual(undone.entry.label, "本文");
+assert.strictEqual(undone.entry.before, "3");
+const redone = progress.redoEditHistory(undone.history);
+assert.strictEqual(redone.entry.after, "4");
+const branched = progress.pushEditHistory(undone.history, { before: "3", after: "9", label: "タグ" }, 4000);
+assert.strictEqual(branched.redo.length, 0);
+const typed = progress.pushEditHistory(progress.pushEditHistory(progress.emptyEditHistory(), { before: "a", after: "ab", label: "ボタン名", coalesce: true }, 5000), { before: "a", after: "abc", label: "ボタン名", coalesce: true }, 5400);
+assert.strictEqual(typed.undo.length, 1);
+assert.strictEqual(typed.undo[0].after, "abc");
+assert.strictEqual(progress.pushEditHistory(progress.emptyEditHistory(), { before: "same", after: "same", label: "編集" }).undo.length, 0);
+const sized = progress.normalizeBlocks([{ type: "image", src: "https://example.com/a.png", pct: 33, width: "m", align: "left" }]);
+assert.strictEqual(sized[0].pct, 35);
+
+assert.deepStrictEqual(progress.suggestMatches([
+  { no: "001", name: "警備兵" },
+  { no: "002", name: "上級警備兵" },
+  { no: "015", name: "ガードハウンド" }
+], "警備", 8).map(item => item.no), ["001", "002"]);
+assert.strictEqual(progress.statForMode({ easy: "10", normal: "20", hard: "30" }, "hard").value, "30");
+assert.strictEqual(progress.statForMode({ normal: "20" }, "hard").note, "NORMALの値");
+assert.strictEqual(progress.normalizeCardBook({ difficulty: "hard" }).difficulty, "hard");
+const cardEdit = require("fs").readFileSync(require("path").join(__dirname, "card-edit.js"), "utf8");
+assert.ok(cardEdit.includes("refreshEnemyPick"));
+assert.ok(cardEdit.includes("compositionstart"));
+assert.ok(!cardEdit.includes("editing.enemyQuery = query.value; paintBattle()"));
+
+const appSrc = require("fs").readFileSync(require("path").join(__dirname, "app.js"), "utf8");
+const editSrc = require("fs").readFileSync(require("path").join(__dirname, "card-edit.js"), "utf8");
+assert.ok(appSrc.includes("storage.tabScroll"));
+assert.ok(appSrc.includes("data-section-insert"));
+assert.ok(appSrc.includes("チャプターを追加しますが、よろしいですか？"));
+assert.ok(appSrc.includes("confirm-cancel"));
+{
+  const addAt = appSrc.indexOf('closest("[data-chapter-add]")');
+  const insertAt = appSrc.indexOf("GuideProgress.insertChapter");
+  assert.ok(addAt >= 0 && insertAt > addAt);
+  assert.ok(appSrc.slice(addAt, insertAt).includes("askChapterAdd"));
+}
+assert.ok(editSrc.includes("id=\"tag-pop\"") || editSrc.includes('pop.id = "tag-pop"'));
+
+assert.ok(require("fs").readFileSync(require("path").join(__dirname, "card-edit.js"), "utf8").includes('return [{ type: "text", html: "" }]'));
+assert.ok(editSrc.includes('data-rt-menu="${kind}"'));
+assert.ok(editSrc.includes('richMenu("size"'));
+assert.ok(editSrc.includes('richMenu("font"'));
+{
+  const chapterFn = editSrc.slice(editSrc.indexOf("function openChapterEdit"), editSrc.indexOf("function saveChapterEdit"));
+  const sectionFn = editSrc.slice(editSrc.indexOf("function openSectionEdit"), editSrc.indexOf("function saveSectionEdit"));
+  assert.ok(chapterFn.includes('label: "メイン"'));
+  assert.ok(!chapterFn.includes('label: "MAP"'));
+  assert.ok(sectionFn.includes('label: "メイン"') && sectionFn.includes('label: "MAP"') && sectionFn.includes("mapFields"));
+  assert.ok(editSrc.includes("chapterEditorTab"));
+  assert.ok(editSrc.includes('field("画像ライブラリ"'));
+  assert.ok(!editSrc.includes('field("掲載元の地図"') && !editSrc.includes('field("保存した地図"') && !editSrc.includes('field("地図の画像"'));
+  assert.ok(editSrc.includes('name="mapUrl"'));
+}
+assert.ok(appSrc.includes("＋ カードを追加"));
+assert.ok(appSrc.includes("data-card-section"));
+assert.ok(editSrc.includes('add.getAttribute("data-card-section")'));
+assert.ok(editSrc.includes('label: "その他"') || editSrc.includes('id: "other", label: "その他"'));
+assert.ok(editSrc.includes("function showRich"));
+assert.ok(editSrc.includes("blk-text"));
+assert.ok(editSrc.includes("選択中のブロックをまとめてテンプレとして保存します"));
+assert.ok(editSrc.includes("テンプレから追加"));
+assert.ok(editSrc.includes("先頭アイコンを設定"));
+assert.ok(editSrc.includes("まとまり（"));
+assert.ok(editSrc.includes("件のブロックをまとめました"));
+assert.ok(editSrc.includes("templatePickPaths"));
+assert.ok(!editSrc.includes('window.alert("同じ階層のブロックを選んでください。")'));
+const many = progress.normalizeBlocks(Array.from({ length: 30 }, (_, index) => ({ type: "text", html: String(index) })));
+assert.strictEqual(many.length, 30);
+assert.deepStrictEqual(progress.normalizeFlow(["s:enemies", "b:0", "b:1"], 2, ["enemies"]), ["s:enemies", "b:0", "b:1"]);
+assert.strictEqual(progress.normalizeFlow(["b:0", "b:1", "s:enemies"], 2, ["enemies"]), null);
+const keptFlow = progress.validateRouteFields({
+  title: "t",
+  detail: "d",
+  flag: "battle",
+  flags: ["battle"],
+  enemies: ["e001"],
+  blocks: [{ type: "text", html: "本文" }],
+  flow: ["s:enemies", "b:0"]
+}, ["battle"], []);
+assert.deepStrictEqual(keptFlow.value.flow, ["s:enemies", "b:0"]);
+const flowBase = { id: "c", title: "t", detail: "d", flag: "battle", enemies: ["e001"] };
+const flowRoute = { main: [{ chapterId: "ch01", items: [flowBase] }] };
+const flowDefs = [{ id: "ch01", title: "Chapter 1" }];
+const flowBook = progress.upsertRouteCard(progress.emptyCardBook(), flowBase, "c", keptFlow.value, "main", "ch01", ["c"], ["c"]);
+assert.deepStrictEqual(progress.mergeTrack(flowRoute, flowDefs, flowBook, "main")[0].items[0].flow, ["s:enemies", "b:0"]);
+const cleared = progress.validateRouteFields({ title: "t", detail: "d", flag: "story", blocks: [{ type: "text", html: "本文" }], flow: null }, ["story"], []);
+assert.strictEqual(cleared.value.flow, null);
+const clearedBook = progress.upsertRouteCard(flowBook, Object.assign({}, flowBase, { flow: ["s:enemies", "b:0"] }), "c", cleared.value, "main", "ch01", ["c"], ["c"]);
+assert.strictEqual(progress.mergeTrack(flowRoute, flowDefs, clearedBook, "main")[0].items[0].flow, undefined);
+assert.ok(editSrc.includes("block-drag-ghost"));
+assert.ok(editSrc.includes("data-pick-icon"));
+assert.ok(appSource.includes("icon-badge-add"));
+{
+  const base = { id: "c", title: "t", detail: "d", flag: "story" };
+  const route = { main: [{ chapterId: "ch01", items: [base] }] };
+  const defs = [{ id: "ch01", title: "Chapter 1" }];
+  ["story,item", "item,story"].forEach(order => {
+    const flags = order.split(",");
+    const book = progress.upsertRouteCard(progress.emptyCardBook(), base, "c", {
+      title: "t", detail: "d", flag: flags[0], flags, items: [{ id: "potion", qty: 2 }, { name: "５０ギル", qty: 1 }]
+    }, "main", "ch01", ["c"], ["c"]);
+    const card = progress.mergeTrack(route, defs, book, "main")[0].items[0];
+    assert.deepStrictEqual(card.flags, flags);
+    assert.ok(card.items.some(link => link.id === "potion" && link.qty === 2));
+    assert.ok(card.items.some(link => link.name === "50ギル" && link.qty === 1));
+  });
+  const trophyBook = progress.upsertRouteCard(progress.emptyCardBook(), base, "c", {
+    title: "t", detail: "d", flag: "story", flags: ["story", "trophy"], trophy: "trophy-ch01"
+  }, "main", "ch01", ["c"], ["c"]);
+  assert.strictEqual(progress.mergeTrack(route, defs, trophyBook, "main")[0].items[0].trophy, "trophy-ch01");
+  const names = ["quests", "trophies", "summons", "materia", "weapons", "keyItems", "consumables", "accessories", "armor"];
+  const catalogs = {};
+  names.forEach(name => { catalogs[name] = { items: [{ id: name + "-1", name: "n", detail: "d" }] }; });
+  const freeErrors = progress.validateExportBundle({
+    main: [{ chapterId: "ch01", items: [{ id: "c", items: [{ name: "50ギル", qty: 1 }, { id: "missing-item", qty: 1 }] }] }]
+  }, catalogs, catalogs);
+  assert.ok(freeErrors.some(line => line.includes("missing-item")));
+  assert.ok(!freeErrors.some(line => line.includes("50ギル")));
+}
+{
+  const saveRoute = editSrc.slice(editSrc.indexOf("function saveRoute"), editSrc.indexOf("function saveCatalog"));
+  const validateCall = saveRoute.slice(saveRoute.indexOf("validateRouteFields("), saveRoute.indexOf(", flagIds"));
+  assert.ok(validateCall.includes("location: data.get(\"location\")"));
+}
+assert.ok(!editSrc.includes('<select data-rt="size">'));
+assert.ok(!editSrc.includes('<select data-rt="font">'));
+function mockFetch(handler) {
+  return async (url, options) => {
+    const hit = await handler(url, options || {});
+    return { ok: hit.status < 300, status: hit.status, text: async () => JSON.stringify(hit.body) };
+  };
+}
+const fs = require("fs");
+const legacyBook = progress.normalizeCardBook({
+  achieveTags: ["trophy", "item", "deadline", "missable"],
+  places: { "いちばんがい": { name: "壱番街", usedAt: 5 } },
+  patches: {
+    "area-01-gate": {
+      location: "壱番街",
+      items: [{ name: "ポーション" }, { id: "cons-001", qty: 2 }],
+      flags: ["item", "story"],
+      blocks: [
+        { type: "callout", html: "古い囲み" },
+        { type: "columns", arrow: true, count: 2, widths: [50, 50], columns: [[{ type: "text", html: "左の手順" }], [{ type: "text", html: "右の手順" }]] },
+        { type: "tiles", items: [{ src: "maps/01.png", label: "入口" }] },
+        { type: "text", get html() { throw new Error("bad block"); } }
+      ]
+    }
+  },
+  custom: {
+    "user-legacy-card": {
+      kind: "route",
+      trackId: "main",
+      chapterId: "area-01",
+      title: "入手(1)〜(400000)",
+      detail: "古い詳細",
+      flag: "item",
+      section: "ch01-sec-1",
+      location: "壱番街",
+      blocks: [{ type: "callout", html: "<b>レガシー</b>" }]
+    },
+    "user-broken-card": {
+      kind: "route",
+      trackId: "main",
+      chapterId: "area-01",
+      flag: "story",
+      get title() { throw new Error("bad card"); }
+    }
+  }
+});
+assert.strictEqual(legacyBook.achieveTags.indexOf("item") >= 0, true);
+assert.ok(legacyBook.places[progress.placeKey("壱番街")]);
+assert.ok(!JSON.stringify(legacyBook.patches["area-01-gate"].blocks).includes('"callout"'));
+assert.ok(legacyBook.patches["area-01-gate"].blocks.some(block => block.type === "container"));
+assert.ok(legacyBook.patches["area-01-gate"].blocks.some(block => block.type === "row"));
+assert.strictEqual(legacyBook.custom["user-broken-card"].title, "このカードを表示できません。");
+const started = Date.now();
+const legacyRoute = progress.mergeTrack(guide.ROUTE, guide.GAME.chapters.main, legacyBook, "main");
+const first = legacyRoute.find(chapter => chapter.chapterId === "area-01");
+assert.ok(first.items.some(item => item.id === "area-01-gate" && item.location === "壱番街"));
+assert.ok(first.items.some(item => item.id === "user-legacy-card"));
+assert.ok(first.items.some(item => item.id === "user-broken-card" && item.title === "このカードを表示できません。"));
+const headings = progress.templateHeadings(progress.displayItems(first.items, first.sections), progress.DEFAULT_TEMPLATES);
+assert.ok(headings);
+const pageHtml = first.items.map(item => progress.blockHtml(item.blocks && item.blocks.length ? item.blocks : progress.blocksFromDetail(item.detail))).join("\n");
+assert.ok(pageHtml.includes("古い囲み"));
+assert.ok(pageHtml.includes("左の手順"));
+assert.ok(pageHtml.includes("レガシー"));
+assert.ok(pageHtml.includes("門番"));
+assert.ok(first.items.length >= 4);
+assert.ok(Date.now() - started < 2000);
+const sw = fs.readFileSync("sw.js", "utf8");
+const activate = sw.slice(sw.indexOf('addEventListener("activate"'), sw.indexOf('addEventListener("message"'));
+assert.ok(activate.includes("clients.claim"));
+assert.ok(!activate.includes("client.navigate"));
+assert.ok(sw.includes("client.navigate"));
+assert.ok(sw.includes("ggs-sw"));
+const boot = fs.readFileSync("index.html", "utf8");
+assert.ok(boot.includes("ggsShowBootError"));
+assert.ok(boot.includes("キャッシュを消して読み直す"));
+assert.ok(boot.includes("caches.delete"));
+assert.ok(boot.includes("unregister"));
+assert.ok(!boot.includes("localStorage.clear"));
+assert.ok(!boot.includes("localStorage.removeItem"));
+assert.ok(boot.includes("content-visibility:auto"));
+assert.ok(boot.includes("data/enemies.js?v=" + guide.GAME.cache));
+assert.ok(boot.includes("edit-mode.js?v=" + guide.GAME.cache));
+assert.ok(boot.includes("card-edit.js?v=" + guide.GAME.cache));
+const rowHtml = progress.blockHtml([{ type: "row", children: [{ type: "text", html: "左" }, { type: "text", html: "右" }] }]);
+assert.ok(rowHtml.includes("左") && rowHtml.includes("右"));
+assert.ok(progress.blockHtml([{ type: "image", src: "images/a.png", caption: "" }]).includes('loading="lazy"'));
+const cardSrc = fs.readFileSync("card-edit.js", "utf8");
+assert.ok(cardSrc.includes('["row", "横並び"]'));
+assert.ok(cardSrc.includes("data-make-table"));
+assert.ok(cardSrc.includes("makeTable(3, 3)"));
+assert.ok(!cardSrc.includes("表（3列）"));
+assert.ok(!cardSrc.includes("横2列"));
+const routeApp = fs.readFileSync("app.js", "utf8");
+assert.ok(routeApp.includes("ensureEditors"));
+assert.ok(routeApp.includes('class="deadline-note"'));
+assert.ok(!routeApp.includes("deadline-badge"));
+const deadlineHead = routeApp.slice(routeApp.indexOf('class="imeta"'), routeApp.indexOf("route-item-content"));
+assert.ok(deadlineHead.includes("${deadlineNote}"));
+assert.ok(!deadlineHead.includes("deadline-badge"));
+assert.ok(deadlineHead.indexOf("</div>") < deadlineHead.indexOf("${deadlineNote}"));
+assert.ok(routeApp.includes("flushBook"));
+assert.ok(routeApp.includes("else if (narrowScreen()) releaseLazyChapter"));
+const grid = {
+  type: "table",
+  widths: [34, 33, 33],
+  heights: [0, 0, 0],
+  rows: [
+    { cells: [{ text: "A" }, { text: "B" }, { text: "C" }] },
+    { cells: [{ text: "D" }, { text: "E" }, { text: "F" }] },
+    { cells: [{ text: "G" }, { text: "H" }, { text: "I" }] }
+  ]
+};
+progress.mergeSheetRange(grid, 0, 0, 1, 1);
+assert.strictEqual(grid.rows[0].cells[0].rowspan, 2);
+assert.strictEqual(grid.rows[0].cells[0].colspan, 2);
+assert.ok(grid.rows[0].cells[0].text.includes("A") && grid.rows[0].cells[0].text.includes("E"));
+assert.strictEqual(grid.rows[1].cells[0].skip, true);
+assert.strictEqual(grid.rows[1].cells[1].skip, true);
+assert.strictEqual(grid.rows[0].cells[2].text, "C");
+const overlap = {
+  rows: [
+    { cells: [{ text: "1回戦", rowspan: 2 }, { text: "警備兵" }, { text: "2" }] },
+    { cells: [{ skip: true }, { text: "ガードハウンド" }, { text: "1" }] }
+  ]
+};
+progress.mergeSheetRange(overlap, 1, 0, 1, 1);
+assert.strictEqual(overlap.rows[0].cells[0].rowspan, 2);
+assert.strictEqual(overlap.rows[0].cells[0].colspan, 2);
+assert.ok(overlap.rows[0].cells[0].text.includes("1回戦"));
+assert.ok(overlap.rows[0].cells[0].text.includes("警備兵"));
+assert.strictEqual(overlap.rows[0].cells[1].skip, true);
+assert.strictEqual(overlap.rows[1].cells[1].skip, true);
+const movedRows = {
+  widths: [40, 30, 30],
+  heights: [20, 30, 40],
+  rows: [
+    { cells: [{ text: "A", rowspan: 2 }, { text: "B" }] },
+    { cells: [{ skip: true }, { text: "E" }] },
+    { cells: [{ text: "G" }, { text: "H" }] }
+  ]
+};
+progress.moveSheetRow(movedRows, 0, 2);
+assert.strictEqual(movedRows.rows[0].cells[0].text, "G");
+assert.strictEqual(movedRows.rows[1].cells[0].text, "A");
+assert.strictEqual(movedRows.rows[1].cells[0].rowspan, 2);
+assert.strictEqual(movedRows.rows[2].cells[0].skip, true);
+assert.deepStrictEqual(movedRows.heights, [40, 20, 30]);
+const movedCols = {
+  widths: [50, 30, 20],
+  rows: [
+    { cells: [{ text: "A", colspan: 2 }, { skip: true }, { text: "C" }] },
+    { cells: [{ text: "D" }, { text: "E" }, { text: "F" }] }
+  ]
+};
+progress.moveSheetColumn(movedCols, 0, 2);
+assert.strictEqual(movedCols.rows[0].cells[0].text, "C");
+assert.strictEqual(movedCols.rows[0].cells[1].colspan, 2);
+assert.strictEqual(movedCols.rows[0].cells[1].text, "A");
+assert.strictEqual(movedCols.rows[0].cells[2].skip, true);
+assert.deepStrictEqual(movedCols.widths, [20, 50, 30]);
+const sheetSized = progress.normalizeBlocks([{ type: "table", heights: [0, 36], widths: [50, 50], rows: [{ cells: [{ text: "上" }, { text: "右" }] }, { cells: [{ text: "下" }, { text: "端" }] }] }]);
+assert.strictEqual(sheetSized[0].heights[1], 36);
+assert.ok(progress.blockHtml(sheetSized).includes("height:36px"));
+assert.ok(progress.blockHtml(sheetSized).includes("blk-sheet"));
+const edged = progress.absorbSheetEdge([50, 50], 100, 200, -40);
+assert.ok(edged.width < 100 && edged.width >= 20);
+assert.strictEqual(edged.widths.reduce((sum, n) => sum + n, 0), 100);
+const wide = progress.normalizeBlocks([{ type: "table", width: 80, widths: [60, 40], rows: [{ cells: [{ text: "あ" }, { text: "い" }] }] }]);
+assert.strictEqual(wide[0].width, 80);
+assert.strictEqual(wide[0].wide, undefined);
+assert.ok(progress.blockHtml(wide).includes('style="width:80%"'));
+assert.ok(!progress.blockHtml(wide).includes("is-cardwide"));
+const cardWide = progress.normalizeBlocks([{ type: "table", wide: true, widths: [50, 50], rows: [{ cells: [{ text: "あ" }, { text: "い" }] }] }]);
+assert.strictEqual(cardWide[0].wide, true);
+assert.ok(progress.blockHtml(cardWide).includes("is-cardwide"));
+assert.ok(progress.blockHtml(cardWide).includes("--sheet-span:100"));
+const cardWideBox = progress.blockHtml([{ type: "container", pad: 12, children: [{ type: "text", html: "見出し" }, { type: "table", wide: true, width: 80, widths: [50, 50], rows: [{ cells: [{ text: "あ" }, { text: "い" }] }] }] }]);
+assert.ok(cardWideBox.includes("blk-box is-cardwide"));
+assert.ok(cardWideBox.includes("--sheet-box:80"));
+assert.ok(cardWideBox.includes("--sheet-span:80"));
+assert.ok(progress.blockHtml([{ type: "column", children: [{ type: "table", wide: true, widths: [50, 50], rows: [{ cells: [{ text: "a" }, { text: "b" }] }] }] }]).includes("blk-stack is-cardwide"));
+assert.ok(progress.blockHtml([{ type: "row", children: [{ type: "table", wide: true, widths: [50, 50], rows: [{ cells: [{ text: "a" }, { text: "b" }] }] }] }]).includes("blk-hrow is-cardwide"));
+const pastColumn = progress.placeSheetEdge([50, 50], 100, false, 700, 1100, 200);
+assert.strictEqual(pastColumn.wide, true);
+assert.ok(pastColumn.width > 70 && pastColumn.width <= 100);
+const stayColumn = progress.placeSheetEdge([50, 50], 80, false, 700, 1100, -20);
+assert.strictEqual(stayColumn.wide, false);
+assert.ok(stayColumn.width <= 100);
+const atCard = progress.placeSheetEdge([50, 50], 100, true, 700, 1100, 400);
+assert.strictEqual(atCard.wide, true);
+assert.strictEqual(atCard.width, 100);
+const fullWidth = progress.normalizeBlocks([{ type: "table", width: 140, widths: [50, 50], rows: [{ cells: [{ text: "" }, { text: "" }] }] }]);
+assert.strictEqual(fullWidth[0].width, undefined);
+assert.deepStrictEqual(progress.itemLinks([{ name: "手榴弾×2×2", qty: 2 }]), [{ name: "手榴弾", qty: 2 }]);
+assert.deepStrictEqual(progress.itemLinks([{ name: "手榴弾×2" }]), [{ name: "手榴弾", qty: 2 }]);
+assert.deepStrictEqual(progress.itemLinks([{ name: "ポーション", qty: 1 }, { id: "cons-001", qty: 2 }]), [
+  { name: "ポーション", qty: 1 },
+  { id: "cons-001", qty: 2 }
+]);
+assert.strictEqual(progress.itemQtySuffix(1), "");
+assert.strictEqual(progress.itemQtySuffix(""), "");
+assert.strictEqual(progress.itemQtySuffix(2), " ×2");
+assert.strictEqual(progress.sheetCoveredHeight([20, 30, 40, 24], 1, 3), 94);
+assert.strictEqual(progress.sheetCoveredHeight([0, 0, 0], 0, 3), 0);
+const sheetSource = fs.readFileSync("card-edit.js", "utf8");
+assert.ok(sheetSource.includes('data-row-index="${r}"'));
+assert.ok(!sheetSource.includes('data-sheet-row="${r}"'));
+assert.ok(sheetSource.includes("compositionstart"));
+assert.ok(sheetSource.includes('event.key === "F2"'));
+assert.ok(sheetSource.includes("th.sheet-rowhead{position:relative}"));
+assert.ok(sheetSource.includes("sheetCellNode"));
+assert.ok(sheetSource.includes("caretRangeFromPoint"));
+assert.deepStrictEqual(progress.stripBakedQty("手榴弾 ×2 ×2"), { name: "手榴弾", baked: 2 });
+const pageCss = fs.readFileSync("index.html", "utf8");
+assert.ok(pageCss.includes("table.sheet.blk-sheet{min-width:0;width:100%;border:1px solid var(--line);border-collapse:collapse"));
+assert.ok(pageCss.includes("container-type:inline-size"));
+assert.ok(pageCss.includes(".deadline-note{width:100%;max-width:100%;margin:6px 0 0;"));
+assert.ok(pageCss.includes(".imeta .tag{max-width:16em;min-width:0;overflow-wrap:anywhere}"));
+assert.ok(pageCss.includes("1cqi"));
+assert.ok(pageCss.includes("table.sheet.blk-sheet.is-cardwide{min-width:42rem}"));
+assert.ok(sheetSource.includes("data-sheet-wide"));
+assert.ok(sheetSource.includes("カード幅いっぱい"));
+assert.ok(sheetSource.includes("placeSheetEdge"));
+assert.ok(pageCss.includes("table.sheet.blk-sheet th,table.sheet.blk-sheet td{border:1px solid var(--line)"));
+const editorCss = fs.readFileSync("card-edit.js", "utf8");
+assert.ok(editorCss.includes(".blk-sheet-edit table.sheet td,.blk-sheet-edit table.sheet th{min-width:3em;padding:4px 6px;border:1px solid var(--line)"));
+assert.ok(editorCss.includes("GuideProgress.itemQtySuffix"));
+assert.ok(!editorCss.includes('label + " ×" + link.qty'));
+
+const nine = Array.from({ length: 9 }, (_, index) => "e" + index);
+assert.strictEqual(progress.enemyLinks(nine).length, 9);
+const freshCard = progress.upsertRouteCard(progress.emptyCardBook(), null, "card-new-1", {
+  title: "新しいカード",
+  detail: "本文",
+  flag: "item",
+  flags: ["item"],
+  items: [{ name: "たいまつ", qty: 1 }],
+  blocks: [{ type: "text", html: "本文" }],
+  flow: ["s:items", "b:0"]
+}, "main", "ch01", ["card-new-1"], []);
+const freshMerged = progress.mergeTrack({ main: [{ chapterId: "ch01", items: [] }] }, [{ id: "ch01", title: "章" }], freshCard, "main");
+assert.deepStrictEqual(freshMerged[0].items[0].flow, ["s:items", "b:0"]);
+assert.strictEqual(freshMerged[0].items[0].title, "新しいカード");
+let ampedCycle = "MATERIA&amp;EQUIPMENT";
+for (let cycle = 0; cycle < 5; cycle += 1) ampedCycle = progress.sanitizeRich(ampedCycle);
+assert.strictEqual(ampedCycle, "MATERIA&amp;EQUIPMENT");
+
+function memoryStorage() {
+  const map = new Map();
+  return {
+    getItem: key => map.has(key) ? map.get(key) : null,
+    setItem: (key, value) => map.set(key, String(value)),
+    removeItem: key => map.delete(key)
+  };
+}
+globalThis.__ggsStorage = memoryStorage();
+const projects = require("./projects.js");
+const sampleId = "sample";
+projects.savePack(sampleId, {
+  version: 1,
+  game: Object.assign({}, guide.GAME, { id: sampleId, title: "見本の冒険" }),
+  route: guide.ROUTE,
+  catalogs: guide.CATALOGS,
+  enemies: guide.ENEMIES,
+  mapFiles: [],
+  templates: [],
+  settings: {},
+  imageFiles: []
+});
+projects.savePack = projects.savePack;
+const index = { version: 1, activeId: sampleId, games: [{ id: sampleId, title: "見本の冒険" }] };
+globalThis.__ggsStorage.setItem(projects.INDEX_KEY, JSON.stringify(index));
+const made = projects.createGame("rpg", "試験のRPG");
+assert.notStrictEqual(made, sampleId);
+assert.ok(projects.loadPack(made).game.tracks.some(track => track.id === "main"));
+assert.ok(projects.loadPack(made).game.enemyFields.some(field => field.id === "hp"));
+assert.ok(projects.switchGame(made));
+assert.strictEqual(projects.activeId(), made);
+projects.addTrack(made, "外伝");
+projects.addChapter(made, "main", "海辺");
+projects.addFlag(made, "収集");
+projects.addItemCategory(made, "食材");
+projects.addEnemyField(made, "属性");
+projects.renameGame(made, "試験のRPG改");
+const editedPack = projects.loadPack(made);
+assert.strictEqual(editedPack.game.title, "試験のRPG改");
+assert.ok(editedPack.game.tracks.some(track => track.label === "外伝"));
+assert.ok(editedPack.game.chapters.main.some(chapter => chapter.title === "海辺"));
+assert.ok(editedPack.game.flags.some(flag => flag.label === "収集"));
+assert.ok(editedPack.game.hubs.find(hub => hub.kind === "items").sections.some(section => section.label === "食材"));
+assert.ok(editedPack.game.enemyFields.some(field => field.label === "属性"));
+const removedChapter = editedPack.game.chapters.main[0].id;
+const beforeRoute = JSON.stringify(editedPack.route);
+projects.removeChapter(made, "main", removedChapter);
+const afterRemove = projects.loadPack(made);
+assert.ok(!afterRemove.game.chapters.main.some(chapter => chapter.id === removedChapter));
+assert.ok(JSON.stringify(afterRemove.route).length >= beforeRoute.length - 80);
+const copied = projects.duplicateGame(made);
+assert.ok(copied && copied !== made);
+assert.strictEqual(projects.loadPack(copied).game.tracks.length, projects.loadPack(made).game.tracks.length);
+const exported = projects.exportPackage(made, { state: { version: 1, checks: { "card-a": true }, updatedAt: null }, cards: { version: 1, custom: { "card-a": { kind: "route", title: "A" } } } });
+assert.strictEqual(exported.app, "game-guide-studio");
+assert.strictEqual(exported.kind, "game");
+const importedId = projects.importPackage(exported);
+assert.ok(importedId && importedId !== made);
+const importedPack = projects.loadPack(importedId);
+assert.strictEqual(importedPack.game.title, "試験のRPG改");
+assert.strictEqual(JSON.parse(globalThis.__ggsStorage.getItem(projects.storageFor(importedId).state)).checks["card-a"], true);
+assert.ok(projects.loadPack(sampleId), "見本は残る");
+const doomed = projects.createGame("blank", "消すゲーム");
+const result = projects.deleteGame(doomed);
+assert.strictEqual(result.ok, true);
+assert.strictEqual(projects.loadPack(doomed), null);
+assert.ok(projects.loadPack(sampleId));
+assert.ok(projects.loadPack(made));
+assert.strictEqual(projects.importPackage({ app: "ff7r-guide", state: { checks: { a: true } } }), "");
+assert.ok(projects.isGamePackage({ app: "ff7r-guide", kind: "game", game: { title: "古いガイド" }, route: { main: [] } }));
+delete globalThis.__ggsStorage;
+
+(async () => {
+  const denied = await progress.githubTest(mockFetch(async () => ({ status: 200, body: { permissions: { push: false }, full_name: "ZeVu2525/ff7-remake-guide" } })), "secret-token", "ZeVu2525", "ff7-remake-guide");
+  assert.strictEqual(denied.push, false);
+  let patches = 0;
+  const calls = [];
+  const fetchImpl = mockFetch(async (url, options) => {
+    const method = options.method || "GET";
+    calls.push(method + " " + url);
+    assert.ok(!String(options.body || "").includes("secret-token"));
+    if (method === "GET" && url.endsWith("/repos/ZeVu2525/ff7-remake-guide")) return { status: 200, body: { permissions: { push: true }, full_name: "ZeVu2525/ff7-remake-guide" } };
+    if (method === "GET" && url.includes("/git/ref/heads/main")) return { status: 200, body: { object: { sha: "head" + calls.length } } };
+    if (method === "GET" && url.includes("/git/commits/")) return { status: 200, body: { tree: { sha: "base-tree" } } };
+    if (method === "POST" && url.endsWith("/git/blobs")) return { status: 201, body: { sha: "blob" } };
+    if (method === "POST" && url.endsWith("/git/trees")) return { status: 201, body: { sha: "tree" } };
+    if (method === "POST" && url.endsWith("/git/commits")) return { status: 201, body: { sha: "commitsha", html_url: "https://github.com/ZeVu2525/ff7-remake-guide/commit/commitsha" } };
+    if (method === "PATCH" && url.includes("/git/refs/heads/main")) {
+      patches += 1;
+      if (patches === 1) return { status: 409, body: { message: "not a fast forward" } };
+      return { status: 200, body: {} };
+    }
+    if (method === "GET" && url.includes("/contents/data/route.js")) return { status: 200, body: { content: progress.utf8ToBase64("const ROUTE = {};\n") } };
+    return { status: 404, body: { message: "missing" } };
+  });
+  const allowed = await progress.githubTest(fetchImpl, "secret-token", "ZeVu2525", "ff7-remake-guide");
+  assert.strictEqual(allowed.push, true);
+  const committed = await progress.githubCommit(fetchImpl, "secret-token", {
+    owner: "ZeVu2525", repo: "ff7-remake-guide", branch: "main", message: "編集内容を書き出し",
+    files: [{ path: "data/route.js", base64: progress.utf8ToBase64("const ROUTE = {};\n") }]
+  });
+  assert.strictEqual(patches, 2);
+  assert.strictEqual(committed.sha, "commitsha");
+  assert.ok(!JSON.stringify(committed).includes("secret-token"));
+  const read = await progress.githubReadFiles(fetchImpl, "secret-token", "ZeVu2525", "ff7-remake-guide", "main", ["data/route.js"]);
+  assert.strictEqual(read["data/route.js"], "const ROUTE = {};\n");
+  console.log("test-guide: ok");
+})().catch(error => { console.error(error); process.exit(1); });
