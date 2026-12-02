@@ -240,9 +240,19 @@ table.sheet td:first-child,table.sheet th:first-child{position:sticky;left:0;bac
 table.sheet.blk-sheet{min-width:0;width:100%;border:1px solid var(--line);border-collapse:collapse;table-layout:fixed}
 table.sheet.blk-sheet th,table.sheet.blk-sheet td{border:1px solid var(--line);padding:6px 8px;white-space:normal;min-width:2.5em;background:transparent}
 table.sheet th:first-child{background:var(--bg3)}
+table.sheet.item-sheet{min-width:680px}
+table.sheet.item-sheet th,table.sheet.item-sheet td{white-space:normal}
+table.sheet.item-sheet .it-title{font-weight:750}
+.item-links-cell{display:flex;flex-wrap:wrap;gap:4px 8px}
+.item-got{white-space:nowrap}
+@media(max-width:720px){
+  table.sheet.item-sheet{min-width:34rem}
+  table.sheet.item-sheet .chip{min-height:44px}
+}
 .materia-block{margin:0 0 16px;padding:0 0 8px;border-bottom:1px solid var(--line)}
 .materia-block h4{margin:0 0 4px}
-tr.is-target td{background:rgba(57,201,255,.18)}
+tr.is-target td,table.sheet.item-sheet tr.is-target td{background:rgba(57,201,255,.18)}
+tr.is-target,article.it.is-target{scroll-margin:88px 0 24px}
 #map-zoom{position:fixed;inset:0;z-index:420;display:flex;flex-direction:column;background:#fff;color:#142635}
 #map-zoom[hidden]{display:none}
 .map-zoom-bar{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px}
@@ -641,27 +651,27 @@ html[data-theme="accent"] section.ch{border-color:#3a7da3;box-shadow:inset 3px 0
 <footer>
   <p>進行はこのブラウザだけに残ります。別の端末へは「進行を書き出す」で移します。GitHub には送られません。</p>
 </footer>
-<script src="data/game.js?v=game-guide-studio-v1"></script>
-<script src="data/route.js?v=game-guide-studio-v1"></script>
-<script src="data/catalogs.js?v=game-guide-studio-v1"></script>
-<script src="data/maps.js?v=game-guide-studio-v1"></script>
-<script src="data/templates.js?v=game-guide-studio-v1"></script>
-<script src="data/settings.js?v=game-guide-studio-v1"></script>
-<script src="data/images.js?v=game-guide-studio-v1"></script>
-<script src="data/enemies.js?v=game-guide-studio-v1"></script>
-<script src="data/presets.js?v=game-guide-studio-v1"></script>
-<script src="projects.js?v=game-guide-studio-v1"></script>
+<script src="data/game.js?v=game-guide-studio-v2"></script>
+<script src="data/route.js?v=game-guide-studio-v2"></script>
+<script src="data/catalogs.js?v=game-guide-studio-v2"></script>
+<script src="data/maps.js?v=game-guide-studio-v2"></script>
+<script src="data/templates.js?v=game-guide-studio-v2"></script>
+<script src="data/settings.js?v=game-guide-studio-v2"></script>
+<script src="data/images.js?v=game-guide-studio-v2"></script>
+<script src="data/enemies.js?v=game-guide-studio-v2"></script>
+<script src="data/presets.js?v=game-guide-studio-v2"></script>
+<script src="projects.js?v=game-guide-studio-v2"></script>
 <script>GuideProjects.boot();</script>
-<script src="zip-store.js?v=game-guide-studio-v1"></script>
-<script src="progress.js?v=game-guide-studio-v1"></script>
-<script src="image-library.js?v=game-guide-studio-v1"></script>
+<script src="zip-store.js?v=game-guide-studio-v2"></script>
+<script src="progress.js?v=game-guide-studio-v2"></script>
+<script src="image-library.js?v=game-guide-studio-v2"></script>
 <script>
 window.GGS_LAZY = {
-  edit: "edit-mode.js?v=game-guide-studio-v1",
-  cards: "card-edit.js?v=game-guide-studio-v1"
+  edit: "edit-mode.js?v=game-guide-studio-v2",
+  cards: "card-edit.js?v=game-guide-studio-v2"
 };
 </script>
-<script src="app.js?v=game-guide-studio-v1"></script>
-<script src="studio.js?v=game-guide-studio-v1"></script>
+<script src="app.js?v=game-guide-studio-v2"></script>
+<script src="studio.js?v=game-guide-studio-v2"></script>
 </body>
 </html>

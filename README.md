@@ -37,7 +37,7 @@
 | `progress.js` | 進行 JSON とブロック |
 | `data/presets.js` | 新しいゲームの型 |
 | `data/*.js` | 最初に入っている見本 |
-| `sw.js` | オフライン用キャッシュ（`game-guide-studio-v1`） |
+| `sw.js` | オフライン用キャッシュ（`game-guide-studio-v2`） |
 
 保存キーは `ggs-` で始まり、ゲームごとに分かれます。見本は `ggs-sample-` です。
 
