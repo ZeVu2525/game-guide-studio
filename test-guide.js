@@ -13,7 +13,7 @@ assert.strictEqual(guide.GAME.storage.state, "ggs-sample-state");
 assert.strictEqual(guide.GAME.storage.textEdits, "ggs-sample-text");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ggs-sample-cards");
 assert.ok(!JSON.stringify(guide.GAME.storage).includes("ff7r"));
-assert.strictEqual(guide.GAME.cache, "game-guide-studio-v2");
+assert.strictEqual(guide.GAME.cache, "game-guide-studio-v3");
 assert.strictEqual(progress.APP, "game-guide-studio");
 
 const fresh = progress.emptyState();
@@ -140,6 +140,61 @@ const chapterAgain = progress.resolveChapterList(chapterBase, chapterGlobal.ROUT
 assert.deepStrictEqual(chapterAgain.map(chapter => chapter.id), addedChapter.list.map(chapter => chapter.id));
 assert.deepStrictEqual(progress.moveChapter(addedChapter.list, addedChapter.id, -1).map(chapter => chapter.id), [addedChapter.id, "ch01"]);
 assert.deepStrictEqual(progress.deleteChapter(addedChapter.list, addedChapter.id).map(chapter => chapter.id), ["ch01"]);
+const zeldaBase = [{ id: "ch1", title: "Chapter 1" }, { id: "ch2", title: "Chapter 2" }];
+const zeldaRoute = [{
+  chapterId: "ch1",
+  title: "エピソード1",
+  sections: [{ id: "s1", title: "（1） はじまり", map: "", note: "木の剣を取る" }],
+  items: [{ id: "card-1", flag: "story", title: "t", detail: "d" }]
+}, {
+  chapterId: "ch2",
+  title: "エピソード2",
+  sections: [{ id: "s2", title: "洞窟", map: "", note: "鍵を取る" }],
+  items: []
+}];
+assert.strictEqual(progress.mergeTrack({ main: zeldaRoute }, zeldaBase, progress.emptyCardBook(), "main")[0].title, "エピソード1");
+const keptCard = progress.normalizeCardBook({ patches: { "card-1": { title: "残すカード" } } });
+let zeldaBook = progress.commitChapterTitle(keptCard, zeldaBase, zeldaRoute, "main", "ch1", "始まりの地");
+zeldaBook = progress.commitSectionText(zeldaBook, zeldaRoute[0], "main", "ch1", "s1", { title: "広場の準備", note: "北門の前に揃える" });
+const zeldaNow = progress.mergeTrack({ main: zeldaRoute }, zeldaBase, zeldaBook, "main");
+assert.strictEqual(zeldaNow[0].title, "始まりの地");
+assert.strictEqual(zeldaNow[1].title, "エピソード2");
+assert.strictEqual(zeldaNow[0].sections[0].title, "広場の準備");
+assert.strictEqual(zeldaNow[0].sections[0].note, "北門の前に揃える");
+assert.strictEqual(zeldaNow[1].sections[0].note, "鍵を取る");
+assert.strictEqual(zeldaNow[0].items[0].title, "残すカード");
+const zeldaReloaded = progress.normalizeCardBook(JSON.parse(JSON.stringify(zeldaBook)));
+const zeldaAgain = progress.mergeTrack({ main: zeldaRoute }, zeldaBase, zeldaReloaded, "main");
+assert.strictEqual(zeldaAgain[0].title, "始まりの地");
+assert.strictEqual(zeldaAgain[0].sections[0].title, "広場の準備");
+assert.strictEqual(zeldaAgain[0].sections[0].note, "北門の前に揃える");
+assert.strictEqual(zeldaAgain[1].title, "エピソード2");
+assert.strictEqual(zeldaAgain[0].items[0].title, "残すカード");
+assert.strictEqual(progress.commitChapterTitle(zeldaBook, zeldaBase, zeldaRoute, "main", "missing", "無視").chapterLists.main[0].title, "始まりの地");
+const aligned = progress.alignChapterList(zeldaBook.chapterLists.main.concat([{ id: "ch-user", title: "追加した章" }]), [
+  { id: "ch2", title: "Chapter 2" },
+  { id: "ch1", title: "Chapter 1" },
+  { id: "ch3", title: "Chapter 3" }
+], "");
+assert.deepStrictEqual(aligned.map(chapter => chapter.id), ["ch2", "ch1", "ch3", "ch-user"]);
+assert.strictEqual(aligned.find(chapter => chapter.id === "ch1").title, "始まりの地");
+assert.strictEqual(aligned.find(chapter => chapter.id === "ch2").title, "エピソード2");
+assert.strictEqual(aligned.find(chapter => chapter.id === "ch3").title, "Chapter 3");
+assert.strictEqual(aligned.find(chapter => chapter.id === "ch-user").title, "追加した章");
+const removedChapterList = progress.alignChapterList(aligned, [
+  { id: "ch1", title: "Chapter 1" },
+  { id: "ch3", title: "Chapter 3" }
+], "ch2");
+assert.ok(!removedChapterList.some(chapter => chapter.id === "ch2"));
+assert.strictEqual(removedChapterList.find(chapter => chapter.id === "ch1").title, "始まりの地");
+assert.strictEqual(removedChapterList.find(chapter => chapter.id === "ch-user").title, "追加した章");
+assert.strictEqual(progress.alignChapterList(null, zeldaBase, ""), null);
+const keptTitle = progress.replaceMapValues({
+  main: [{ chapterId: "ch1", title: "始まりの地", sections: [{ id: "s1", title: "広場の準備", note: "北門の前に揃える", map: "" }], items: [{ id: "a", map: "data:image/png;base64,aa" }] }]
+}, {}, { "data:image/png;base64,aa": "maps/user-abcdef123456.png" });
+assert.strictEqual(keptTitle.route.main[0].title, "始まりの地");
+assert.strictEqual(keptTitle.route.main[0].sections[0].note, "北門の前に揃える");
+assert.strictEqual(keptTitle.route.main[0].items[0].map, "maps/user-abcdef123456.png");
 assert.ok(guide.ROUTE.extra.some(row => row.items.some(item => item.id === "extra-01-boss")));
 assert.ok(guide.GAME.hubs.find(hub => hub.kind === "items").sections.some(section => section.catalog === "gear"));
 const torch = guide.CATALOGS.consumables.items.find(item => item.id === "item-torch");
@@ -272,6 +327,18 @@ const editMode = require("fs").readFileSync(require("path").join(__dirname, "edi
 assert.ok(editMode.includes('addEventListener("dblclick", onInteract, true)'));
 assert.ok(!editMode.includes('if (event.type === "click") beginEdit(event)'));
 const appSource = require("fs").readFileSync(require("path").join(__dirname, "app.js"), "utf8");
+assert.ok(appSource.includes("data-chapter-label"));
+assert.ok(appSource.includes("data-section-note"));
+assert.ok(appSource.includes("renameDisplayedChapter"));
+assert.ok(appSource.includes("commitHeading"));
+assert.ok(appSource.includes("#game-structure"));
+const editModeSource = require("fs").readFileSync(require("path").join(__dirname, "edit-mode.js"), "utf8");
+assert.ok(editModeSource.includes("commitHeading"));
+assert.ok(editModeSource.includes("data-section-label"));
+const studioSource = require("fs").readFileSync(require("path").join(__dirname, "studio.js"), "utf8");
+assert.ok(studioSource.includes("data-schema-section"));
+assert.ok(studioSource.includes("alignChapterList"));
+assert.ok(!studioSource.includes("book.chapterLists[trackId] = (GAME.chapters"));
 const pageSource = require("fs").readFileSync(require("path").join(__dirname, "index.html"), "utf8");
 assert.ok(appSource.includes("kids-disclosure"));
 assert.ok(appSource.includes("（${kids.length}枚）"));

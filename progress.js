@@ -806,6 +806,49 @@
     return (list || []).map(chapter => chapter.id === id ? { id: chapter.id, title: title } : { id: chapter.id, title: chapter.title || "" });
   }
 
+  function commitChapterTitle(book, baseChapters, routeRows, trackId, chapterId, title) {
+    const safe = normalizeCardBook(book);
+    const list = resolveChapterList(baseChapters, routeRows, safe, trackId);
+    const nextTitle = String(title || "").trim();
+    if (!nextTitle || !list.some(chapter => chapter.id === chapterId)) return safe;
+    safe.chapterLists = Object.assign({}, safe.chapterLists, {
+      [trackId]: renameChapter(list, chapterId, nextTitle)
+    });
+    return safe;
+  }
+
+  function commitSectionText(book, routeRow, trackId, chapterId, sectionId, patch) {
+    const safe = normalizeCardBook(book);
+    const sections = resolveSections(routeRow, safe, trackId, chapterId).map(section => Object.assign({}, section));
+    const section = sections.find(item => item.id === sectionId);
+    if (!section) return safe;
+    const src = patch || {};
+    if (src.title != null) {
+      const nextTitle = String(src.title).trim();
+      if (nextTitle) section.title = nextTitle;
+    }
+    if (src.note != null) section.note = String(src.note).trim();
+    saveSections(safe, chapterKey(trackId, chapterId), sections);
+    return safe;
+  }
+
+  function alignChapterList(savedList, gameList, removedId) {
+    if (!Array.isArray(savedList)) return null;
+    const titles = new Map(savedList.filter(chapter => chapter && chapter.id).map(chapter => [chapter.id, chapter.title || ""]));
+    const next = [];
+    const seen = new Set();
+    (gameList || []).forEach(chapter => {
+      if (!chapter || !chapter.id || chapter.id === removedId) return;
+      seen.add(chapter.id);
+      next.push({ id: chapter.id, title: titles.has(chapter.id) ? titles.get(chapter.id) : (chapter.title || "") });
+    });
+    savedList.forEach(chapter => {
+      if (!chapter || !chapter.id || seen.has(chapter.id) || chapter.id === removedId) return;
+      next.push({ id: chapter.id, title: chapter.title || "" });
+    });
+    return next;
+  }
+
   function moveChapter(list, id, delta) {
     const next = (list || []).map(chapter => ({ id: chapter.id, title: chapter.title || "" }));
     const at = next.findIndex(chapter => chapter.id === id);
@@ -3150,20 +3193,24 @@
     const mapOf = typeof lookup === "function" ? lookup : (value => lookup[value] || value);
     const nextRoute = {};
     for (const trackId of Object.keys(route || {})) {
-      nextRoute[trackId] = (route[trackId] || []).map(row => ({
-        chapterId: row.chapterId,
-        sections: row.sections || [],
-        items: (row.items || []).map(item => {
-          if (!item) return item;
-          let next = item;
-          if (item.map && /^data:image\//i.test(item.map)) {
-            const file = mapOf(item.map);
-            next = Object.assign({}, next, { map: file || item.map });
-          }
-          if (next.blocks && next.blocks.length) next = Object.assign({}, next, { blocks: mapBlockImages(next.blocks, mapOf) });
-          return next;
-        })
-      }));
+      nextRoute[trackId] = (route[trackId] || []).map(row => {
+        const copy = {
+          chapterId: row.chapterId,
+          sections: row.sections || [],
+          items: (row.items || []).map(item => {
+            if (!item) return item;
+            let next = item;
+            if (item.map && /^data:image\//i.test(item.map)) {
+              const file = mapOf(item.map);
+              next = Object.assign({}, next, { map: file || item.map });
+            }
+            if (next.blocks && next.blocks.length) next = Object.assign({}, next, { blocks: mapBlockImages(next.blocks, mapOf) });
+            return next;
+          })
+        };
+        if (row.title != null && row.title !== "") copy.title = row.title;
+        return copy;
+      });
     }
     const nextCatalogs = {};
     for (const name of Object.keys(catalogs || {})) {
@@ -3341,6 +3388,9 @@
     resolveChapterList,
     insertChapter,
     renameChapter,
+    commitChapterTitle,
+    commitSectionText,
+    alignChapterList,
     moveChapter,
     deleteChapter,
     mergeCatalog,

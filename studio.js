@@ -18,7 +18,8 @@
     ".schema-block{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}",
     ".schema-block h3{margin:0 0 8px;font-size:18px}",
     ".schema-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}",
-    ".schema-row input[type=text],.schema-row select,.game-card input[type=text],.game-card select{flex:1 1 140px;min-width:0;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit}",
+    ".schema-row input[type=text],.schema-row select,.schema-row textarea,.game-card input[type=text],.game-card select{flex:1 1 140px;min-width:0;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit}",
+    ".schema-section{padding-left:18px}",
     ".schema-row label{display:flex;align-items:center;gap:4px;white-space:nowrap}",
     "@media(min-width:900px){#game-modal,#game-new-modal{align-items:center}.schema-grid{grid-template-columns:1fr 1fr}.schema-block.wide{grid-column:1 / -1}}"
   ].join("");
@@ -152,12 +153,14 @@
     })));
   }
 
-  function syncChapters(trackId) {
-    if (!globalThis.GuideApp || !GuideApp.getBook || !GuideApp.setCardBook) return;
+  function alignChapters(trackId, removedId) {
+    if (!globalThis.GuideApp || !GuideApp.getBook || !GuideApp.setCardBook || !globalThis.GuideProgress) return;
     const book = JSON.parse(JSON.stringify(GuideApp.getBook()));
-    book.chapterLists = Object.assign({}, book.chapterLists || {});
-    book.chapterLists[trackId] = (GAME.chapters[trackId] || []).map(chapter => ({ id: chapter.id, title: chapter.title }));
-    GuideApp.setCardBook(book);
+    const saved = book.chapterLists && book.chapterLists[trackId];
+    const next = GuideProgress.alignChapterList(saved, GAME.chapters[trackId] || [], removedId || "");
+    if (!next) return;
+    book.chapterLists = Object.assign({}, book.chapterLists, { [trackId]: next });
+    GuideApp.setCardBook(book, "チャプター");
   }
 
   function refresh() {
@@ -299,10 +302,15 @@
 
   function structureHtml() {
     const tracks = GAME.tracks.map(track => {
-      const chapters = (GAME.chapters[track.id] || []).map(chapter =>
-        `<div class="schema-row" data-track="${esc(track.id)}"><span>章</span><input type="text" data-schema-label="chapter" data-schema-id="${esc(chapter.id)}" value="${esc(chapter.title)}">` +
-        rowButtons("chapter", chapter.id) + `</div>`
-      ).join("");
+      const chapters = liveChapters(track.id).map(chapter => {
+        const sections = liveSections(track.id, chapter.id).map(section =>
+          `<div class="schema-row schema-section" data-track="${esc(track.id)}">` +
+          `<span>区分名</span><input type="text" data-schema-section="title" data-schema-id="${esc(section.id)}" value="${esc(GuideProgress.sectionName(section.title))}" placeholder="区分名">` +
+          `<span>小見出し</span><textarea data-schema-section="note" data-schema-id="${esc(section.id)}" placeholder="小見出し">${esc(section.note || "")}</textarea></div>`
+        ).join("");
+        return `<div class="schema-row" data-track="${esc(track.id)}"><span>章</span><input type="text" data-schema-label="chapter" data-schema-id="${esc(chapter.id)}" value="${esc(chapter.title)}">` +
+          rowButtons("chapter", chapter.id) + `</div>` + sections;
+      }).join("");
       return `<div class="schema-block"><h3>進行: ${esc(track.label)}</h3>` +
         `<div class="schema-row"><input type="text" data-schema-label="track" data-schema-id="${esc(track.id)}" value="${esc(track.label)}">` +
         rowButtons("track", track.id) + `</div>` +
@@ -375,7 +383,7 @@
     const view = root.querySelector('[data-settings-pane="view"]');
     if (!view || view.querySelector("#game-structure")) return;
     const block = document.createElement("div");
-    block.innerHTML = `<h3>ゲームの構成</h3><p class="lead">トラック、章、タグ、画面、アイテムの分類、敵の項目、地図の区域を、このゲームの中で変えます。コードは書き換えません。</p><div id="game-structure"></div>`;
+    block.innerHTML = `<h3>ゲームの構成</h3><p class="lead">トラック、章、区分名、小見出し、タグ、画面、アイテムの分類、敵の項目、地図の区域を、このゲームの中で変えます。コードは書き換えません。変えても、カードやチェックは消しません。</p><div id="game-structure"></div>`;
     view.prepend(block);
     paintStructure();
   }
@@ -385,9 +393,22 @@
     if (box) box.innerHTML = structureHtml();
   }
 
-  function after(trackId) {
-    if (trackId) syncChapters(trackId);
+  function after(trackId, removedId) {
+    if (trackId) alignChapters(trackId, removedId);
     refresh();
+  }
+
+  function liveChapters(trackId) {
+    if (globalThis.GuideApp && GuideApp.chapterList) return GuideApp.chapterList(trackId);
+    return GAME.chapters[trackId] || [];
+  }
+
+  function liveSections(trackId, chapterId) {
+    const book = globalThis.GuideApp && GuideApp.getBook ? GuideApp.getBook() : {};
+    if (!globalThis.GuideProgress) return [];
+    const rows = GuideProgress.mergeTrack(ROUTE, GAME.chapters[trackId] || [], book, trackId) || [];
+    const row = rows.find(item => item.chapterId === chapterId);
+    return (row && row.sections) || [];
   }
 
   document.body.addEventListener("click", async event => {
@@ -457,7 +478,7 @@
       if (kind === "chapter") {
         const trackId = del.closest("[data-track]").getAttribute("data-track");
         projects.removeChapter(id, trackId, target);
-        after(trackId);
+        after(trackId, target);
       }
       if (kind === "flag") { projects.removeFlag(id, target); refresh(); }
       if (kind === "hub") { projects.removeHub(id, target); refresh(); }
@@ -502,8 +523,11 @@
       if (kind === "track") { projects.renameTrack(id, target, label); redraw(); }
       if (kind === "chapter") {
         const trackId = input.closest("[data-track]").getAttribute("data-track");
-        projects.renameChapter(id, trackId, target, label);
-        setTimeout(() => after(trackId), 0);
+        if (globalThis.GuideApp && GuideApp.renameDisplayedChapter) GuideApp.renameDisplayedChapter(trackId, target, label);
+        else {
+          projects.renameChapter(id, trackId, target, label);
+          setTimeout(() => after(trackId), 0);
+        }
       }
       if (kind === "flag") { projects.updateFlag(id, target, { label: label }); redraw(); }
       if (kind === "hub") { projects.renameHub(id, target, label); redraw(); }
@@ -511,6 +535,14 @@
       if (kind === "efield") { projects.updateEnemyField(id, target, label); redraw(); }
       if (kind === "ekind") { projects.renameEnemyKind(id, target, label); redraw(); }
       if (kind === "map") { projects.renameMap(id, target, label); redraw(); }
+      return;
+    }
+    if (input.hasAttribute("data-schema-section")) {
+      const sectionId = input.getAttribute("data-schema-id");
+      const kind = input.getAttribute("data-schema-section");
+      if (!sectionId || !globalThis.GuideApp || !GuideApp.updateDisplayedSection) return;
+      if (kind === "title" && !input.value.trim()) return;
+      GuideApp.updateDisplayedSection(sectionId, kind === "note" ? { note: input.value } : { title: input.value.trim() });
       return;
     }
     const redraw = () => setTimeout(refresh, 0);
