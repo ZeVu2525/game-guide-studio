@@ -243,11 +243,18 @@
     const el = elementFrom(target);
     return !!(el && el.closest("#text-edit-root, #tabs, header, #dash, .toolbar, #open-howto, #howto, #text-edit-toggle, #guide-search-results"));
   }
+  function structuredTarget(el) {
+    if (!el || !el.closest) return null;
+    return el.closest("[data-chapter-label], [data-section-label], [data-section-note]");
+  }
   function beginEdit(event) {
     const node = textNodeFrom(event);
     if (!node || node.nodeValue == null || !node.nodeValue.trim()) return;
-    if (!node.parentElement || !node.parentElement.closest("[data-edit-text]")) return;
-    if (node.parentElement.closest("button, a, input, select, textarea, #text-edit-root, script, style")) return;
+    const structured = structuredTarget(node.parentElement);
+    if (!structured) {
+      if (!node.parentElement || !node.parentElement.closest("[data-edit-text]")) return;
+      if (node.parentElement.closest("button, a, input, select, textarea, #text-edit-root, script, style")) return;
+    }
     activeNode = node;
     activeFrom = canonicalFrom(node.nodeValue);
     input.value = node.nodeValue;
@@ -260,6 +267,15 @@
   }
   function saveEdit(next) {
     next = globalThis.GuideProgress ? GuideProgress.toHalfWidth(next) : next;
+    const structured = activeNode && structuredTarget(activeNode.parentElement);
+    if (structured && globalThis.GuideApp && GuideApp.commitHeading) {
+      if (edits[activeFrom]) delete edits[activeFrom];
+      persist();
+      GuideApp.commitHeading(structured, next);
+      closeDialog();
+      syncBar();
+      return;
+    }
     const from = activeFrom;
     if (!from) return closeDialog();
     const before = globalThis.GuideApp && GuideApp.editSnapshot ? GuideApp.editSnapshot() : "";
@@ -384,8 +400,11 @@
 
   function editableText(target) {
     const el = elementFrom(target);
-    if (!el || !el.closest("[data-edit-text]")) return false;
-    if (el.closest("button, a, input, select, textarea, #card-edit-root, #text-edit-root, #map-pop, #map-zoom, #edit-toggle")) return false;
+    if (!el) return false;
+    if (el.closest("input, select, textarea, #card-edit-root, #text-edit-root, #map-pop, #map-zoom")) return false;
+    if (structuredTarget(el)) return true;
+    if (!el.closest("[data-edit-text]")) return false;
+    if (el.closest("button, a, #edit-toggle")) return false;
     return true;
   }
   function onInteract(event) {

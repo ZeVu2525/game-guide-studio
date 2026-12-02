@@ -201,6 +201,65 @@
     setCardBook(next);
   }
 
+  function renameDisplayedChapter(trackId, chapterId, title) {
+    const nextTitle = GuideProgress.toHalfWidth(title || "").trim();
+    if (!nextTitle) return;
+    const list = GuideProgress.resolveChapterList(GAME.chapters[trackId] || [], ROUTE[trackId] || [], cardBook, trackId);
+    const current = list.find(chapter => chapter.id === chapterId);
+    if (!current || current.title === nextTitle) return;
+    const next = GuideProgress.commitChapterTitle(cardBook, GAME.chapters[trackId] || [], ROUTE[trackId] || [], trackId, chapterId, nextTitle);
+    if (globalThis.GuideProjects && GuideProjects.renameChapter && GAME.id) {
+      GuideProjects.renameChapter(GAME.id, trackId, chapterId, nextTitle);
+    }
+    setCardBook(next, "チャプター");
+  }
+
+  function sectionPlace(sectionId) {
+    for (const track of GAME.tracks) {
+      for (const chapter of chaptersFor(track.id)) {
+        if ((chapter.sections || []).some(section => section.id === sectionId)) {
+          return { trackId: track.id, chapterId: chapter.id, sections: chapter.sections };
+        }
+      }
+    }
+    return null;
+  }
+
+  function updateDisplayedSection(sectionId, patch) {
+    const place = sectionPlace(sectionId);
+    if (!place || !patch) return;
+    const routeRow = (ROUTE[place.trackId] || []).find(row => row && row.chapterId === place.chapterId) || { sections: place.sections };
+    const next = GuideProgress.commitSectionText(cardBook, routeRow.sections ? routeRow : { sections: place.sections }, place.trackId, place.chapterId, sectionId, patch);
+    const saved = next.chapters[place.trackId + ":" + place.chapterId];
+    const section = saved && (saved.sections || []).find(item => item.id === sectionId);
+    if (!section) return;
+    if (globalThis.GuideProjects && GuideProjects.patchSection && GAME.id) {
+      GuideProjects.patchSection(GAME.id, place.trackId, place.chapterId, sectionId, {
+        title: section.title,
+        note: section.note
+      });
+    }
+    setCardBook(next, "小見出し");
+  }
+
+  function commitHeading(element, raw) {
+    if (!element) return;
+    const value = GuideProgress.toHalfWidth(raw || "");
+    if (element.hasAttribute("data-chapter-label")) {
+      const host = element.closest("section.ch");
+      const trackId = (host && host.getAttribute("data-card-track")) || ui.trackId;
+      renameDisplayedChapter(trackId, element.getAttribute("data-chapter-label"), value);
+      return;
+    }
+    if (element.hasAttribute("data-section-label")) {
+      updateDisplayedSection(element.getAttribute("data-section-label"), { title: value });
+      return;
+    }
+    if (element.hasAttribute("data-section-note")) {
+      updateDisplayedSection(element.getAttribute("data-section-note"), { note: value });
+    }
+  }
+
   function baseItems(trackId, chapterId) {
     const row = (ROUTE[trackId] || []).find(item => item.chapterId === chapterId);
     return row && row.items ? row.items.filter(item => item && item.id) : [];
@@ -577,7 +636,7 @@
       const name = GuideProgress.sectionName(section.title);
       const grand = !!(section.parent && known.has(section.parent));
       const colors = GuideProgress.calloutColors(cardBook, section);
-      const callout = section.note ? `<p class="subhead-callout" style="background:${colors.bg};border-color:${colors.border}">${esc(section.note)}</p>` : "";
+      const callout = section.note ? `<p class="subhead-callout" data-edit-text data-section-note="${esc(section.id)}" style="background:${colors.bg};border-color:${colors.border}">${esc(section.note)}</p>` : "";
       const badge = grand ? "" : `<span class="subch-num${number >= 10 ? " is-wide" : ""}"><span>${number}</span></span>`;
       const tools = cardEditing() ? `<span class="subch-tools">
         <button type="button" class="icon-edit" data-section-edit="${esc(section.id)}" title="${esc(L("edit"))}" aria-label="${esc(L("edit"))}">✎</button>
@@ -591,7 +650,7 @@
       return `<section class="subch${grand ? " is-grand" : ""}${closed ? " closed" : ""}" data-section="${esc(section.id)}" style="--badge-line:${colors.border}">
         <div class="subch-bar">
           ${cardEditing() && section.id ? `<button type="button" class="section-drag" data-section-drag="${esc(section.id)}" aria-label="ドラッグして移動" title="ドラッグして移動">⋮⋮</button>` : ""}
-          <button type="button" class="subch-toggle" data-toggle-section="${esc(section.id)}" aria-expanded="${closed ? "false" : "true"}"><span class="caret" aria-hidden="true">▼</span><span class="subch-heading">${badge}${name ? `<span class="subch-name">${esc(name)}</span>` : ""}</span></button>
+          <button type="button" class="subch-toggle" data-toggle-section="${esc(section.id)}" aria-expanded="${closed ? "false" : "true"}"><span class="caret" aria-hidden="true">▼</span><span class="subch-heading">${badge}${name ? `<span class="subch-name" data-edit-text data-section-label="${esc(section.id)}">${esc(name)}</span>` : ""}</span></button>
           ${mapButton({ id: section.id, map: section.map }, "section")}
           ${tools}
         </div>
@@ -891,7 +950,7 @@
       return `<section class="ch${closed ? " closed" : ""}${hide ? " hide" : ""}" id="chapter-${esc(ui.trackId)}-${esc(chapter.id)}" data-chapter="${esc(chapter.id)}" data-card-track="${esc(ui.trackId)}"${lazy ? ` data-lazy="1"${estimate ? ` style="min-height:${estimate}px"` : ""}` : ""}>
         <h2 class="chapter-heading"><button type="button" class="chh" data-toggle-chapter="${esc(chapter.id)}" aria-expanded="${closed ? "false" : "true"}">
           <span class="caret" aria-hidden="true">▼</span>
-          <span class="cht">${esc(chapter.title)}</span>
+          <span class="cht" data-edit-text data-chapter-label="${esc(chapter.id)}">${esc(chapter.title)}</span>
           <span class="chl"><span class="cnt${counted.length && done === counted.length ? " done" : ""}">${done}/${counted.length}</span></span>
         </button>${chapterTools}</h2>
         <div class="chb" data-card-track="${esc(ui.trackId)}">${body}</div>
@@ -2437,7 +2496,7 @@
       return;
     }
     const track = event.target.closest("[data-track]");
-    if (track) {
+    if (track && !event.target.closest("#game-structure")) {
       ui.trackId = track.dataset.track;
       ui.chapterId = typeof chapterFilter[ui.trackId] === "string" ? chapterFilter[ui.trackId] : "";
       paintTracks();
@@ -3203,6 +3262,9 @@
     chapterList(trackId) {
       return GuideProgress.resolveChapterList(GAME.chapters[trackId] || [], ROUTE[trackId] || [], cardBook, trackId);
     },
+    renameDisplayedChapter,
+    updateDisplayedSection,
+    commitHeading,
     currentEnemyIds() {
       return enemyRecords().map(item => item.id);
     },

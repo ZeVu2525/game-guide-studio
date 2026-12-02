@@ -3527,13 +3527,8 @@
       error.textContent = "名前が空です。";
       return;
     }
-    const list = GuideApp.chapterList(editing.trackId);
-    const next = JSON.parse(JSON.stringify(book()));
-    next.chapterLists = Object.assign({}, next.chapterLists, {
-      [editing.trackId]: GuideProgress.renameChapter(list, editing.chapterId, title)
-    });
     dialog.hidden = true;
-    GuideApp.setCardBook(next, "チャプター");
+    GuideApp.renameDisplayedChapter(editing.trackId, editing.chapterId, title);
   }
 
   function openEnemyForm(seed) {
@@ -3643,6 +3638,14 @@
     section.map = chosenMap();
     dialog.hidden = true;
     storeSections(editing.trackId, editing.chapterId, sections);
+    const savedChapter = GuideApp.getBook().chapters[editing.trackId + ":" + editing.chapterId];
+    const savedSection = savedChapter && (savedChapter.sections || []).find(item => item.id === editing.sectionId);
+    if (savedSection && globalThis.GuideProjects && GuideProjects.patchSection && GAME.id) {
+      GuideProjects.patchSection(GAME.id, editing.trackId, editing.chapterId, savedSection.id, {
+        title: savedSection.title,
+        note: savedSection.note
+      });
+    }
     if (previousMap && previousMap !== section.map) {
       const row = (GuideProgress.mergeTrack(ROUTE, GAME.chapters[editing.trackId] || [], book(), editing.trackId) || []).find(item => item.chapterId === editing.chapterId);
       (row && row.items || []).forEach(item => {

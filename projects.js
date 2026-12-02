@@ -73,7 +73,7 @@
     const next = clone(pack);
     next.game.id = id;
     next.game.storage = storageFor(id);
-    next.game.cache = "game-guide-studio-v2";
+    next.game.cache = "game-guide-studio-v3";
     if (root.GAME && root.GAME.cacheFiles) next.game.cacheFiles = root.GAME.cacheFiles;
     store().setItem(PACK_PREFIX + id, JSON.stringify(next));
     return next;
@@ -97,7 +97,7 @@
   function applyPack(pack) {
     const game = clone(pack.game);
     game.storage = storageFor(game.id);
-    game.cache = "game-guide-studio-v2";
+    game.cache = "game-guide-studio-v3";
     if (root.GAME && root.GAME.cacheFiles) game.cacheFiles = root.GAME.cacheFiles;
     root.GAME = game;
     root.ROUTE = clone(pack.route || {});
@@ -398,6 +398,29 @@
     });
   }
 
+  function patchSection(id, trackId, chapterId, sectionId, patch) {
+    return mutate(id, pack => {
+      if (!sectionId || !patch) return;
+      pack.route = pack.route || {};
+      const rows = pack.route[trackId] || [];
+      let row = rows.find(item => item && item.chapterId === chapterId);
+      if (!row) {
+        row = { chapterId: chapterId, title: "", items: [], sections: [] };
+        rows.push(row);
+      }
+      const sections = Array.isArray(row.sections) ? row.sections : [];
+      let section = sections.find(item => item && item.id === sectionId);
+      if (!section) {
+        section = { id: sectionId, title: "", map: "", note: "" };
+        sections.push(section);
+      }
+      if (patch.title != null) section.title = patch.title;
+      if (patch.note != null) section.note = patch.note;
+      row.sections = sections;
+      pack.route[trackId] = rows;
+    });
+  }
+
   function moveChapter(id, trackId, chapterId, delta) {
     return mutate(id, pack => {
       pack.game.chapters[trackId] = moveItem(pack.game.chapters[trackId] || [], chapterId, delta);
@@ -622,6 +645,7 @@
     removeTrack: removeTrack,
     addChapter: addChapter,
     renameChapter: renameChapter,
+    patchSection: patchSection,
     moveChapter: moveChapter,
     removeChapter: removeChapter,
     addFlag: addFlag,
