@@ -105,6 +105,24 @@
     return { total: list.length, done, openBand };
   }
 
+  function routeBandSummary(items, checks, bandFlags) {
+    const list = (items || []).filter(item => item && item.id).map(item => ({
+      id: item.id,
+      flag: item.flag,
+      flags: cardFlags(item)
+    }));
+    return summarize(list, checks, bandFlags);
+  }
+
+  function linkedItemTarget(record) {
+    if (!record || !record.id) return null;
+    if (record.hubId === "items") {
+      return { kind: "items", hub: "items", section: record.catalogId || "", id: record.id };
+    }
+    if (record.hubId) return { kind: "catalog", hub: record.hubId, id: record.id };
+    return null;
+  }
+
   const CARD_FIELDS = ["title", "detail", "flag", "deadline", "source", "trophy", "map", "parent", "quest", "section", "template", "location"];
   const DEFAULT_ACHIEVE_TAGS = ["trophy", "deadline", "request", "item"];
   const TAG_TONES = ["story", "deadline", "request", "optional", "trophy", "item", "battle", "tips"];
@@ -3330,6 +3348,8 @@
     validateExportBundle,
     mergedRoute,
     cardFlags,
+    routeBandSummary,
+    linkedItemTarget,
     deadlineNoteText,
     countTagUsers,
     tipsBlockTemplate,

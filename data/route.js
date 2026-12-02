@@ -84,6 +84,15 @@ var ROUTE = {
           map: "forest"
         },
         {
+          id: "area-02-night",
+          flag: "story",
+          flags: ["story", "deadline"],
+          title: "夜になる前に引き返す",
+          detail: "森の奥へ進む前に、村の門が閉まる。",
+          deadline: "森の奥に入る前。",
+          map: "forest"
+        },
+        {
           id: "area-02-wolf",
           flag: "battle",
           flags: ["battle"],

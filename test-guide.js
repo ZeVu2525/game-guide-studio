@@ -13,7 +13,7 @@ assert.strictEqual(guide.GAME.storage.state, "ggs-sample-state");
 assert.strictEqual(guide.GAME.storage.textEdits, "ggs-sample-text");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ggs-sample-cards");
 assert.ok(!JSON.stringify(guide.GAME.storage).includes("ff7r"));
-assert.strictEqual(guide.GAME.cache, "game-guide-studio-v1");
+assert.strictEqual(guide.GAME.cache, "game-guide-studio-v2");
 assert.strictEqual(progress.APP, "game-guide-studio");
 
 const fresh = progress.emptyState();
@@ -49,6 +49,21 @@ assert.ok(before.total >= 4);
 assert.strictEqual(after.done, 1);
 assert.strictEqual(after.openBand, before.openBand - 1);
 assert.ok(before.openBand > 0);
+const lateBandCard = mainItems.find(item => item.id === "area-02-night");
+assert.ok(lateBandCard);
+assert.deepStrictEqual(Array.from(lateBandCard.flags), ["story", "deadline"]);
+assert.ok(lateBandCard.flags[0] !== "deadline");
+assert.strictEqual(progress.routeBandSummary([lateBandCard], {}, band).openBand, 1);
+assert.strictEqual(progress.routeBandSummary([{ id: lateBandCard.id, flag: lateBandCard.flag }], {}, band).openBand, 0);
+assert.strictEqual(progress.summarize([
+  { id: "only-first", flag: "story" },
+  { id: "later", flag: "story", flags: ["story", "deadline"] }
+], {}, ["deadline"]).openBand, 1);
+const itemsHubTarget = progress.linkedItemTarget({ id: "item-key", hubId: "items", catalogId: "keyItems", name: "北門の鍵" });
+assert.deepStrictEqual(itemsHubTarget, { kind: "items", hub: "items", section: "keyItems", id: "item-key" });
+const catalogHubTarget = progress.linkedItemTarget({ id: "q1-wood-sword", hubId: "q1-items", catalogId: "q1Items", name: "木の剣（ソード）" });
+assert.deepStrictEqual(catalogHubTarget, { kind: "catalog", hub: "q1-items", id: "q1-wood-sword" });
+assert.notStrictEqual(catalogHubTarget.kind, "items");
 
 for (const id of ["trophy", "item", "battle"]) {
   const flag = guide.GAME.flags.find(item => item.id === id);
@@ -1403,6 +1418,713 @@ assert.ok(projects.loadPack(made));
 assert.strictEqual(projects.importPackage({ app: "ff7r-guide", state: { checks: { a: true } } }), "");
 assert.ok(projects.isGamePackage({ app: "ff7r-guide", kind: "game", game: { title: "古いガイド" }, route: { main: [] } }));
 delete globalThis.__ggsStorage;
+
+function bootGuideDom() {
+  const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+  function decode(text) {
+    return String(text).replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (all, body) => {
+      if (body === "amp") return "&";
+      if (body === "lt") return "<";
+      if (body === "gt") return ">";
+      if (body === "quot") return "\"";
+      if (body === "apos") return "'";
+      if (body[0] === "#") {
+        const hex = body[1] === "x" || body[1] === "X";
+        const code = parseInt(body.slice(hex ? 2 : 1), hex ? 16 : 10);
+        return Number.isFinite(code) ? String.fromCharCode(code) : all;
+      }
+      return all;
+    });
+  }
+  function dataAttr(key) {
+    return "data-" + String(key).replace(/[A-Z]/g, ch => "-" + ch.toLowerCase());
+  }
+  function splitCommas(selector) {
+    const out = [];
+    let current = "";
+    let quote = "";
+    let bracket = 0;
+    for (const ch of String(selector)) {
+      if (quote) {
+        current += ch;
+        if (ch === quote) quote = "";
+        continue;
+      }
+      if (ch === "\"" || ch === "'") { quote = ch; current += ch; continue; }
+      if (ch === "[") bracket += 1;
+      if (ch === "]") bracket = Math.max(0, bracket - 1);
+      if (ch === "," && !bracket) {
+        if (current.trim()) out.push(current);
+        current = "";
+        continue;
+      }
+      current += ch;
+    }
+    if (current.trim()) out.push(current);
+    return out;
+  }
+  function tokenizeSelector(selector) {
+    const tokens = [];
+    const s = String(selector).trim();
+    let i = 0;
+    while (i < s.length) {
+      if (s[i] === " " || s[i] === ">") {
+        let comb = " ";
+        while (i < s.length && (s[i] === " " || s[i] === ">")) {
+          if (s[i] === ">") comb = ">";
+          i += 1;
+        }
+        tokens.push({ type: "comb", value: comb });
+        continue;
+      }
+      const start = i;
+      while (i < s.length && s[i] !== " " && s[i] !== ">") {
+        if (s[i] === "[") {
+          const end = s.indexOf("]", i);
+          i = end < 0 ? s.length : end + 1;
+        } else i += 1;
+      }
+      tokens.push({ type: "comp", value: s.slice(start, i) });
+    }
+    return tokens;
+  }
+  class TextNode {
+    constructor(doc, text) {
+      this.nodeType = 3;
+      this.textContent = text;
+      this.ownerDocument = doc;
+      this.parentElement = null;
+      this.parentNode = null;
+    }
+  }
+  class El {
+    constructor(doc, tag) {
+      this.nodeType = 1;
+      this.tagName = String(tag || "div").toUpperCase();
+      this.ownerDocument = doc;
+      this.parentElement = null;
+      this.parentNode = null;
+      this.childNodes = [];
+      this.children = [];
+      this._attrs = Object.create(null);
+      this._listeners = Object.create(null);
+      this.style = {};
+      this.id = "";
+      this._className = "";
+      this._hidden = false;
+      this._value = "";
+      this.disabled = false;
+      this.checked = false;
+      this.tabIndex = 0;
+      this.type = "";
+      const node = this;
+      this.dataset = new Proxy(node, {
+        get(target, key) {
+          if (typeof key !== "string") return undefined;
+          const value = target.getAttribute(dataAttr(key));
+          return value == null ? undefined : value;
+        },
+        set(target, key, value) {
+          target.setAttribute(dataAttr(key), value);
+          return true;
+        },
+        deleteProperty(target, key) {
+          target.removeAttribute(dataAttr(key));
+          return true;
+        }
+      });
+      this.classList = {
+        contains: cls => node._className.split(/\s+/).filter(Boolean).includes(cls),
+        add: (...list) => {
+          const names = node._className.split(/\s+/).filter(Boolean);
+          list.forEach(cls => { if (cls && !names.includes(cls)) names.push(cls); });
+          node._className = names.join(" ");
+          node._attrs.class = node._className;
+        },
+        remove: (...list) => {
+          const drop = new Set(list);
+          node._className = node._className.split(/\s+/).filter(cls => cls && !drop.has(cls)).join(" ");
+          node._attrs.class = node._className;
+        },
+        toggle: (cls, force) => {
+          const has = node.classList.contains(cls);
+          const next = force === undefined ? !has : !!force;
+          if (next) node.classList.add(cls);
+          else node.classList.remove(cls);
+          return next;
+        }
+      };
+      const tagName = this.tagName;
+      if (tagName === "INPUT" || tagName === "TEXTAREA") {
+        Object.defineProperty(this, "value", {
+          configurable: true,
+          get() { return node._value; },
+          set(value) { node._value = value == null ? "" : String(value); }
+        });
+      } else if (tagName === "SELECT") {
+        Object.defineProperty(this, "value", {
+          configurable: true,
+          get() { return node._value; },
+          set(value) { node._value = value == null ? "" : String(value); }
+        });
+        Object.defineProperty(this, "options", {
+          configurable: true,
+          get() { return node.querySelectorAll("option"); }
+        });
+      } else if (tagName === "OPTION") {
+        Object.defineProperty(this, "value", {
+          configurable: true,
+          get() { return node.hasAttribute("value") ? node.getAttribute("value") : node.textContent; },
+          set(value) { node.setAttribute("value", value == null ? "" : String(value)); }
+        });
+      }
+    }
+    get className() { return this._className; }
+    set className(value) {
+      this._className = value == null ? "" : String(value);
+      this._attrs.class = this._className;
+    }
+    get hidden() { return this._hidden; }
+    set hidden(value) {
+      this._hidden = !!value;
+      if (value) this._attrs.hidden = "";
+      else delete this._attrs.hidden;
+    }
+    get textContent() {
+      return this.childNodes.map(child => child.textContent || "").join("");
+    }
+    set textContent(value) {
+      this.childNodes.slice().forEach(child => this.removeChild(child));
+      if (value) this.appendChild(new TextNode(this.ownerDocument, String(value)));
+    }
+    get innerHTML() { return this.childNodes.map(serializeNode).join(""); }
+    set innerHTML(value) {
+      this.childNodes.slice().forEach(child => this.removeChild(child));
+      parseFragment(value, this.ownerDocument).forEach(child => this.appendChild(child));
+    }
+    getAttribute(name) {
+      return Object.prototype.hasOwnProperty.call(this._attrs, name) ? this._attrs[name] : null;
+    }
+    setAttribute(name, value) {
+      const text = value == null ? "" : String(value);
+      this._attrs[name] = text;
+      if (name === "id") this.id = text;
+      if (name === "class") this._className = text;
+      if (name === "hidden") this._hidden = true;
+      if (name === "type") this.type = text;
+      if (name === "value" && (this.tagName === "INPUT" || this.tagName === "TEXTAREA")) this._value = text;
+      if (name === "checked") this.checked = true;
+      if (name === "disabled") this.disabled = true;
+    }
+    removeAttribute(name) {
+      delete this._attrs[name];
+      if (name === "hidden") this._hidden = false;
+      if (name === "class") this._className = "";
+      if (name === "disabled") this.disabled = false;
+    }
+    hasAttribute(name) { return Object.prototype.hasOwnProperty.call(this._attrs, name); }
+    appendChild(child) {
+      if (child.parentElement) child.parentElement.removeChild(child);
+      child.parentElement = this;
+      child.parentNode = this;
+      child.ownerDocument = this.ownerDocument;
+      this.childNodes.push(child);
+      if (child.nodeType === 1) this.children.push(child);
+      return child;
+    }
+    removeChild(child) {
+      this.childNodes = this.childNodes.filter(node => node !== child);
+      this.children = this.children.filter(node => node !== child);
+      child.parentElement = null;
+      child.parentNode = null;
+      return child;
+    }
+    remove() { if (this.parentElement) this.parentElement.removeChild(this); }
+    addEventListener(type, fn, options) {
+      const capture = options === true || !!(options && options.capture);
+      if (!this._listeners[type]) this._listeners[type] = [];
+      this._listeners[type].push({ fn, capture });
+    }
+    removeEventListener(type, fn) {
+      const list = this._listeners[type] || [];
+      this._listeners[type] = list.filter(entry => entry.fn !== fn);
+    }
+    querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+    querySelectorAll(selector) { return queryAll(this, selector, false); }
+    closest(selector) { return closestNode(this, selector); }
+    matches(selector) { return splitCommas(selector).some(part => elementMatches(this, part.trim())); }
+    contains(node) {
+      let current = node;
+      while (current) {
+        if (current === this) return true;
+        current = current.parentElement;
+      }
+      return false;
+    }
+    focus() {}
+    click() { dispatch(this, "click"); }
+    scrollIntoView() {}
+    getBoundingClientRect() { return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0 }; }
+    get offsetWidth() { return 120; }
+    get offsetHeight() { return 40; }
+  }
+  function serializeNode(node) {
+    if (node.nodeType === 3) return node.textContent;
+    const attrs = Object.keys(node._attrs).map(name => " " + name + "=\"" + node._attrs[name] + "\"").join("");
+    if (VOID.has(node.tagName.toLowerCase())) return "<" + node.tagName.toLowerCase() + attrs + ">";
+    return "<" + node.tagName.toLowerCase() + attrs + ">" + node.childNodes.map(serializeNode).join("") + "</" + node.tagName.toLowerCase() + ">";
+  }
+  function applyAttrs(el, raw) {
+    const re = /([^\s=/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>=]+)))?/g;
+    let match;
+    while ((match = re.exec(raw))) {
+      const name = match[1];
+      if (!name || name === "/") continue;
+      const value = match[2] != null ? decode(match[2]) : match[3] != null ? decode(match[3]) : match[4] != null ? decode(match[4]) : "";
+      el.setAttribute(name, value);
+    }
+  }
+  function parseFragment(html, doc) {
+    const root = new El(doc, "fragment");
+    const stack = [root];
+    const s = String(html || "");
+    let i = 0;
+    while (i < s.length) {
+      if (s[i] !== "<") {
+        const next = s.indexOf("<", i);
+        const end = next < 0 ? s.length : next;
+        const text = decode(s.slice(i, end));
+        if (text) stack[stack.length - 1].appendChild(new TextNode(doc, text));
+        i = end;
+        continue;
+      }
+      if (s.startsWith("<!--", i)) {
+        const end = s.indexOf("-->", i);
+        i = end < 0 ? s.length : end + 3;
+        continue;
+      }
+      if (s.startsWith("<!", i) || s.startsWith("<?", i)) {
+        const end = s.indexOf(">", i);
+        i = end < 0 ? s.length : end + 1;
+        continue;
+      }
+      const closing = s[i + 1] === "/";
+      const start = closing ? i + 2 : i + 1;
+      const tag = /^([a-zA-Z][\w:-]*)/.exec(s.slice(start));
+      if (!tag) { i += 1; continue; }
+      const name = tag[1].toLowerCase();
+      const gt = s.indexOf(">", start);
+      if (gt < 0) break;
+      const raw = s.slice(start + tag[1].length, gt).replace(/\/\s*$/, "");
+      const self = /\/\s*$/.test(s.slice(start, gt)) || VOID.has(name);
+      i = gt + 1;
+      if (closing) {
+        while (stack.length > 1 && stack[stack.length - 1].tagName.toLowerCase() !== name) stack.pop();
+        if (stack.length > 1) stack.pop();
+        continue;
+      }
+      const el = new El(doc, name);
+      applyAttrs(el, raw);
+      stack[stack.length - 1].appendChild(el);
+      if (!self) stack.push(el);
+    }
+    return root.childNodes.slice();
+  }
+  function walk(root) {
+    const out = [];
+    const visit = node => {
+      if (!node || node.nodeType !== 1) return;
+      out.push(node);
+      node.children.forEach(visit);
+    };
+    visit(root);
+    return out;
+  }
+  function matchCompound(el, compound) {
+    if (!el || el.nodeType !== 1) return false;
+    if (!compound || compound === "*") return true;
+    let i = 0;
+    let tag = "";
+    let id = "";
+    const classes = [];
+    const attrs = [];
+    while (i < compound.length) {
+      if (compound.startsWith(":scope", i)) { i += 6; continue; }
+      if (compound[i] === "*") { i += 1; continue; }
+      if (compound[i] === "#") {
+        const found = /^#([\w-]+)/.exec(compound.slice(i));
+        id = found[1];
+        i += found[0].length;
+        continue;
+      }
+      if (compound[i] === ".") {
+        const found = /^\.([\w-]+)/.exec(compound.slice(i));
+        classes.push(found[1]);
+        i += found[0].length;
+        continue;
+      }
+      if (compound[i] === "[") {
+        const end = compound.indexOf("]", i);
+        const body = compound.slice(i + 1, end < 0 ? compound.length : end);
+        const eq = body.indexOf("=");
+        if (eq < 0) attrs.push({ name: body.trim(), value: null });
+        else {
+          let raw = body.slice(eq + 1).trim();
+          if ((raw.startsWith("\"") && raw.endsWith("\"")) || (raw.startsWith("'") && raw.endsWith("'"))) raw = raw.slice(1, -1);
+          attrs.push({ name: body.slice(0, eq).trim(), value: decode(raw) });
+        }
+        i = end < 0 ? compound.length : end + 1;
+        continue;
+      }
+      const found = /^[a-zA-Z][\w-]*/.exec(compound.slice(i));
+      if (found) {
+        tag = found[0].toLowerCase();
+        i += found[0].length;
+        continue;
+      }
+      i += 1;
+    }
+    if (tag && el.tagName.toLowerCase() !== tag) return false;
+    if (id && el.id !== id) return false;
+    if (classes.some(cls => !el.classList.contains(cls))) return false;
+    if (attrs.some(attr => {
+      if (!el.hasAttribute(attr.name)) return true;
+      if (attr.value == null) return false;
+      return el.getAttribute(attr.name) !== attr.value;
+    })) return false;
+    return true;
+  }
+  function elementMatches(el, selector) {
+    const tokens = tokenizeSelector(selector);
+    const compounds = tokens.filter(token => token.type === "comp").map(token => token.value);
+    const combs = tokens.filter(token => token.type === "comb").map(token => token.value);
+    if (!compounds.length || !matchCompound(el, compounds[compounds.length - 1])) return false;
+    let current = el;
+    for (let index = compounds.length - 2; index >= 0; index -= 1) {
+      const comb = combs[index] || " ";
+      let found = null;
+      if (comb === ">") {
+        const parent = current.parentElement;
+        if (parent && matchCompound(parent, compounds[index])) found = parent;
+      } else {
+        let parent = current.parentElement;
+        while (parent) {
+          if (matchCompound(parent, compounds[index])) { found = parent; break; }
+          parent = parent.parentElement;
+        }
+      }
+      if (!found) return false;
+      current = found;
+    }
+    return true;
+  }
+  function closestNode(el, selector) {
+    const parts = splitCommas(selector);
+    let node = el;
+    while (node && node.nodeType === 1) {
+      if (parts.some(part => elementMatches(node, part.trim()))) return node;
+      node = node.parentElement;
+    }
+    return null;
+  }
+  function queryAll(root, selector, fromDocument) {
+    const found = [];
+    const seen = new Set();
+    splitCommas(selector).forEach(part => {
+      const tokens = tokenizeSelector(part);
+      if (!tokens.length) return;
+      let nodes = [];
+      let index = 0;
+      const first = tokens[0];
+      if (first.type === "comp" && first.value.includes(":scope")) {
+        nodes = matchCompound(root, first.value) ? [root] : [];
+        index = 1;
+        if (tokens[index] && tokens[index].type === "comb") index += 1;
+      } else if (fromDocument) {
+        nodes = walk(root).filter(el => matchCompound(el, first.value));
+        index = 1;
+        if (tokens[index] && tokens[index].type === "comb") index += 1;
+      } else {
+        nodes = walk(root).filter(el => el !== root && matchCompound(el, first.value));
+        index = 1;
+        if (tokens[index] && tokens[index].type === "comb") index += 1;
+      }
+      while (index < tokens.length) {
+        const comb = tokens[index] && tokens[index].type === "comb" ? tokens[index++].value : " ";
+        const comp = tokens[index++];
+        if (!comp) break;
+        const next = [];
+        nodes.forEach(node => {
+          const pool = comb === ">" ? node.children : walk(node).filter(el => el !== node);
+          pool.forEach(el => { if (matchCompound(el, comp.value)) next.push(el); });
+        });
+        nodes = next;
+      }
+      nodes.forEach(node => {
+        if (!seen.has(node)) {
+          seen.add(node);
+          found.push(node);
+        }
+      });
+    });
+    return found;
+  }
+  function dispatch(target, type, extra) {
+    const event = Object.assign({
+      type,
+      target,
+      bubbles: true,
+      cancelable: true,
+      defaultPrevented: false,
+      preventDefault() { this.defaultPrevented = true; },
+      stopPropagation() { this._stop = true; },
+      stopImmediatePropagation() { this._stop = true; this._stopNow = true; },
+      key: "",
+      clientX: 0,
+      clientY: 0,
+      pointerId: 1,
+      pointerType: "mouse",
+      button: 0,
+      metaKey: false,
+      ctrlKey: false,
+      shiftKey: false,
+      altKey: false,
+      deltaY: 0
+    }, extra || {});
+    const chain = [];
+    let node = target;
+    while (node) {
+      chain.push(node);
+      node = node.parentElement || null;
+    }
+    if (target && target.ownerDocument) chain.push(target.ownerDocument);
+    for (const current of chain) {
+      event.currentTarget = current;
+      const list = (current._listeners && current._listeners[type] ? current._listeners[type] : []).slice();
+      for (const entry of list) {
+        if (!entry.capture) continue;
+        entry.fn.call(current, event);
+        if (event._stopNow) return event;
+      }
+      if (event._stop) return event;
+    }
+    for (const current of chain) {
+      event.currentTarget = current;
+      const list = (current._listeners && current._listeners[type] ? current._listeners[type] : []).slice();
+      for (const entry of list) {
+        if (entry.capture) continue;
+        entry.fn.call(current, event);
+        if (event._stopNow) return event;
+      }
+      if (event._stop) break;
+    }
+    return event;
+  }
+  function createDocument(html) {
+    const doc = {
+      nodeType: 9,
+      _listeners: Object.create(null),
+      readyState: "complete",
+      visibilityState: "visible",
+      hidden: false
+    };
+    doc.createElement = tag => new El(doc, tag);
+    doc.createTextNode = text => new TextNode(doc, text);
+    doc.addEventListener = El.prototype.addEventListener;
+    doc.removeEventListener = El.prototype.removeEventListener;
+    const nodes = parseFragment(html, doc);
+    doc.documentElement = nodes.find(node => node.tagName === "HTML") || nodes[0];
+    doc.head = doc.documentElement.querySelector("head");
+    doc.body = doc.documentElement.querySelector("body");
+    doc.getElementById = id => walk(doc.documentElement).find(el => el.id === id) || null;
+    doc.querySelector = selector => queryAll(doc.documentElement, selector, true)[0] || null;
+    doc.querySelectorAll = selector => queryAll(doc.documentElement, selector, true);
+    return doc;
+  }
+  const html = `<!DOCTYPE html><html><head><meta name="theme-color" content="#0b2438"></head><body>
+    <h1 id="site-title">ガイド</h1>
+    <div id="progress" role="progressbar"><i id="pbar"></i></div>
+    <div id="ptxt">0 / 0</div>
+    <input id="guide-search" type="search">
+    <span id="guide-search-count"></span>
+    <button type="button" id="open-howto">使い方</button>
+    <select id="theme-select"></select>
+    <div id="guide-search-results" hidden></div>
+    <nav id="tabs"></nav>
+    <input id="edit-toggle" type="checkbox">
+    <button type="button" id="tag-manager-open"></button>
+    <button type="button" id="edit-undo"></button>
+    <button type="button" id="edit-redo"></button>
+    <button type="button" id="dash">読み込み中</button>
+    <div id="boot-error" hidden><p id="boot-error-text"></p><button type="button" id="boot-reset">読み直す</button></div>
+    <main id="main"></main>
+    <input id="import-file" type="file">
+    <div id="progress-toast" hidden><span id="progress-toast-text"></span><button type="button" id="toast-undo"></button><button type="button" id="progress-toast-close"></button></div>
+    <div id="howto" hidden><h2 id="howto-title">使い方</h2><button type="button" id="howto-close">閉じる</button></div>
+    <div id="confirm-dialog" hidden><p id="confirm-text"></p><button type="button" id="confirm-ok">追加</button><button type="button" id="confirm-cancel">キャンセル</button></div>
+  </body></html>`;
+  const document = createDocument(html);
+  const storage = () => {
+    const map = new Map();
+    return {
+      getItem: key => map.has(key) ? map.get(key) : null,
+      setItem: (key, value) => map.set(key, String(value)),
+      removeItem: key => map.delete(key),
+      clear: () => map.clear()
+    };
+  };
+  const location = {
+    href: "http://127.0.0.1:8765/",
+    protocol: "http:",
+    hash: "",
+    pathname: "/",
+    search: "",
+    host: "127.0.0.1:8765",
+    origin: "http://127.0.0.1:8765"
+  };
+  const listeners = Object.create(null);
+  const sandbox = {
+    console,
+    setTimeout,
+    clearTimeout,
+    queueMicrotask,
+    URL,
+    URLSearchParams,
+    TextEncoder,
+    TextDecoder,
+    Uint8Array,
+    Map,
+    Set,
+    WeakMap,
+    Promise,
+    document,
+    location,
+    navigator: { userAgent: "guide-test" },
+    history: {
+      replaceState: (state, title, url) => {
+        if (url == null) return;
+        const next = String(url);
+        if (next.startsWith("#")) location.hash = next;
+        else {
+          const parsed = new URL(next, location.href);
+          location.href = parsed.href;
+          location.hash = parsed.hash;
+          location.search = parsed.search;
+          location.pathname = parsed.pathname;
+        }
+      },
+      pushState() {}
+    },
+    localStorage: storage(),
+    sessionStorage: storage(),
+    innerWidth: 1440,
+    innerHeight: 900,
+    scrollY: 0,
+    pageYOffset: 0,
+    scrollTo() {},
+    requestAnimationFrame: fn => { fn(0); return 1; },
+    cancelAnimationFrame() {},
+    matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }),
+    getComputedStyle: () => new Proxy({}, { get: () => "0" }),
+    IntersectionObserver: class {
+      constructor(callback) { this.callback = callback; }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() { return []; }
+    },
+    confirm: () => false,
+    alert() {},
+    getSelection: () => ({ isCollapsed: true, toString: () => "" }),
+    addEventListener(type, fn, options) {
+      const capture = options === true || !!(options && options.capture);
+      if (!listeners[type]) listeners[type] = [];
+      listeners[type].push({ fn, capture });
+    },
+    removeEventListener() {},
+    _listeners: listeners
+  };
+  sandbox.window = sandbox;
+  sandbox.self = sandbox;
+  sandbox.globalThis = sandbox;
+  const vm = require("vm");
+  const fs = require("fs");
+  const path = require("path");
+  const context = vm.createContext(sandbox);
+  [
+    "data/game.js",
+    "data/route.js",
+    "data/catalogs.js",
+    "data/maps.js",
+    "data/templates.js",
+    "data/settings.js",
+    "data/images.js",
+    "data/enemies.js",
+    "data/presets.js",
+    "progress.js",
+    "app.js"
+  ].forEach(file => {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, file), "utf8"), context, { filename: file });
+  });
+  return { document, sandbox, dispatch };
+}
+
+{
+  const dom = bootGuideDom();
+  const doc = dom.document;
+  const app = dom.sandbox.GuideApp;
+  assert.strictEqual(typeof app.renderItems, "function");
+  assert.strictEqual(doc.getElementById("boot-error").hidden, true);
+  assert.ok(doc.getElementById("dash").textContent.includes("2"));
+  assert.ok(doc.getElementById("dash").textContent.includes("期限"));
+  doc.querySelector('[data-filter="deadline"]').click();
+  const filtered = doc.getElementById("route").textContent;
+  assert.ok(filtered.includes("夜になる前に引き返す"));
+  assert.ok(filtered.includes("橋の板を渡す"));
+  assert.ok(!filtered.includes("北門の前で話す"));
+  app.showHub("items");
+  const items = doc.getElementById("list-items");
+  assert.ok(items.querySelector('tr[data-id="item-key"]'));
+  assert.ok(items.textContent.includes("北門の鍵"));
+  assert.ok(doc.getElementById("item-subtabs").textContent.includes("だいじなもの"));
+  assert.ok(doc.getElementById("count-items").textContent.includes("入手"));
+  doc.querySelector('[data-item-section="consumables"]').click();
+  const search = doc.querySelector('[data-catalog-search="items"]');
+  search.value = "たいまつ";
+  dom.dispatch(search, "input");
+  assert.ok(doc.getElementById("list-items").textContent.includes("たいまつ"));
+  assert.ok(!doc.getElementById("list-items").textContent.includes("北門の鍵"));
+  app.showHub("route");
+  doc.querySelector('[data-filter="all"]').click();
+  doc.querySelector('[data-open-item="item-key"]').click();
+  assert.strictEqual(doc.querySelector('#tabs [data-hub="items"]').getAttribute("aria-selected"), "true");
+  const row = doc.querySelector('#list-items tr[data-id="item-key"]');
+  assert.ok(row);
+  assert.ok(row.classList.contains("is-target"));
+  assert.strictEqual(doc.getElementById("p-items").hidden, false);
+  row.querySelector("[data-item-acquired]").click();
+  assert.ok(doc.getElementById("list-items").textContent.includes("入手済み"));
+  dom.sandbox.GAME.hubs.splice(dom.sandbox.GAME.hubs.findIndex(hub => hub.kind === "enemies"), 0, { id: "relics", label: "遺物", kind: "catalog", catalog: "relics" });
+  dom.sandbox.CATALOGS.relics = { title: "遺物", lead: "祠の品。", items: [{ id: "relic-orb", name: "光のオーブ", detail: "森の祠で光る。", area: "祠", obtain: "古い森" }] };
+  dom.sandbox.ROUTE.main[1].items.push({
+    id: "area-02-relic",
+    flag: "item",
+    flags: ["item"],
+    title: "光のオーブを拾う",
+    detail: "祠の台座から取る。",
+    items: [{ id: "relic-orb", qty: 1 }]
+  });
+  app.setCardBook(dom.sandbox.GuideProgress.emptyCardBook());
+  app.rebuild();
+  doc.querySelector('[data-filter="all"]').click();
+  doc.querySelector('[data-open-item="relic-orb"]').click();
+  assert.strictEqual(doc.querySelector('#tabs [data-hub="relics"]').getAttribute("aria-selected"), "true");
+  const relic = doc.querySelector('#list-relics [data-id="relic-orb"]');
+  assert.ok(relic);
+  assert.ok(relic.textContent.includes("光のオーブ"));
+  assert.ok(relic.classList.contains("is-target"));
+  assert.notStrictEqual(doc.querySelector('#tabs [data-hub="items"]').getAttribute("aria-selected"), "true");
+}
 
 (async () => {
   const denied = await progress.githubTest(mockFetch(async () => ({ status: 200, body: { permissions: { push: false }, full_name: "ZeVu2525/ff7-remake-guide" } })), "secret-token", "ZeVu2525", "ff7-remake-guide");

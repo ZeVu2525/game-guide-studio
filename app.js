@@ -21,6 +21,7 @@
     catalogFacet: Object.create(null),
     itemSection: "keyItems",
     itemSort: { key: "name", dir: 1 },
+    itemGot: "all",
     collapsed: Object.create(null),
     hub: "route",
     enemyId: "",
@@ -213,6 +214,7 @@
       kind: "route",
       id: item.id,
       flag: item.flag,
+      flags: Array.isArray(item.flags) ? item.flags.filter(id => typeof id === "string" && id) : undefined,
       example: item.example,
       title: item.title,
       detail: item.detail,
@@ -365,7 +367,7 @@
 
   function renderDash() {
     const items = routeItems(ui.trackId);
-    const summary = GuideProgress.summarize(items, state.checks, [...bandFlagSet()]);
+    const summary = GuideProgress.routeBandSummary(items, state.checks, [...bandFlagSet()]);
     const progress = GuideProgress.summarize(achievementItems(items), state.checks, []);
     const track = GAME.tracks.find(item => item.id === ui.trackId);
     const trackLabel = track ? track.label : "";
@@ -993,6 +995,217 @@
     return `<p class="area">進行: ${links}</p>`;
   }
 
+  const ITEM_COLUMNS = [
+    ["detail", "説明"],
+    ["obtain", "入手方法"],
+    ["buy", "買値"],
+    ["sell", "売値"],
+    ["use", "用途"],
+    ["ability", "効果"],
+    ["area", "分類"]
+  ];
+
+  function itemAcquired(item) {
+    if (!item) return false;
+    const cards = cardsForItem(item.id);
+    if (cards.length) return cards.some(card => checked(card.id));
+    return checked(item.id);
+  }
+
+  function itemFieldText(item, key) {
+    const value = item && item[key];
+    return value == null ? "" : String(value).trim();
+  }
+
+  function itemSearchMatch(item, query) {
+    if (matchesQuery(item, query)) return true;
+    if (!query) return true;
+    const hay = ITEM_COLUMNS.map(column => itemFieldText(item, column[0])).join("\n").toLowerCase();
+    return hay.includes(query.toLowerCase());
+  }
+
+  function sortItemRows(items) {
+    const key = ui.itemSort.key || "name";
+    const dir = ui.itemSort.dir || 1;
+    const value = item => {
+      if (key === "got") return itemAcquired(item) ? "1" : "0";
+      if (key === "name") return item.name || item.title || item.id || "";
+      return itemFieldText(item, key);
+    };
+    return items.slice().sort((a, b) => value(a).localeCompare(value(b), "ja") * dir || String(a.id).localeCompare(String(b.id), "ja"));
+  }
+
+  function itemSourceButtons(item) {
+    const cards = cardsForItem(item.id);
+    if (!cards.length) return "—";
+    return `<span class="item-links-cell">${cards.map(card => `<button type="button" class="linkish" data-open-hit="${esc(card.id)}">${esc(card.title || card.id)}</button>`).join("")}</span>`;
+  }
+
+  function acquiredButton(item) {
+    const on = itemAcquired(item);
+    return `<button type="button" class="chip item-got${on ? " on" : ""}" data-item-acquired="${esc(item.id)}" aria-pressed="${on ? "true" : "false"}">${on ? "入手済み" : "未入手"}</button>`;
+  }
+
+  function itemGotFilters() {
+    const options = [["all", "すべて"], ["got", "入手済み"], ["miss", "未入手"]];
+    return `<div class="facet-switch" role="group" aria-label="入手状態">${options.map(pair => {
+      const on = (ui.itemGot || "all") === pair[0];
+      return `<button type="button" class="chip${on ? " on" : ""}" data-item-got="${pair[0]}" aria-pressed="${on ? "true" : "false"}">${pair[1]}</button>`;
+    }).join("")}</div>`;
+  }
+
+  function itemTableRow(id) {
+    const host = document.getElementById("list-items");
+    if (!host || !host.querySelectorAll) return null;
+    const rows = host.querySelectorAll("tr[data-id]");
+    for (const row of rows) {
+      if (row.getAttribute("data-id") === id) return row;
+    }
+    return null;
+  }
+
+  function focusEntry(id, asRow) {
+    const node = asRow ? itemTableRow(id) : cardElement(id);
+    if (!node) return;
+    const run = () => {
+      if (typeof node.scrollIntoView === "function") node.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (node.classList) node.classList.add("is-target");
+      setTimeout(() => { if (node.classList) node.classList.remove("is-target"); }, 1600);
+    };
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => requestAnimationFrame(run));
+    else run();
+  }
+
+  function renderWeaponDetail(item) {
+    if (!item) return `<p class="empty-chapter">この項目は見つかりません。</p><p><button type="button" data-weapon-back>一覧へ戻る</button></p>`;
+    const fields = ITEM_COLUMNS.map(column => {
+      const text = itemFieldText(item, column[0]);
+      return text ? `<tr><th>${esc(column[1])}</th><td>${esc(text)}</td></tr>` : "";
+    }).join("");
+    return `<article class="enemy-page" data-id="${esc(item.id)}">
+      <p><button type="button" data-weapon-back>一覧へ戻る</button></p>
+      <h2>${esc(item.name || item.id)}</h2>
+      ${acquiredButton(item)}
+      ${fields ? `<table class="sheet item-sheet"><tbody>${fields}</tbody></table>` : ""}
+      ${itemSourceLine(item)}
+      ${cardTools(item)}
+    </article>`;
+  }
+
+  function renderItems() {
+    const tabs = document.getElementById("item-subtabs");
+    const host = document.getElementById("list-items");
+    const count = document.getElementById("count-items");
+    if (!host) return;
+    const sections = itemSections().filter(section => section && section.catalog);
+    if (tabs) {
+      tabs.innerHTML = sections.map(section => {
+        const on = section.catalog === ui.itemSection;
+        return `<button type="button" class="chip${on ? " on" : ""}" role="tab" data-item-section="${esc(section.catalog)}" aria-selected="${on ? "true" : "false"}">${esc(section.label || section.catalog)}</button>`;
+      }).join("");
+    }
+    if (!sections.length) {
+      host.innerHTML = `<p class="empty-chapter">分類がありません。</p>`;
+      if (count) count.textContent = "0";
+      return;
+    }
+    if (ui.weaponId) {
+      const weapon = catalogRecordById(ui.weaponId);
+      host.innerHTML = renderWeaponDetail(weapon);
+      if (count) count.textContent = weapon ? "1" : "0";
+      return;
+    }
+    if (ui.asideNote) {
+      const note = ui.asideNote;
+      host.innerHTML = `<article class="it" data-id="${esc(note.id || "")}"><div class="ibody"><h2>${esc(note.name || note.title || "メモ")}</h2>${note.detail ? `<div class="det">${esc(note.detail)}</div>` : ""}</div></article>`;
+      if (count) count.textContent = "1";
+      return;
+    }
+    if (!sections.some(section => section.catalog === ui.itemSection)) ui.itemSection = sections[0].catalog;
+    if (tabs) {
+      tabs.querySelectorAll("[data-item-section]").forEach(button => {
+        const on = button.getAttribute("data-item-section") === ui.itemSection;
+        button.classList.toggle("on", on);
+        button.setAttribute("aria-selected", on ? "true" : "false");
+      });
+    }
+    const items = catalogItems(ui.itemSection);
+    const query = ui.catalogQuery.items || "";
+    const columns = ITEM_COLUMNS.filter(column => items.some(item => itemFieldText(item, column[0])));
+    const shown = sortItemRows(items.filter(item => {
+      if (!itemSearchMatch(item, query)) return false;
+      const got = itemAcquired(item);
+      if (ui.itemGot === "got") return got;
+      if (ui.itemGot === "miss") return !got;
+      return true;
+    }));
+    const gotCount = items.filter(itemAcquired).length;
+    if (count) count.textContent = "入手 " + gotCount + " / " + items.length;
+    const head = [`<th><button type="button" data-sort="name">名前${ui.itemSort.key === "name" ? (ui.itemSort.dir < 0 ? " ↓" : " ↑") : ""}</button></th>`]
+      .concat(columns.map(column => `<th><button type="button" data-sort="${esc(column[0])}">${esc(column[1])}${ui.itemSort.key === column[0] ? (ui.itemSort.dir < 0 ? " ↓" : " ↑") : ""}</button></th>`))
+      .concat(`<th><button type="button" data-sort="got">状態${ui.itemSort.key === "got" ? (ui.itemSort.dir < 0 ? " ↓" : " ↑") : ""}</button></th>`, "<th>入手カード</th>")
+      .join("");
+    const body = shown.map(item => `<tr data-id="${esc(item.id)}" data-catalog="${esc(ui.itemSection)}">
+      <td>${dragHandle(item.id)}${selectBox(item)}${exampleMark(item)}${item.missable ? `<span class="tag tone-deadline">${esc((flagRecord("deadline") || { label: "期限" }).label)}</span>` : ""}<span class="it-title">${esc(item.name || item.id)}</span>${cardTools(item)}</td>
+      ${columns.map(column => `<td>${esc(itemFieldText(item, column[0]))}</td>`).join("")}
+      <td>${acquiredButton(item)}</td>
+      <td>${itemSourceButtons(item)}</td>
+    </tr>`).join("");
+    const empty = items.length
+      ? `<p class="empty-chapter">一致する項目がありません。</p>`
+      : `<p class="empty-chapter">この分類には、まだ項目がありません。</p>`;
+    host.innerHTML = itemGotFilters() + catalogAdder(ui.itemSection) + (shown.length
+      ? `<div class="table-scroll"><table class="sheet item-sheet"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`
+      : empty);
+  }
+
+  function toggleItemAcquired(itemId) {
+    if (!itemId) return;
+    const cards = cardsForItem(itemId);
+    const ids = cards.length ? cards.map(card => card.id) : [itemId];
+    const next = !ids.every(id => checked(id));
+    ids.forEach(id => {
+      state.checks = GuideProgress.applyToggle(state.checks, id, next, trophyMeta());
+    });
+    save();
+    renderItems();
+    renderDash();
+  }
+
+  function openLinkedItem(id) {
+    const record = catalogRecordById(id);
+    if (!record) return false;
+    const target = GuideProgress.linkedItemTarget(record);
+    if (!target) return false;
+    if (target.kind === "items") {
+      if (record.aside) {
+        ui.asideNote = record;
+        ui.weaponId = "";
+      } else {
+        ui.asideNote = null;
+        ui.weaponId = "";
+        if (target.section) ui.itemSection = target.section;
+        ui.catalogQuery.items = "";
+        ui.itemGot = "all";
+        const input = document.querySelector('[data-catalog-search="items"]');
+        if (input) input.value = "";
+      }
+      showHub("items");
+      focusEntry(record.id, !record.aside);
+      return true;
+    }
+    ui.asideNote = null;
+    ui.catalogQuery[target.hub] = "";
+    ui.catalogFacet[target.hub] = "";
+    const input = document.querySelector('[data-catalog-search="' + target.hub + '"]');
+    if (input) input.value = "";
+    showHub(target.hub);
+    const hub = GAME.hubs.find(entry => entry.id === target.hub);
+    if (hub && hub.kind === "catalog") renderCatalog(hub);
+    focusEntry(record.id, false);
+    return true;
+  }
+
   const builtHubs = new Set();
 
   function renderCatalogs() {
@@ -1092,7 +1305,7 @@
           <input type="search" data-catalog-search="items" aria-label="アイテムを検索" placeholder="この表を検索" enterkeyhint="search">
           <span class="lookup-count" id="count-items"></span>
         </div>
-        <div class="table-scroll" id="list-items"></div>
+        <div id="list-items"></div>
       </section>` : "";
     const catalogs = GAME.hubs.filter(hub => hub.kind === "catalog" && !hub.hidden).map(hub => {
       const catalog = CATALOGS[hub.catalog] || { title: hub.label, lead: "" };
@@ -2388,39 +2601,7 @@
     }
     const itemLink = event.target.closest("[data-open-item]");
     if (itemLink) {
-      const record = catalogRecordById(itemLink.getAttribute("data-open-item"));
-      if (!record) return;
-      if (record.aside) {
-        ui.asideNote = record;
-        ui.weaponId = "";
-        showHub("items");
-        renderItems();
-        return;
-      }
-      ui.asideNote = null;
-      if (record.catalogId) {
-        ui.weaponId = "";
-        ui.itemSection = record.catalogId;
-        ui.catalogQuery.items = "";
-        const input = document.querySelector('[data-catalog-search="items"]');
-        if (input) input.value = "";
-        renderItems();
-        showHub("items");
-        const row = document.querySelector('#list-items tr[data-id="' + record.id + '"]');
-        if (row) {
-          row.scrollIntoView({ behavior: "smooth", block: "center" });
-          row.classList.add("is-target");
-        }
-        return;
-      }
-      showHub(record.hubId);
-      const hub = GAME.hubs.find(entry => entry.id === record.hubId);
-      if (hub) renderCatalog(hub);
-      const card = cardElement(record.id);
-      if (card) {
-        card.scrollIntoView({ behavior: "smooth", block: "center" });
-        card.classList.add("is-target");
-      }
+      openLinkedItem(itemLink.getAttribute("data-open-item"));
       return;
     }
     const weaponOpen = event.target.closest("[data-open-weapon]");
@@ -2437,10 +2618,22 @@
       renderItems();
       return;
     }
+    const gotFilter = event.target.closest("[data-item-got]");
+    if (gotFilter) {
+      ui.itemGot = gotFilter.getAttribute("data-item-got") || "all";
+      renderItems();
+      return;
+    }
+    const acquiredToggle = event.target.closest("[data-item-acquired]");
+    if (acquiredToggle) {
+      toggleItemAcquired(acquiredToggle.getAttribute("data-item-acquired"));
+      return;
+    }
     const sectionTab = event.target.closest("[data-item-section]");
     if (sectionTab) {
       ui.itemSection = sectionTab.getAttribute("data-item-section");
       ui.asideNote = null;
+      ui.weaponId = "";
       renderItems();
       return;
     }
@@ -2987,6 +3180,8 @@
     redoEdit,
     recordEdit,
     showHub,
+    renderItems,
+    openLinkedItem,
     dropCard,
     getBook: () => cardBook,
     askConfirm,
