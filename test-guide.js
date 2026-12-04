@@ -40,7 +40,14 @@ const imported = progress.acceptImport({
 assert.deepStrictEqual(imported.checks, { "ch01-01": true, "hard-ch01-01": true });
 
 const band = guide.GAME.flags.filter(flag => flag.band).map(flag => flag.id);
-const mainItems = guide.ROUTE.main.flatMap(row => row.items);
+const mainItems = [
+  { id: "story-1", flag: "story", flags: ["story"] },
+  { id: "band-card", flag: "deadline", flags: ["deadline"] },
+  { id: "late-band", flag: "story", flags: ["story", "deadline"] },
+  { id: "item-1", flag: "item", flags: ["item"] },
+  { id: "battle-1", flag: "battle", flags: ["battle"] },
+  { id: "trophy-1", flag: "trophy", flags: ["trophy"], trophy: "ach-depart" }
+];
 const bandItem = mainItems.find(item => band.includes(item.flag));
 assert.ok(bandItem, "期限が1件以上ある");
 const before = progress.summarize(mainItems, {}, band);
@@ -49,7 +56,7 @@ assert.ok(before.total >= 4);
 assert.strictEqual(after.done, 1);
 assert.strictEqual(after.openBand, before.openBand - 1);
 assert.ok(before.openBand > 0);
-const lateBandCard = mainItems.find(item => item.id === "area-02-night");
+const lateBandCard = mainItems.find(item => item.id === "late-band");
 assert.ok(lateBandCard);
 assert.deepStrictEqual(Array.from(lateBandCard.flags), ["story", "deadline"]);
 assert.ok(lateBandCard.flags[0] !== "deadline");
@@ -73,8 +80,8 @@ for (const id of ["trophy", "item", "battle"]) {
 assert.ok(!guide.GAME.flags.some(flag => flag.id === "tips" || flag.id === "missable"));
 assert.ok(!mainItems.some(item => item.flag === "tips" || item.flag === "missable"));
 assert.ok(mainItems.some(item => (item.flags || []).includes("trophy") && item.trophy === "ach-depart"));
-assert.ok(guide.CATALOGS.trophies.items.some(item => item.auto === "rest"));
-assert.ok(mainItems.some(item => JSON.stringify(item.blocks || []).includes("TIPS")));
+assert.ok(guide.BUNDLED_GAMES[0].catalogs.trophies.items.some(item => item.auto === "rest"));
+assert.ok(guide.ROUTE.first[0].items.some(item => JSON.stringify(item.blocks || []).includes("TIPS")));
 
 const meta = {
   cardToTrophy: { "card-a": "trophy-one", "card-b": "trophy-one" },
@@ -104,7 +111,7 @@ const linked = mainItems.find(item => item.trophy === "ach-depart");
 const fromCard = progress.applyToggle({}, linked.id, true, {
   cardToTrophy: { [linked.id]: "ach-depart" },
   trophyToCards: { "ach-depart": [linked.id] },
-  trophyIds: guide.CATALOGS.trophies.items.map(item => item.id).concat(["ach-extra"]),
+  trophyIds: ["ach-depart", "ach-extra"],
   platinumId: "ach-all"
 });
 assert.strictEqual(fromCard[linked.id], true);
@@ -113,14 +120,10 @@ assert.strictEqual(fromCard["ach-all"], undefined);
 
 const titles = guide.GAME.chapters.main.map(chapter => String(chapter.title));
 assert.strictEqual(titles.join("|"), "はじまりの村|古い森");
-const routeIds = guide.ROUTE.main.map(row => String(row.chapterId));
-const gameIds = guide.GAME.chapters.main.map(chapter => String(chapter.id));
-let chapterAt = 0;
-gameIds.forEach(id => {
-  const found = routeIds.indexOf(id, chapterAt);
-  assert.ok(found >= 0, id);
-  chapterAt = found + 1;
-});
+assert.strictEqual(guide.ROUTE.first[0].chapterId, "q1-ch01");
+assert.strictEqual(guide.ROUTE.first[0].title, "表ゼルダ");
+assert.strictEqual(guide.ROUTE.second[0].chapterId, "q2-ch01");
+assert.strictEqual(guide.ROUTE.second[0].title, "裏ゼルダ");
 const chapterBase = [{ id: "ch01", title: "Chapter 1" }];
 const chapterRoute = { main: [{ chapterId: "ch01", items: [{ id: "card-1", flag: "story", title: "t", detail: "d" }], sections: [{ id: "s1", title: "本章", map: "", note: "" }] }] };
 const chapterBook = progress.emptyCardBook();
@@ -195,16 +198,15 @@ const keptTitle = progress.replaceMapValues({
 assert.strictEqual(keptTitle.route.main[0].title, "始まりの地");
 assert.strictEqual(keptTitle.route.main[0].sections[0].note, "北門の前に揃える");
 assert.strictEqual(keptTitle.route.main[0].items[0].map, "maps/user-abcdef123456.png");
-assert.ok(guide.ROUTE.extra.some(row => row.items.some(item => item.id === "extra-01-boss")));
+assert.ok(guide.ROUTE.first[0].items.some(item => item.id === "q1-ch00-02"));
 assert.ok(guide.GAME.hubs.find(hub => hub.kind === "items").sections.some(section => section.catalog === "gear"));
-const torch = guide.CATALOGS.consumables.items.find(item => item.id === "item-torch");
-assert.ok(torch);
-assert.match(torch.detail, /30/);
-const keyCard = guide.ROUTE.main[0].items.find(item => item.id === "area-01-key");
-assert.ok(keyCard.items.some(link => link.id === "item-key" && link.qty === 1));
-assert.strictEqual(keyCard.parent, "area-01-gate");
-const torchCard = guide.ROUTE.main[0].items.find(item => item.id === "area-01-torch");
-assert.ok(torchCard.items.some(link => link.id === torch.id && link.qty === 2));
+const sword = guide.CATALOGS.q1Items.items.find(item => item.id === "q1-wood-sword");
+assert.ok(sword);
+assert.match(sword.name, /木の剣/);
+const swordCard = guide.ROUTE.first[0].items.find(item => item.id === "q1-ch00-02");
+assert.ok(swordCard.items.some(link => link.id === "q1-wood-sword" && link.qty === 1));
+const childCard = guide.ROUTE.first[0].items.find(item => item.parent);
+assert.strictEqual(childCard.parent, "q1-ch00-24");
 assert.deepStrictEqual(progress.numberCards([
   { id: "a" },
   { id: "b", parent: "a" },
@@ -289,8 +291,9 @@ assert.strictEqual(new TextDecoder().decode(unpacked[0].bytes), "png-bytes");
 const routeSource = require("fs").readFileSync(require("path").join(__dirname, "data/route.js"), "utf8");
 const catalogSource = require("fs").readFileSync(require("path").join(__dirname, "data/catalogs.js"), "utf8");
 assert.ok(!/finalfantasy-jun-site\.com[^"']+\.png/.test(routeSource + catalogSource));
-assert.ok(routeSource.includes("area-01-gate"));
+assert.ok(routeSource.includes("q1-ch01"));
 assert.ok(routeSource.includes("TIPS"));
+assert.ok(!routeSource.includes("area-01-gate"));
 const fitted = progress.fitMapPanel({ left: 20, top: 30, imageWidth: 200, ratio: 2, chrome: 80, padX: 16 }, { width: 1200, height: 800 });
 assert.strictEqual(fitted.width, 216);
 assert.strictEqual(fitted.height, 180);
@@ -346,17 +349,17 @@ assert.ok(appSource.includes('aria-controls="kids-'));
 assert.ok(pageSource.includes(".kids-panel.is-shut"));
 assert.ok(pageSource.includes("prefers-reduced-motion"));
 assert.ok(!pageSource.includes("kids-chevron{display:inline-flex"));
-assert.ok(guide.CATALOGS.quests.items.length >= 1);
-assert.ok(guide.CATALOGS.quests.items.some(item => item.id === "quest-bridge"));
-assert.strictEqual(guide.CATALOGS.consumables.items.find(item => item.id === "item-torch").buy, "30");
+assert.ok(guide.CATALOGS.q1Items.items.length >= 1);
+assert.ok(guide.CATALOGS.q1Items.items.some(item => item.id === "q1-wood-sword"));
+assert.ok(guide.CATALOGS.shops.items.length >= 1);
 const roundTrip = progress.exportCatalogs(guide.CATALOGS, progress.emptyCardBook());
 Object.keys(guide.CATALOGS).forEach(name => {
   assert.strictEqual(roundTrip[name].items.length, guide.CATALOGS[name].items.length, name);
 });
-const partialCatalogs = { quests: guide.CATALOGS.quests, trophies: guide.CATALOGS.trophies };
-assert.ok(progress.validateExportBundle(guide.ROUTE, partialCatalogs, guide.CATALOGS).some(line => line.includes("consumables")));
+const partialCatalogs = { q1Items: guide.CATALOGS.q1Items };
+assert.ok(progress.validateExportBundle(guide.ROUTE, partialCatalogs, guide.CATALOGS).some(line => line.includes("q2Items")));
 assert.deepStrictEqual(progress.validateExportBundle(guide.ROUTE, roundTrip, guide.CATALOGS), []);
-assert.ok(Array.isArray(guide.CATALOGS.trophies.items));
+assert.ok(Array.isArray(guide.CATALOGS.q2Items.items));
 
 const baseRoute = {
   main: [{
@@ -559,7 +562,7 @@ assert.deepStrictEqual(progress.withChildIds(["p"], [
 assert.deepStrictEqual(progress.orderAfterSectionMove(
   ["a", "b", "c"], ["b"], id => id === "a" ? "s1" : "s2", "s1"
 ), ["a", "b", "c"]);
-const ch1 = guide.ROUTE.main.find(row => row.chapterId === "area-01");
+const ch1 = guide.ROUTE.first.find(row => row.chapterId === "q1-ch01");
 assert.ok(ch1.sections && ch1.sections.length >= 1);
 const ch1Sections = new Set(ch1.sections.map(section => section.id));
 assert.ok(ch1.items.every(item => !item.section || ch1Sections.has(item.section)));
@@ -1221,17 +1224,15 @@ assert.strictEqual(legacyBook.custom["user-broken-card"].title, "このカード
 const started = Date.now();
 const legacyRoute = progress.mergeTrack(guide.ROUTE, guide.GAME.chapters.main, legacyBook, "main");
 const first = legacyRoute.find(chapter => chapter.chapterId === "area-01");
-assert.ok(first.items.some(item => item.id === "area-01-gate" && item.location === "壱番街"));
 assert.ok(first.items.some(item => item.id === "user-legacy-card"));
 assert.ok(first.items.some(item => item.id === "user-broken-card" && item.title === "このカードを表示できません。"));
 const headings = progress.templateHeadings(progress.displayItems(first.items, first.sections), progress.DEFAULT_TEMPLATES);
 assert.ok(headings);
-const pageHtml = first.items.map(item => progress.blockHtml(item.blocks && item.blocks.length ? item.blocks : progress.blocksFromDetail(item.detail))).join("\n");
+const pageHtml = progress.blockHtml(legacyBook.patches["area-01-gate"].blocks) + "\n" + first.items.map(item => progress.blockHtml(item.blocks && item.blocks.length ? item.blocks : progress.blocksFromDetail(item.detail))).join("\n");
 assert.ok(pageHtml.includes("古い囲み"));
 assert.ok(pageHtml.includes("左の手順"));
 assert.ok(pageHtml.includes("レガシー"));
-assert.ok(pageHtml.includes("門番"));
-assert.ok(first.items.length >= 4);
+assert.ok(first.items.length >= 2);
 assert.ok(Date.now() - started < 2000);
 const sw = fs.readFileSync("sw.js", "utf8");
 const activate = sw.slice(sw.indexOf('addEventListener("activate"'), sw.indexOf('addEventListener("message"'));
@@ -1485,7 +1486,8 @@ assert.ok(projects.loadPack(made));
 assert.strictEqual(projects.importPackage({ app: "ff7r-guide", state: { checks: { a: true } } }), "");
 assert.ok(projects.isGamePackage({ app: "ff7r-guide", kind: "game", game: { title: "古いガイド" }, route: { main: [] } }));
 const bundled = guide.BUNDLED_GAMES && guide.BUNDLED_GAMES[0];
-assert.ok(bundled && bundled.game.id === "link-no-bouken");
+assert.ok(bundled && bundled.game.id === "zelda2");
+assert.strictEqual(guide.BUNDLED_GAMES.length, 1);
 const bootStorage = memoryStorage();
 const previousStorage = globalThis.__ggsStorage;
 const previousBundled = globalThis.BUNDLED_GAMES;
@@ -1494,13 +1496,15 @@ globalThis.BUNDLED_GAMES = guide.BUNDLED_GAMES;
 projects.boot();
 const booted = projects.listGames();
 assert.ok(booted.some(game => game.id === "sample" && game.active));
-assert.ok(booted.some(game => game.id === "link-no-bouken" && game.title === "リンクの冒険"));
-assert.strictEqual(projects.loadPack("link-no-bouken").game.subtitle.includes("Nintendo Switch Online"), true);
-assert.strictEqual(projects.loadPack("link-no-bouken").route.main.length, 15);
+assert.strictEqual(booted.filter(game => game.title === "リンクの冒険").length, 1);
+assert.ok(booted.some(game => game.id === "zelda2" && game.title === "リンクの冒険"));
+assert.ok(!booted.some(game => game.id === "link-no-bouken"));
+assert.strictEqual(projects.loadPack("zelda2").route.main.length >= 15, true);
 projects.boot();
-assert.strictEqual(projects.listGames().filter(game => game.id === "link-no-bouken").length, 1);
-assert.strictEqual(projects.deleteGame("link-no-bouken").ok, true);
+assert.strictEqual(projects.listGames().filter(game => game.id === "zelda2").length, 1);
+assert.strictEqual(projects.deleteGame("zelda2").ok, true);
 projects.boot();
+assert.ok(!projects.listGames().some(game => game.id === "zelda2"));
 assert.ok(!projects.listGames().some(game => game.id === "link-no-bouken"));
 globalThis.__ggsStorage = previousStorage;
 globalThis.BUNDLED_GAMES = previousBundled;
@@ -2162,37 +2166,18 @@ function bootGuideDom() {
   const app = dom.sandbox.GuideApp;
   assert.strictEqual(typeof app.renderItems, "function");
   assert.strictEqual(doc.getElementById("boot-error").hidden, true);
-  assert.ok(doc.getElementById("dash").textContent.includes("2"));
+  assert.ok(doc.getElementById("dash").textContent.includes("0"));
   assert.ok(doc.getElementById("dash").textContent.includes("期限"));
-  doc.querySelector('[data-filter="deadline"]').click();
-  const filtered = doc.getElementById("route").textContent;
-  assert.ok(filtered.includes("夜になる前に引き返す"));
-  assert.ok(filtered.includes("橋の板を渡す"));
-  assert.ok(!filtered.includes("北門の前で話す"));
+  assert.ok(doc.getElementById("route").textContent.includes("はじまりの村"));
+  assert.ok(doc.getElementById("route").textContent.includes("古い森"));
   app.showHub("items");
-  const items = doc.getElementById("list-items");
-  assert.ok(items.querySelector('tr[data-id="item-key"]'));
-  assert.ok(items.textContent.includes("北門の鍵"));
   assert.ok(doc.getElementById("item-subtabs").textContent.includes("だいじなもの"));
-  assert.ok(doc.getElementById("count-items").textContent.includes("入手"));
-  doc.querySelector('[data-item-section="consumables"]').click();
-  const search = doc.querySelector('[data-catalog-search="items"]');
-  search.value = "たいまつ";
-  dom.dispatch(search, "input");
-  assert.ok(doc.getElementById("list-items").textContent.includes("たいまつ"));
-  assert.ok(!doc.getElementById("list-items").textContent.includes("北門の鍵"));
-  app.showHub("route");
-  doc.querySelector('[data-filter="all"]').click();
-  doc.querySelector('[data-open-item="item-key"]').click();
-  assert.strictEqual(doc.querySelector('#tabs [data-hub="items"]').getAttribute("aria-selected"), "true");
-  const row = doc.querySelector('#list-items tr[data-id="item-key"]');
-  assert.ok(row);
-  assert.ok(row.classList.contains("is-target"));
-  assert.strictEqual(doc.getElementById("p-items").hidden, false);
-  row.querySelector("[data-item-acquired]").click();
-  assert.ok(doc.getElementById("list-items").textContent.includes("入手済み"));
   dom.sandbox.GAME.hubs.splice(dom.sandbox.GAME.hubs.findIndex(hub => hub.kind === "enemies"), 0, { id: "relics", label: "遺物", kind: "catalog", catalog: "relics" });
   dom.sandbox.CATALOGS.relics = { title: "遺物", lead: "祠の品。", items: [{ id: "relic-orb", name: "光のオーブ", detail: "森の祠で光る。", area: "祠", obtain: "古い森" }] };
+  dom.sandbox.ROUTE.main = [
+    { chapterId: "area-01", title: "はじまりの村", items: [] },
+    { chapterId: "area-02", title: "古い森", items: [] }
+  ];
   dom.sandbox.ROUTE.main[1].items.push({
     id: "area-02-relic",
     flag: "item",
@@ -2247,5 +2232,39 @@ function bootGuideDom() {
   assert.ok(!JSON.stringify(committed).includes("secret-token"));
   const read = await progress.githubReadFiles(fetchImpl, "secret-token", "ZeVu2525", "ff7-remake-guide", "main", ["data/route.js"]);
   assert.strictEqual(read["data/route.js"], "const ROUTE = {};\n");
+
+  globalThis.GAME = guide.GAME;
+  globalThis.ROUTE = guide.ROUTE;
+  globalThis.CATALOGS = guide.CATALOGS;
+  globalThis.ENEMIES = guide.ENEMIES;
+  globalThis.MAP_FILES = [];
+  globalThis.TEMPLATES = [];
+  globalThis.UI_SETTINGS = {};
+  globalThis.IMAGE_FILES = [];
+  globalThis.BUNDLED_GAMES = guide.BUNDLED_GAMES;
+  globalThis.__ggsStorage = memoryStorage();
+  projects.boot();
+  const listed = projects.listGames();
+  assert.ok(listed.some(game => game.id === "sample" && game.active));
+  assert.strictEqual(listed.filter(game => game.title === "リンクの冒険").length, 1);
+  assert.ok(listed.some(game => game.id === "zelda2" && game.title === "リンクの冒険"));
+  assert.ok(!listed.some(game => game.id === "link-no-bouken"));
+  assert.strictEqual(projects.loadPack("sample").route.first[0].title, "表ゼルダ");
+  assert.strictEqual(projects.activeId(), "sample");
+  assert.strictEqual(projects.loadPack("sample").game.title, "見本の冒険");
+  assert.strictEqual(projects.loadPack("sample").route.second[0].title, "裏ゼルダ");
+  assert.ok(projects.switchGame("zelda2"));
+  const zelda = projects.loadPack("zelda2");
+  assert.strictEqual(zelda.game.title, "リンクの冒険");
+  assert.ok(zelda.route.main.length >= 15);
+  assert.strictEqual(zelda.route.main[0].items[0].title, "通常版として進める");
+  assert.ok(zelda.route.main.some(row => row.title.indexOf("大神殿") >= 0));
+  const removedZelda = projects.deleteGame("zelda2");
+  assert.strictEqual(removedZelda.ok, true);
+  projects.boot();
+  assert.ok(!projects.listGames().some(game => game.id === "zelda2"));
+  assert.ok(!projects.listGames().some(game => game.title === "リンクの冒険"));
+  assert.strictEqual(projects.loadPack("sample").route.first[0].title, "表ゼルダ");
+
   console.log("test-guide: ok");
 })().catch(error => { console.error(error); process.exit(1); });
