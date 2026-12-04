@@ -21,7 +21,8 @@ const CORE = [
   "./data/settings.js",
   "./data/images.js",
   "./data/enemies.js",
-  "./data/presets.js"
+  "./data/presets.js",
+  "./data/link.js"
 ];
 
 self.addEventListener("install", event => {
