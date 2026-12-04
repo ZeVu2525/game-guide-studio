@@ -42,7 +42,8 @@ var GAME = {
     "./data/settings.js",
     "./data/images.js",
     "./data/enemies.js",
-    "./data/presets.js"
+    "./data/presets.js",
+    "./data/zelda2.js"
   ],
   themes: [
     { id: "light", label: "読みやすいライト" },

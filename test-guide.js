@@ -2227,5 +2227,35 @@ function bootGuideDom() {
   assert.ok(!JSON.stringify(committed).includes("secret-token"));
   const read = await progress.githubReadFiles(fetchImpl, "secret-token", "ZeVu2525", "ff7-remake-guide", "main", ["data/route.js"]);
   assert.strictEqual(read["data/route.js"], "const ROUTE = {};\n");
+
+  globalThis.GAME = guide.GAME;
+  globalThis.ROUTE = guide.ROUTE;
+  globalThis.CATALOGS = guide.CATALOGS;
+  globalThis.ENEMIES = guide.ENEMIES;
+  globalThis.MAP_FILES = [];
+  globalThis.TEMPLATES = [];
+  globalThis.UI_SETTINGS = {};
+  globalThis.IMAGE_FILES = [];
+  require("./data/zelda2.js");
+  globalThis.__ggsStorage = memoryStorage();
+  projects.boot();
+  const listed = projects.listGames();
+  assert.ok(listed.some(game => game.id === "sample" && game.active));
+  assert.ok(listed.some(game => game.id === "zelda2" && game.title === "リンクの冒険"));
+  assert.strictEqual(projects.activeId(), "sample");
+  assert.strictEqual(projects.loadPack("sample").game.title, "見本の冒険");
+  assert.strictEqual(projects.loadPack("sample").route.main[0].title, "はじまりの村");
+  assert.ok(projects.switchGame("zelda2"));
+  const zelda = projects.loadPack("zelda2");
+  assert.strictEqual(zelda.game.title, "リンクの冒険");
+  assert.ok(zelda.route.main.length >= 15);
+  assert.strictEqual(zelda.route.main[0].items[0].title, "通常版として進める");
+  assert.ok(zelda.route.main.some(row => row.title.indexOf("大神殿") >= 0));
+  const removedZelda = projects.deleteGame("zelda2");
+  assert.strictEqual(removedZelda.ok, true);
+  projects.boot();
+  assert.ok(!projects.listGames().some(game => game.id === "zelda2"));
+  assert.strictEqual(projects.loadPack("sample").route.main[0].title, "はじまりの村");
+
   console.log("test-guide: ok");
 })().catch(error => { console.error(error); process.exit(1); });

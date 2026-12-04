@@ -113,7 +113,55 @@ function validateGuide(guide) {
     (CATALOGS[name].items || []).forEach(item => claim(item.id, name));
   });
   ENEMIES.forEach(enemy => claim(enemy.id, "enemy"));
+  validateZelda(fail);
   return errors;
+}
+
+function validateZelda(fail) {
+  const sandbox = { console };
+  sandbox.globalThis = sandbox;
+  const context = vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(root, "data/zelda2.js"), "utf8"), context, { filename: "data/zelda2.js" });
+  const pack = sandbox.ZELDA2_PACK;
+  if (!pack || !pack.game || pack.game.id !== "zelda2") {
+    fail("リンクの冒険のパックがない");
+    return;
+  }
+  if (sandbox.GAME || sandbox.ROUTE) fail("リンクの冒険が見本のデータを置き換えている");
+  if (pack.game.title !== "リンクの冒険") fail("リンクの冒険のタイトルが違う");
+  const chapters = pack.game.chapters.main || [];
+  const rows = pack.route.main || [];
+  if (chapters.length < 15 || rows.length !== chapters.length) fail("リンクの冒険の章が足りない");
+  chapters.forEach((chapter, index) => {
+    if (!rows[index] || rows[index].chapterId !== chapter.id) fail("リンクの冒険の章順が違う: " + chapter.id);
+  });
+  const blob = JSON.stringify(pack);
+  if (/出典|zeldacentral|01nintendo|https?:\/\//i.test(blob)) fail("リンクの冒険のチャートに出典やリンクがある");
+  [
+    "通常版", "シールド", "ジャンプ", "ライフ", "フェアリー", "ファイア", "リフレックス", "スペル", "サンダー",
+    "ローソク", "ハンマー", "聖なるグローブ", "イカダ", "聖なるブーツ", "笛", "十字架", "マジカルキー",
+    "女神像", "鏡", "聖なる水", "バグ", "下突き", "上突き",
+    "マズラ", "ジャーマフェンサ", "レボナック", "カロック", "ジャーマフェンサⅡ", "バルバジア", "ボルバ", "リンクの影",
+    "カスト", "デスマウンテン", "迷路島", "死の谷", "大神殿", "ハートの器", "マジックの器", "人形", "グーマ"
+  ].forEach(word => {
+    if (blob.indexOf(word) < 0) fail("リンクの冒険に「" + word + "」がない");
+  });
+  const ids = new Set();
+  rows.forEach(row => {
+    (row.items || []).forEach(item => {
+      if (!item.id || !item.title || !item.detail) fail("リンクの冒険のカードが足りない");
+      if (ids.has(item.id)) fail("リンクの冒険の id が重複: " + item.id);
+      ids.add(item.id);
+    });
+  });
+  if (ids.size < 60) fail("リンクの冒険のカードが少ない");
+  ["z2-heart-1", "z2-heart-2", "z2-heart-3", "z2-heart-4", "z2-magic-1", "z2-magic-2", "z2-magic-3", "z2-magic-4"].forEach(id => {
+    if (!pack.catalogs.containers.items.some(item => item.id === id)) fail("器がない: " + id);
+  });
+  for (let doll = 1; doll <= 6; doll += 1) {
+    if (!blob.includes("z2-doll-" + doll)) fail("人形がない: " + doll);
+  }
+  if (!fs.readFileSync(path.join(root, "index.html"), "utf8").includes("data/zelda2.js")) fail("画面がリンクの冒険を読んでいない");
 }
 
 function main() {

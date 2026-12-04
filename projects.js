@@ -119,6 +119,35 @@
     return index;
   }
 
+  function builtinSources() {
+    const source = root.ZELDA2_PACK;
+    if (!source || !source.game || source.game.id !== "zelda2") return [];
+    return [source];
+  }
+
+  function ensureBuiltinPacks(index) {
+    const removed = Array.isArray(index.removedBuiltins) ? index.removedBuiltins : [];
+    let changed = false;
+    builtinSources().forEach(source => {
+      const id = source.game.id;
+      if (removed.indexOf(id) >= 0) return;
+      if (!loadPack(id)) {
+        savePack(id, source);
+        changed = true;
+      }
+      if (!index.games.some(game => game.id === id)) {
+        index.games.push({
+          id: id,
+          title: source.game.title || id,
+          preset: source.preset || id,
+          updatedAt: "2026-12-04T00:00:00.000Z"
+        });
+        changed = true;
+      }
+    });
+    if (changed) saveIndex(index);
+  }
+
   function boot() {
     let index = loadIndex();
     if (!index || !index.games.length) {
@@ -132,6 +161,7 @@
       index.activeId = index.games[0].id;
       saveIndex(index);
     }
+    ensureBuiltinPacks(index);
     const pack = loadPack(index.activeId);
     if (pack) applyPack(pack);
   }
@@ -217,10 +247,14 @@
     if (!index.games.some(game => game.id === id)) return { ok: false, reason: "missing" };
     removeLocal(id);
     index.games = index.games.filter(game => game.id !== id);
+    const removedBuiltins = Array.isArray(index.removedBuiltins) ? index.removedBuiltins.slice() : [];
+    if (id === "zelda2" && removedBuiltins.indexOf(id) < 0) removedBuiltins.push(id);
+    index.removedBuiltins = removedBuiltins;
     if (!index.games.length) {
-      saveIndex({ version: 1, activeId: "", games: [] });
+      saveIndex({ version: 1, activeId: "", games: [], removedBuiltins: removedBuiltins });
       const blankId = createGame("blank", "新しいゲーム");
       const refreshed = loadIndex();
+      refreshed.removedBuiltins = removedBuiltins;
       refreshed.activeId = blankId;
       saveIndex(refreshed);
       return { ok: true, activeId: blankId, createdBlank: true };
