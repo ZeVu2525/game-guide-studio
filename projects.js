@@ -254,10 +254,9 @@
       index.skippedBundled = (index.skippedBundled || []).concat(id);
     }
     if (!index.games.length) {
-      saveIndex({ version: 1, activeId: "", games: [], skippedBundled: index.skippedBundled || [] });
+      saveIndex({ version: 1, activeId: "", games: [] });
       const blankId = createGame("blank", "新しいゲーム");
       const refreshed = loadIndex();
-      refreshed.skippedBundled = index.skippedBundled || [];
       refreshed.activeId = blankId;
       saveIndex(refreshed);
       return { ok: true, activeId: blankId, createdBlank: true };
