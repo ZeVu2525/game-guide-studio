@@ -11,7 +11,7 @@ function loadGuide() {
   const sandbox = { console };
   sandbox.globalThis = sandbox;
   const context = vm.createContext(sandbox);
-  for (const file of ["data/game.js", "data/route.js", "data/catalogs.js", "data/maps.js", "data/templates.js", "data/enemies.js", "data/presets.js"]) {
+  for (const file of ["data/game.js", "data/route.js", "data/catalogs.js", "data/maps.js", "data/templates.js", "data/enemies.js", "data/presets.js", "data/link.js"]) {
     vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
   }
   return {
@@ -20,7 +20,8 @@ function loadGuide() {
     CATALOGS: sandbox.CATALOGS,
     MAP_FILES: sandbox.MAP_FILES,
     ENEMIES: sandbox.ENEMIES,
-    GuidePresets: sandbox.GuidePresets
+    GuidePresets: sandbox.GuidePresets,
+    BUNDLED_GAMES: sandbox.BUNDLED_GAMES
   };
 }
 
@@ -113,7 +114,92 @@ function validateGuide(guide) {
     (CATALOGS[name].items || []).forEach(item => claim(item.id, name));
   });
   ENEMIES.forEach(enemy => claim(enemy.id, "enemy"));
+  validateLink(guide, fail);
   return errors;
+}
+
+function validateLink(guide, fail) {
+  const packs = guide.BUNDLED_GAMES;
+  if (!Array.isArray(packs) || !packs.length) {
+    fail("同梱ゲームがない");
+    return;
+  }
+  const pack = packs.find(item => item && item.game && item.game.id === "link-no-bouken");
+  if (!pack) {
+    fail("リンクの冒険が同梱されていない");
+    return;
+  }
+  const game = pack.game;
+  const text = JSON.stringify(pack);
+  if (game.title !== "リンクの冒険") fail("リンクの冒険のタイトルが違う");
+  if (!String(game.subtitle || "").includes("Nintendo Switch Online")) fail("プラットフォームが Nintendo Switch Online ではない");
+  if (/zeldacentral|01nintendo|zelda central/i.test(text)) fail("チャートに出典の名前が入っている");
+  const chapters = (game.chapters && game.chapters.main) || [];
+  if (chapters.length !== 15) fail("章が15ではない: " + chapters.length);
+  const rows = (pack.route && pack.route.main) || [];
+  if (rows.length !== chapters.length) fail("ルートの章数が違う");
+  chapters.forEach((chapter, index) => {
+    if (!rows[index] || rows[index].chapterId !== chapter.id) fail("章の順が違う: " + (chapter && chapter.id));
+  });
+  [
+    "ローソク", "聖なるグローブ", "イカダ", "聖なるブーツ", "笛", "十字架", "ハンマー", "マジカルキー",
+    "シールド", "ジャンプ", "フェアリー", "ファイア", "リフレックス", "スペル", "サンダー",
+    "ハートの器", "マジックの器", "人形", "女神像", "鏡", "聖なる水",
+    "中断データ", "巻き戻し", "北の城", "力持ち",
+    "パラパ砂漠の神殿", "ミドロ沼の神殿", "神の島の神殿", "迷路島の神殿", "海上の神殿", "三つ目岩の神殿", "大神殿",
+    "マズラ", "ジャーマフェンサII", "レボナック", "カロック", "バルバジア", "ボルバ",
+    "下突き", "上突き", "シャドウリンク"
+  ].forEach(word => {
+    if (text.indexOf(word) < 0) fail("チャートにない: " + word);
+  });
+  const ids = new Map();
+  const cards = [];
+  rows.forEach(row => {
+    (row.items || []).forEach(item => {
+      cards.push(item);
+      if (!item.id || !item.title || !item.detail || !item.location) fail("カードの項目が足りない: " + (item && item.id));
+      if (ids.has(item.id)) fail("id が重複: " + item.id);
+      else ids.set(item.id, "card");
+      (item.flags || []).forEach(flag => {
+        if (!(game.flags || []).some(entry => entry.id === flag)) fail("未知のタグ: " + flag + " / " + item.id);
+      });
+      if ((item.flags || []).indexOf("deadline") >= 0 && !item.deadline) fail("期限の本文がない: " + item.id);
+      if ((item.flags || []).indexOf("item") >= 0 && !(item.items && item.items.length)) fail("入手が空: " + item.id);
+      if ((item.flags || []).indexOf("battle") >= 0 && !(item.enemyNote || (item.enemies && item.enemies.length))) fail("戦闘メモがない: " + item.id);
+    });
+  });
+  if (cards.length < 70) fail("カードが足りない: " + cards.length);
+  const catalogs = pack.catalogs || {};
+  Object.keys(catalogs).forEach(name => {
+    (catalogs[name].items || []).forEach(item => {
+      if (!item.id || !item.name) fail("台帳の項目が足りない: " + name);
+      if (ids.has(item.id)) fail("id が重複: " + item.id);
+      else ids.set(item.id, name);
+    });
+  });
+  (pack.enemies || []).forEach(enemy => {
+    if (!enemy.id || !enemy.name) fail("敵の項目が足りない");
+    if (ids.has(enemy.id)) fail("id が重複: " + enemy.id);
+    else ids.set(enemy.id, "enemy");
+  });
+  cards.forEach(item => {
+    (item.items || []).forEach(link => {
+      if (!ids.has(link.id)) fail("入手の参照がない: " + link.id + " / " + item.id);
+    });
+    (item.enemies || []).forEach(id => {
+      if (!ids.has(id)) fail("敵の参照がない: " + id + " / " + item.id);
+    });
+  });
+  const dolls = (catalogs.dolls && catalogs.dolls.items) || [];
+  const vessels = (catalogs.vessels && catalogs.vessels.items) || [];
+  if (dolls.length !== 6) fail("人形が6体ではない");
+  if (vessels.filter(item => item.id.indexOf("heart-") === 0).length !== 4) fail("ハートの器が4つではない");
+  if (vessels.filter(item => item.id.indexOf("magic-") === 0).length !== 4) fail("マジックの器が4つではない");
+  if (((catalogs.spells && catalogs.spells.items) || []).length !== 8) fail("魔法が8つではない");
+  if (((catalogs.keyItems && catalogs.keyItems.items) || []).length !== 8) fail("特殊アイテムが8つではない");
+  ["ln-01", "ln-15"].forEach(id => {
+    if (!chapters.some(chapter => chapter.id === id)) fail("章がない: " + id);
+  });
 }
 
 function main() {

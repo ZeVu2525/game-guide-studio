@@ -119,6 +119,38 @@
     return index;
   }
 
+  function bundledPacks() {
+    const list = root.BUNDLED_GAMES;
+    return Array.isArray(list) ? list : [];
+  }
+
+  function bundledIds() {
+    return bundledPacks().map(pack => pack && pack.game && pack.game.id).filter(Boolean);
+  }
+
+  function ensureBundled(index) {
+    const skipped = Array.isArray(index.skippedBundled) ? index.skippedBundled : [];
+    let changed = false;
+    bundledPacks().forEach(source => {
+      if (!source || !source.game || !source.game.id) return;
+      const id = source.game.id;
+      if (skipped.indexOf(id) >= 0) return;
+      if (!loadPack(id)) {
+        savePack(id, source);
+        changed = true;
+      }
+      if (!index.games.some(game => game.id === id)) {
+        const saved = loadPack(id);
+        touch(index, id, (saved && saved.game && saved.game.title) || source.game.title);
+        const row = index.games.find(game => game.id === id);
+        if (row) row.preset = source.preset || "bundled";
+        changed = true;
+      }
+    });
+    if (changed) saveIndex(index);
+    return index;
+  }
+
   function boot() {
     let index = loadIndex();
     if (!index || !index.games.length) {
@@ -128,6 +160,7 @@
       index = { version: 1, activeId: id, games: [{ id: id, title: title, preset: "sample", updatedAt: new Date().toISOString() }] };
       saveIndex(index);
     }
+    index = ensureBundled(index);
     if (!index.games.some(game => game.id === index.activeId)) {
       index.activeId = index.games[0].id;
       saveIndex(index);
@@ -217,6 +250,9 @@
     if (!index.games.some(game => game.id === id)) return { ok: false, reason: "missing" };
     removeLocal(id);
     index.games = index.games.filter(game => game.id !== id);
+    if (bundledIds().indexOf(id) >= 0) {
+      index.skippedBundled = (index.skippedBundled || []).concat(id);
+    }
     if (!index.games.length) {
       saveIndex({ version: 1, activeId: "", games: [] });
       const blankId = createGame("blank", "新しいゲーム");

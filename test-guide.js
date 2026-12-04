@@ -1484,6 +1484,26 @@ assert.ok(projects.loadPack(sampleId));
 assert.ok(projects.loadPack(made));
 assert.strictEqual(projects.importPackage({ app: "ff7r-guide", state: { checks: { a: true } } }), "");
 assert.ok(projects.isGamePackage({ app: "ff7r-guide", kind: "game", game: { title: "古いガイド" }, route: { main: [] } }));
+const bundled = guide.BUNDLED_GAMES && guide.BUNDLED_GAMES[0];
+assert.ok(bundled && bundled.game.id === "link-no-bouken");
+const bootStorage = memoryStorage();
+const previousStorage = globalThis.__ggsStorage;
+const previousBundled = globalThis.BUNDLED_GAMES;
+globalThis.__ggsStorage = bootStorage;
+globalThis.BUNDLED_GAMES = guide.BUNDLED_GAMES;
+projects.boot();
+const booted = projects.listGames();
+assert.ok(booted.some(game => game.id === "sample" && game.active));
+assert.ok(booted.some(game => game.id === "link-no-bouken" && game.title === "リンクの冒険"));
+assert.strictEqual(projects.loadPack("link-no-bouken").game.subtitle.includes("Nintendo Switch Online"), true);
+assert.strictEqual(projects.loadPack("link-no-bouken").route.main.length, 15);
+projects.boot();
+assert.strictEqual(projects.listGames().filter(game => game.id === "link-no-bouken").length, 1);
+assert.strictEqual(projects.deleteGame("link-no-bouken").ok, true);
+projects.boot();
+assert.ok(!projects.listGames().some(game => game.id === "link-no-bouken"));
+globalThis.__ggsStorage = previousStorage;
+globalThis.BUNDLED_GAMES = previousBundled;
 delete globalThis.__ggsStorage;
 
 function bootGuideDom() {
