@@ -4,6 +4,10 @@
   const pack = factory();
   if (typeof module === "object" && module.exports) module.exports = pack;
   root.ZELDA2_PACK = pack;
+  if (!Array.isArray(root.BUNDLED_GAMES)) root.BUNDLED_GAMES = [];
+  if (!root.BUNDLED_GAMES.some(function (item) { return item && item.game && item.game.id === pack.game.id; })) {
+    root.BUNDLED_GAMES.push(pack);
+  }
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   function text(html) {
     return { type: "text", html: html };

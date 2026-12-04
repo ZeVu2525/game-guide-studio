@@ -119,33 +119,36 @@
     return index;
   }
 
-  function builtinSources() {
-    const source = root.ZELDA2_PACK;
-    if (!source || !source.game || source.game.id !== "zelda2") return [];
-    return [source];
+  function bundledPacks() {
+    const list = root.BUNDLED_GAMES;
+    return Array.isArray(list) ? list : [];
   }
 
-  function ensureBuiltinPacks(index) {
-    const removed = Array.isArray(index.removedBuiltins) ? index.removedBuiltins : [];
+  function bundledIds() {
+    return bundledPacks().map(pack => pack && pack.game && pack.game.id).filter(Boolean);
+  }
+
+  function ensureBundled(index) {
+    const skipped = Array.isArray(index.skippedBundled) ? index.skippedBundled : [];
     let changed = false;
-    builtinSources().forEach(source => {
+    bundledPacks().forEach(source => {
+      if (!source || !source.game || !source.game.id) return;
       const id = source.game.id;
-      if (removed.indexOf(id) >= 0) return;
+      if (skipped.indexOf(id) >= 0) return;
       if (!loadPack(id)) {
         savePack(id, source);
         changed = true;
       }
       if (!index.games.some(game => game.id === id)) {
-        index.games.push({
-          id: id,
-          title: source.game.title || id,
-          preset: source.preset || id,
-          updatedAt: "2026-12-04T00:00:00.000Z"
-        });
+        const saved = loadPack(id);
+        touch(index, id, (saved && saved.game && saved.game.title) || source.game.title);
+        const row = index.games.find(game => game.id === id);
+        if (row) row.preset = source.preset || "bundled";
         changed = true;
       }
     });
     if (changed) saveIndex(index);
+    return index;
   }
 
   function boot() {
@@ -157,11 +160,11 @@
       index = { version: 1, activeId: id, games: [{ id: id, title: title, preset: "sample", updatedAt: new Date().toISOString() }] };
       saveIndex(index);
     }
+    index = ensureBundled(index);
     if (!index.games.some(game => game.id === index.activeId)) {
       index.activeId = index.games[0].id;
       saveIndex(index);
     }
-    ensureBuiltinPacks(index);
     const pack = loadPack(index.activeId);
     if (pack) applyPack(pack);
   }
@@ -247,14 +250,14 @@
     if (!index.games.some(game => game.id === id)) return { ok: false, reason: "missing" };
     removeLocal(id);
     index.games = index.games.filter(game => game.id !== id);
-    const removedBuiltins = Array.isArray(index.removedBuiltins) ? index.removedBuiltins.slice() : [];
-    if (id === "zelda2" && removedBuiltins.indexOf(id) < 0) removedBuiltins.push(id);
-    index.removedBuiltins = removedBuiltins;
+    if (bundledIds().indexOf(id) >= 0) {
+      index.skippedBundled = (index.skippedBundled || []).concat(id);
+    }
     if (!index.games.length) {
-      saveIndex({ version: 1, activeId: "", games: [], removedBuiltins: removedBuiltins });
+      saveIndex({ version: 1, activeId: "", games: [], skippedBundled: index.skippedBundled || [] });
       const blankId = createGame("blank", "新しいゲーム");
       const refreshed = loadIndex();
-      refreshed.removedBuiltins = removedBuiltins;
+      refreshed.skippedBundled = index.skippedBundled || [];
       refreshed.activeId = blankId;
       saveIndex(refreshed);
       return { ok: true, activeId: blankId, createdBlank: true };
