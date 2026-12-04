@@ -22,7 +22,6 @@ const CORE = [
   "./data/images.js",
   "./data/enemies.js",
   "./data/presets.js",
-  "./data/zelda2.js",
   "./data/zelda2.js"
 ];
 
