@@ -3126,7 +3126,7 @@
   }
 
   function enemiesModuleSource(list) {
-    return "const ENEMIES = " + sourceValue(list || [], 0) + ";\n\nglobalThis.ENEMIES = ENEMIES;\n";
+    return "var ENEMIES = " + sourceValue(list || [], 0) + ";\n\nglobalThis.ENEMIES = ENEMIES;\n";
   }
 
   function validMapValue(map) {
@@ -3280,11 +3280,11 @@
         })
       }));
     }
-    return "const ROUTE = " + sourceValue(clean, 0) + ";\n\nglobalThis.ROUTE = ROUTE;\n";
+    return "var ROUTE = " + sourceValue(clean, 0) + ";\n\nglobalThis.ROUTE = ROUTE;\n";
   }
 
   function catalogsModuleSource(catalogs) {
-    return "const CATALOGS = " + sourceValue(catalogs, 0) + ";\n\nglobalThis.CATALOGS = CATALOGS;\n";
+    return "var CATALOGS = " + sourceValue(catalogs, 0) + ";\n\nglobalThis.CATALOGS = CATALOGS;\n";
   }
 
   function utf8ToBase64(text) {

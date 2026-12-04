@@ -4799,7 +4799,7 @@
     if (flags.json) download("ggs-card-edits.json", JSON.stringify({ app: GuideProgress.APP, cards: book() }, null, 2), "application/json");
     if (flags.templates) {
       const templates = GuideProgress.activeTemplates(book(), globalThis.TEMPLATES);
-      download("templates.js", "const TEMPLATES = " + JSON.stringify(templates, null, 2) + ";\n\nglobalThis.TEMPLATES = TEMPLATES;\n", "text/javascript");
+      download("templates.js", "var TEMPLATES = " + JSON.stringify(templates, null, 2) + ";\n\nglobalThis.TEMPLATES = TEMPLATES;\n", "text/javascript");
     }
     if (flags.text && globalThis.GuideText) download("ggs-text-edits.json", JSON.stringify(GuideText.payload(), null, 2), "application/json");
     if (flags.settings) {
@@ -4813,7 +4813,7 @@
       }, null, 2), "application/json");
     }
     if (flags.images) {
-      download("images.js", "const IMAGE_FILES = " + JSON.stringify(images.manifest, null, 2) + ";\n\nglobalThis.IMAGE_FILES = IMAGE_FILES;\n", "text/javascript");
+      download("images.js", "var IMAGE_FILES = " + JSON.stringify(images.manifest, null, 2) + ";\n\nglobalThis.IMAGE_FILES = IMAGE_FILES;\n", "text/javascript");
       images.fresh.forEach(item => {
         if (!item.blob) return;
         const link = document.createElement("a");
@@ -4826,7 +4826,7 @@
       });
     }
     if (flags.maps) {
-      download("maps.js", "const MAP_FILES = " + JSON.stringify(prepared.manifest, null, 2) + ";\n\nglobalThis.MAP_FILES = MAP_FILES;\n", "text/javascript");
+      download("maps.js", "var MAP_FILES = " + JSON.stringify(prepared.manifest, null, 2) + ";\n\nglobalThis.MAP_FILES = MAP_FILES;\n", "text/javascript");
       prepared.fresh.forEach(item => {
         if (!item.blob) return;
         const link = document.createElement("a");
@@ -5171,11 +5171,11 @@
     const files = [
       { path: "data/route.js", text: GuideProgress.routeModuleSource(prepared.route) },
       { path: "data/catalogs.js", text: GuideProgress.catalogsModuleSource(prepared.catalogs) },
-      { path: "data/maps.js", text: "const MAP_FILES = " + JSON.stringify(prepared.manifest, null, 2) + ";\n\nglobalThis.MAP_FILES = MAP_FILES;\n" },
-      { path: "data/images.js", text: "const IMAGE_FILES = " + JSON.stringify(images.manifest, null, 2) + ";\n\nglobalThis.IMAGE_FILES = IMAGE_FILES;\n" },
-      { path: "data/templates.js", text: "const TEMPLATES = " + JSON.stringify(templates, null, 2) + ";\n\nglobalThis.TEMPLATES = TEMPLATES;\n" },
+      { path: "data/maps.js", text: "var MAP_FILES = " + JSON.stringify(prepared.manifest, null, 2) + ";\n\nglobalThis.MAP_FILES = MAP_FILES;\n" },
+      { path: "data/images.js", text: "var IMAGE_FILES = " + JSON.stringify(images.manifest, null, 2) + ";\n\nglobalThis.IMAGE_FILES = IMAGE_FILES;\n" },
+      { path: "data/templates.js", text: "var TEMPLATES = " + JSON.stringify(templates, null, 2) + ";\n\nglobalThis.TEMPLATES = TEMPLATES;\n" },
       { path: "data/enemies.js", text: GuideProgress.enemiesModuleSource(GuideProgress.exportEnemies(globalThis.ENEMIES || [], book())) },
-      { path: "data/settings.js", text: "const UI_SETTINGS = " + JSON.stringify({ difficulty: book().difficulty || "normal", labels: book().labels || {}, callout: book().callout || {}, places: book().places || {} }, null, 2) + ";\n\nglobalThis.UI_SETTINGS = UI_SETTINGS;\n" }
+      { path: "data/settings.js", text: "var UI_SETTINGS = " + JSON.stringify({ difficulty: book().difficulty || "normal", labels: book().labels || {}, callout: book().callout || {}, places: book().places || {} }, null, 2) + ";\n\nglobalThis.UI_SETTINGS = UI_SETTINGS;\n" }
     ];
     for (const item of prepared.fresh.concat(images.fresh)) {
       if (!item.blob) continue;

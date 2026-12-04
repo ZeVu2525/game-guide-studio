@@ -1,4 +1,5 @@
-const ROUTE = {
+// var にする。const だとこの束縛が優先され、ゲームを切り替えても globalThis.ROUTE の中身が画面に出ない。
+var ROUTE = {
   first: [
     {
       chapterId: "q1-ch01",
