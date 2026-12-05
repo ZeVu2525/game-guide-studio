@@ -874,7 +874,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
         title: "迷路島とダルニア",
         sections: [
           { id: "z2-10-child", map: "z2-maze", title: "子供", note: "島の南の端から東へ回り、右岸を北上した行き止まり。" },
-          { id: "z2-10-town", map: "z2-maze", title: "ダルニア", note: "リフレックスは魔力6以上。上突きは煙突から。" },
+          { id: "z2-10-town", map: "z2-east", title: "ダルニア", note: "リフレックスは魔力6以上。上突きは煙突から。" },
           { id: "z2-10-magic", map: "z2-maze", title: "島の西側", note: "3つ目の器は、神殿に入る前に取る。" }
         ],
         items: [
@@ -1609,7 +1609,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
       { id: "weak", label: "弱点", type: "text" },
       { id: "location", label: "出現", type: "text" }
     ],
-    cache: "game-guide-studio-v8"
+    cache: "game-guide-studio-v9"
   };
 
   return {
