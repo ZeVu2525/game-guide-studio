@@ -23,8 +23,10 @@
     };
   }
 
-  function list(heading, items) {
-    return { type: "list", heading: heading, items: items };
+  function list(heading, items, numbered) {
+    const block = { type: "list", heading: heading, items: items };
+    if (numbered === true) block.numbered = true;
+    return block;
   }
 
   function table(rows) {
@@ -1599,7 +1601,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
       { id: "weak", label: "弱点", type: "text" },
       { id: "location", label: "出現", type: "text" }
     ],
-    cache: "game-guide-studio-v5"
+    cache: "game-guide-studio-v6"
   };
 
   return {

@@ -473,6 +473,11 @@
         if (heading) block.heading = heading.value;
         if (items) block.items = items.value.split(/\n/);
         if (cols) block.columns = Number(cols.value) === 1 || Number(cols.value) === 3 ? Number(cols.value) : 2;
+        const numbered = node.querySelector(":scope [data-list-numbered]");
+        if (numbered) {
+          if (numbered.checked) block.numbered = true;
+          else delete block.numbered;
+        }
       }
       if (block.type === "table") {
         const header = node.querySelector(":scope > .blk-sheet-edit [data-sheet-header]");
@@ -603,6 +608,7 @@
     return [
       '<div class="rt-line">' + iconTrigger(block, path, true) + (block.icon ? GuideProgress.leadHtml(block.icon) : "") + '<textarea data-list-heading rows="1" placeholder="見出し">' + escapeText(block.heading || "") + "</textarea></div>",
       '<label>列数<select data-list-cols><option value="1"' + (columns === 1 ? " selected" : "") + '>1列</option><option value="2"' + (columns === 2 ? " selected" : "") + '>2列</option><option value="3"' + (columns === 3 ? " selected" : "") + '>3列</option></select></label>',
+      '<label><input type="checkbox" data-list-numbered' + (block.numbered === true ? " checked" : "") + "> 番号を振る</label>",
       '<label>項目（1行に1つ）<textarea data-list-items rows="6">' + escapeText((block.items || []).join("\n")) + "</textarea></label>"
     ].join("");
   }
