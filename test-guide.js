@@ -618,7 +618,7 @@ const bundle = progress.acceptBundle({
 assert.strictEqual(bundle.state.checks["ch01-01"], true);
 assert.strictEqual(bundle.cards.custom[newId].title, "追加");
 const source = progress.routeModuleSource(progress.mergedRoute(baseRoute, baseDefs, added));
-assert.ok(source.startsWith("const ROUTE = "));
+assert.ok(source.startsWith("var ROUTE = "));
 assert.ok(source.includes("追加"));
 assert.ok(source.includes("globalThis.ROUTE = ROUTE;"));
 assert.strictEqual(progress.sectionName("(1) 壱番魔晄炉"), "壱番魔晄炉");

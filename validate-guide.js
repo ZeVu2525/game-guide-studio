@@ -83,6 +83,11 @@ function validateGuide(guide) {
   ["story", "deadline", "item", "battle"].forEach(id => {
     if (!flagIds.has(id)) fail("見本のタグがない: " + id);
   });
+  ["route.js:ROUTE", "catalogs.js:CATALOGS", "enemies.js:ENEMIES"].forEach(pair => {
+    const parts = pair.split(":");
+    const src = fs.readFileSync(path.join(root, "data", parts[0]), "utf8");
+    if (!src.includes("var " + parts[1] + " =")) fail(parts[1] + " は var で宣言する。const だとゲームを切り替えても中身が画面に出ない");
+  });
   if (!Array.isArray(ROUTE.first) || !ROUTE.first.length || ROUTE.first[0].title !== "表ゼルダ") fail("表ゼルダのルートがない");
   if (!Array.isArray(ROUTE.second) || !ROUTE.second.length || ROUTE.second[0].title !== "裏ゼルダ") fail("裏ゼルダのルートがない");
   const cards = [];

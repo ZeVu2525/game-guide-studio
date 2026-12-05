@@ -1,4 +1,5 @@
-const ENEMIES = [
+// var にする。const だとゲーム切替後の敵データが画面から見えない。
+var ENEMIES = [
   {
     id: "en-aquamentus",
     name: "アクアメンタス（Aquamentus）",
