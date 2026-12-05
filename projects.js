@@ -73,7 +73,7 @@
     const next = clone(pack);
     next.game.id = id;
     next.game.storage = storageFor(id);
-    next.game.cache = "game-guide-studio-v5";
+    next.game.cache = "game-guide-studio-v7";
     if (root.GAME && root.GAME.cacheFiles) next.game.cacheFiles = root.GAME.cacheFiles;
     store().setItem(PACK_PREFIX + id, JSON.stringify(next));
     return next;
@@ -97,7 +97,7 @@
   function applyPack(pack) {
     const game = clone(pack.game);
     game.storage = storageFor(game.id);
-    game.cache = "game-guide-studio-v5";
+    game.cache = "game-guide-studio-v7";
     if (root.GAME && root.GAME.cacheFiles) game.cacheFiles = root.GAME.cacheFiles;
     root.GAME = game;
     root.ROUTE = clone(pack.route || {});
@@ -128,6 +128,46 @@
     return bundledPacks().map(pack => pack && pack.game && pack.game.id).filter(Boolean);
   }
 
+  function attachBundledMaps(saved, source) {
+    if (!saved || !source || !saved.route || !source.route) return false;
+    let changed = false;
+    const wanted = {};
+    Object.keys(source.route).forEach(track => {
+      (source.route[track] || []).forEach(row => {
+        (row.sections || []).forEach(section => {
+          if (section && section.id && section.map) wanted[section.id] = section.map;
+        });
+      });
+    });
+    Object.keys(saved.route).forEach(track => {
+      (saved.route[track] || []).forEach(row => {
+        (row.sections || []).forEach(section => {
+          if (!section || !section.id || section.map || !wanted[section.id]) return;
+          section.map = wanted[section.id];
+          changed = true;
+        });
+      });
+    });
+    saved.mapFiles = saved.mapFiles || [];
+    const have = new Set(saved.mapFiles.map(file => file && file.id));
+    (source.mapFiles || []).forEach(file => {
+      if (!file || !file.id || have.has(file.id)) return;
+      saved.mapFiles.push(clone(file));
+      have.add(file.id);
+      changed = true;
+    });
+    if (!saved.game) saved.game = {};
+    saved.game.maps = saved.game.maps || [];
+    const mapIds = new Set(saved.game.maps.map(map => map && map.id));
+    ((source.game && source.game.maps) || []).forEach(map => {
+      if (!map || !map.id || mapIds.has(map.id)) return;
+      saved.game.maps.push(clone(map));
+      mapIds.add(map.id);
+      changed = true;
+    });
+    return changed;
+  }
+
   function ensureBundled(index) {
     const skipped = Array.isArray(index.skippedBundled) ? index.skippedBundled : [];
     let changed = false;
@@ -141,6 +181,14 @@
           changed = true;
         } catch (error) {
           return;
+        }
+      } else {
+        const saved = loadPack(id);
+        if (attachBundledMaps(saved, source)) {
+          try {
+            savePack(id, saved);
+            changed = true;
+          } catch (error) {}
         }
       }
       if (!index.games.some(game => game.id === id)) {

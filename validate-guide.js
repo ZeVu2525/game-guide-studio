@@ -38,7 +38,7 @@ function validateGuide(guide) {
   Object.keys(GAME.storage).forEach(key => {
     if (String(GAME.storage[key]).indexOf("ff7r") >= 0) fail("保存キーに ff7r が残っている: " + key);
   });
-  if (GAME.cache !== "game-guide-studio-v5") fail("キャッシュ名が game-guide-studio-v5 ではない");
+  if (GAME.cache !== "game-guide-studio-v7") fail("キャッシュ名が game-guide-studio-v7 ではない");
   if (!Array.isArray(GAME.enemyFields) || GAME.enemyFields.length < 3) fail("エネミー項目が足りない");
   if (!Array.isArray(GAME.enemyKinds) || GAME.enemyKinds.length < 2) fail("エネミーの種類が足りない");
   if (!guide.GuidePresets || guide.GuidePresets.list().length < 4) fail("ゲームの型が足りない");
@@ -139,6 +139,18 @@ function validateZelda(guide, fail) {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   if (!html.includes("data/zelda2.js")) fail("画面が zelda2 を読んでいない");
   if (html.includes("data/link.js")) fail("画面が link.js をまだ読んでいる");
+  const files = new Map((pack.mapFiles || []).map(file => [file.id, file.file]));
+  if (files.size < 11) fail("zelda2 の地図が足りない");
+  rows.forEach(row => {
+    (row.sections || []).forEach(section => {
+      const file = files.get(section.map);
+      if (!file) fail("区分に地図がない: " + (section && section.id));
+      else if (!fs.existsSync(path.join(root, file))) fail("地図ファイルがない: " + file);
+    });
+  });
+  ["maps/z2-west.png", "maps/z2-palace-7.png"].forEach(file => {
+    if (!guide.GAME.cacheFiles.includes("./" + file)) fail("キャッシュに " + file + " がない");
+  });
 }
 
 function main() {

@@ -20,7 +20,7 @@ var GAME = {
     cardEditorTab: "ggs-sample-card-editor-tab",
     chapterEditorTab: "ggs-sample-chapter-editor-tab"
   },
-  cache: "game-guide-studio-v5",
+  cache: "game-guide-studio-v7",
   cacheFiles: [
     "./",
     "./index.html",
@@ -43,7 +43,18 @@ var GAME = {
     "./data/images.js",
     "./data/enemies.js",
     "./data/presets.js",
-    "./data/zelda2.js"
+    "./data/zelda2.js",
+    "./maps/z2-west.png",
+    "./maps/z2-death.png",
+    "./maps/z2-maze.png",
+    "./maps/z2-east.png",
+    "./maps/z2-palace-1.png",
+    "./maps/z2-palace-2.png",
+    "./maps/z2-palace-3.png",
+    "./maps/z2-palace-4.png",
+    "./maps/z2-palace-5.png",
+    "./maps/z2-palace-6.png",
+    "./maps/z2-palace-7.png"
   ],
   themes: [
     { id: "light", label: "読みやすいライト" },

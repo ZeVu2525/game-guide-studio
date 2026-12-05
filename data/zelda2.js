@@ -69,10 +69,10 @@
         chapterId: "z2-01",
         title: "北の神殿とラウル",
         sections: [
-          { id: "z2-01-rule", title: "通常版の進め方", note: "一本道で、器と魔法と神殿を取りこぼさない。" },
-          { id: "z2-01-north", title: "北の神殿", note: "眠っているゼルダの前から始まる。" },
-          { id: "z2-01-rauru", title: "ラウルの町", note: "最初の魔法はシールド。" },
-          { id: "z2-01-heart", title: "パラパ砂漠の南", note: "第1神殿の前にハートの器を取る。" }
+          { id: "z2-01-rule", map: "z2-west", title: "通常版の進め方", note: "一本道で、器と魔法と神殿を取りこぼさない。" },
+          { id: "z2-01-north", map: "z2-west", title: "北の神殿", note: "眠っているゼルダの前から始まる。" },
+          { id: "z2-01-rauru", map: "z2-west", title: "ラウルの町", note: "最初の魔法はシールド。" },
+          { id: "z2-01-heart", map: "z2-west", title: "パラパ砂漠の南", note: "第1神殿の前にハートの器を取る。" }
         ],
         items: [
           card({
@@ -228,8 +228,8 @@
         chapterId: "z2-02",
         title: "第1神殿 パラパ砂漠",
         sections: [
-          { id: "z2-02-in", title: "神殿の中", note: "ローソクと、最初のクリスタル。" },
-          { id: "z2-02-boss", title: "マズラ", note: "弱点は頭だけ。" }
+          { id: "z2-02-in", map: "z2-palace-1", title: "神殿の中", note: "ローソクと、最初のクリスタル。" },
+          { id: "z2-02-boss", map: "z2-palace-1", title: "マズラ", note: "弱点は頭だけ。" }
         ],
         items: [
           card({
@@ -311,8 +311,8 @@
         chapterId: "z2-03",
         title: "ルトと女神像",
         sections: [
-          { id: "z2-03-trophy", title: "タンタリ砂漠", note: "女神像がないとジャンプを教われない。" },
-          { id: "z2-03-ruto", title: "ルトの町", note: "南の洞窟はジャンプがないと抜けられない。" }
+          { id: "z2-03-trophy", map: "z2-west", title: "タンタリ砂漠", note: "女神像がないとジャンプを教われない。" },
+          { id: "z2-03-ruto", map: "z2-west", title: "ルトの町", note: "南の洞窟はジャンプがないと抜けられない。" }
         ],
         items: [
           card({
@@ -395,8 +395,8 @@
         chapterId: "z2-04",
         title: "サリアとバグの手紙",
         sections: [
-          { id: "z2-04-life", title: "鏡とライフ", note: "空き家のテーブルの下。" },
-          { id: "z2-04-bagu", title: "バグの手紙", note: "手紙がないと川を渡れない。" }
+          { id: "z2-04-life", map: "z2-west", title: "鏡とライフ", note: "空き家のテーブルの下。" },
+          { id: "z2-04-bagu", map: "z2-west", title: "バグの手紙", note: "手紙がないと川を渡れない。" }
         ],
         items: [
           card({
@@ -472,9 +472,9 @@
         chapterId: "z2-05",
         title: "デスマウンテンとハンマー",
         sections: [
-          { id: "z2-05-cave", title: "洞窟", note: "分岐では、いちばん右の抜け道を進む。" },
-          { id: "z2-05-hammer", title: "メガネ岩", note: "溶岩の部屋の奥がハンマー。" },
-          { id: "z2-05-mido", title: "ミドへの道", note: "墓場の中のモアは経験値を吸う。" }
+          { id: "z2-05-cave", map: "z2-death", title: "洞窟", note: "分岐では、いちばん右の抜け道を進む。" },
+          { id: "z2-05-hammer", map: "z2-death", title: "メガネ岩", note: "溶岩の部屋の奥がハンマー。" },
+          { id: "z2-05-mido", map: "z2-west", title: "ミドへの道", note: "墓場の中のモアは経験値を吸う。" }
         ],
         items: [
           card({
@@ -558,8 +558,8 @@
         chapterId: "z2-06",
         title: "ミドの町",
         sections: [
-          { id: "z2-06-town", title: "下突きとフェアリー", note: "聖なる水がないと、娘の家に入れない。" },
-          { id: "z2-06-heart", title: "ハートの器 2", note: "ラウルの南。ハンマーが必要。" }
+          { id: "z2-06-town", map: "z2-west", title: "下突きとフェアリー", note: "聖なる水がないと、娘の家に入れない。" },
+          { id: "z2-06-heart", map: "z2-west", title: "ハートの器 2", note: "ラウルの南。ハンマーが必要。" }
         ],
         items: [
           card({
@@ -642,8 +642,8 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
         chapterId: "z2-07",
         title: "第2神殿 ミドロ沼",
         sections: [
-          { id: "z2-07-in", title: "聖なるグローブ", note: "取ると、剣でブロックを壊せる。" },
-          { id: "z2-07-boss", title: "ジャーマフェンサ", note: "外れた兜がビームを撃つ。" }
+          { id: "z2-07-in", map: "z2-palace-2", title: "聖なるグローブ", note: "取ると、剣でブロックを壊せる。" },
+          { id: "z2-07-boss", map: "z2-palace-2", title: "ジャーマフェンサ", note: "外れた兜がビームを撃つ。" }
         ],
         items: [
           card({
@@ -729,8 +729,8 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
         chapterId: "z2-08",
         title: "第3神殿 神の島",
         sections: [
-          { id: "z2-08-road", title: "王の墓の南", note: "崖はフェアリーでないと越えられない。" },
-          { id: "z2-08-in", title: "イカダとレボナック", note: "目標は全部6。入口の像で7まで上げてもよい。" }
+          { id: "z2-08-road", map: "z2-west", title: "王の墓の南", note: "崖はフェアリーでないと越えられない。" },
+          { id: "z2-08-in", map: "z2-palace-3", title: "イカダとレボナック", note: "目標は全部6。入口の像で7まで上げてもよい。" }
         ],
         items: [
           card({
@@ -819,8 +819,8 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
         chapterId: "z2-09",
         title: "ナボールとファイア",
         sections: [
-          { id: "z2-09-town", title: "噴水の水", note: "喉が渇いた女性の家は、水がないと開かない。" },
-          { id: "z2-09-cave", title: "北の洞窟", note: "エークマンにはファイア、ゾーラには剣。" }
+          { id: "z2-09-town", map: "z2-east", title: "噴水の水", note: "喉が渇いた女性の家は、水がないと開かない。" },
+          { id: "z2-09-cave", map: "z2-east", title: "北の洞窟", note: "エークマンにはファイア、ゾーラには剣。" }
         ],
         items: [
           card({
@@ -871,9 +871,9 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
         chapterId: "z2-10",
         title: "迷路島とダルニア",
         sections: [
-          { id: "z2-10-child", title: "子供", note: "島の南の端から東へ回り、右岸を北上した行き止まり。" },
-          { id: "z2-10-town", title: "ダルニア", note: "リフレックスは魔力6以上。上突きは煙突から。" },
-          { id: "z2-10-magic", title: "島の西側", note: "3つ目の器は、神殿に入る前に取る。" }
+          { id: "z2-10-child", map: "z2-maze", title: "子供", note: "島の南の端から東へ回り、右岸を北上した行き止まり。" },
+          { id: "z2-10-town", map: "z2-maze", title: "ダルニア", note: "リフレックスは魔力6以上。上突きは煙突から。" },
+          { id: "z2-10-magic", map: "z2-maze", title: "島の西側", note: "3つ目の器は、神殿に入る前に取る。" }
         ],
         items: [
           card({
@@ -968,8 +968,8 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
         chapterId: "z2-11",
         title: "第4神殿 迷路島",
         sections: [
-          { id: "z2-11-in", title: "聖なるブーツ", note: "落ちる穴と、崩れる橋が多い。" },
-          { id: "z2-11-boss", title: "カロック", note: "リフレックスでないとダメージがない。" }
+          { id: "z2-11-in", map: "z2-palace-4", title: "聖なるブーツ", note: "落ちる穴と、崩れる橋が多い。" },
+          { id: "z2-11-boss", map: "z2-palace-4", title: "カロック", note: "リフレックスでないとダメージがない。" }
         ],
         items: [
           card({
@@ -1057,8 +1057,8 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
         chapterId: "z2-12",
         title: "第5神殿 海上",
         sections: [
-          { id: "z2-12-heart", title: "ハートの器 3", note: "ブーツで浅瀬を歩く。" },
-          { id: "z2-12-in", title: "笛とジャーマフェンサⅡ", note: "通常版のボスは、海外版のグーマではない。" }
+          { id: "z2-12-heart", map: "z2-east", title: "ハートの器 3", note: "ブーツで浅瀬を歩く。" },
+          { id: "z2-12-in", map: "z2-palace-5", title: "笛とジャーマフェンサⅡ", note: "通常版のボスは、海外版のグーマではない。" }
         ],
         items: [
           card({
@@ -1162,9 +1162,9 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
         chapterId: "z2-13",
         title: "カストと旧カスト",
         sections: [
-          { id: "z2-13-new", title: "隠し町カスト", note: "森の上段、左の木のすぐ下でハンマー。" },
-          { id: "z2-13-old", title: "旧カスト", note: "見えない敵が飛ぶ。サンダーはメモリ8が必要。" },
-          { id: "z2-13-desert", title: "三つ目岩の砂漠", note: "ハートの器は東の海岸。神殿は岩の中央で笛。" }
+          { id: "z2-13-new", map: "z2-east", title: "隠し町カスト", note: "森の上段、左の木のすぐ下でハンマー。" },
+          { id: "z2-13-old", map: "z2-east", title: "旧カスト", note: "見えない敵が飛ぶ。サンダーはメモリ8が必要。" },
+          { id: "z2-13-desert", map: "z2-east", title: "三つ目岩の砂漠", note: "ハートの器は東の海岸。神殿は岩の中央で笛。" }
         ],
         items: [
           card({
@@ -1296,8 +1296,8 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
         chapterId: "z2-14",
         title: "第6神殿 三つ目岩",
         sections: [
-          { id: "z2-14-in", title: "十字架", note: "穴は底なしに繰り返し、決めた画面で右へ出る。" },
-          { id: "z2-14-boss", title: "バルバジア", note: "左端が安全地帯。体には判定がない。" }
+          { id: "z2-14-in", map: "z2-palace-6", title: "十字架", note: "穴は底なしに繰り返し、決めた画面で右へ出る。" },
+          { id: "z2-14-boss", map: "z2-palace-6", title: "バルバジア", note: "左端が安全地帯。体には判定がない。" }
         ],
         items: [
           card({
@@ -1391,9 +1391,9 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
         chapterId: "z2-15",
         title: "大神殿とエンディング",
         sections: [
-          { id: "z2-15-valley", title: "死の谷", note: "橋を1回、入口でもう1回戦う。" },
-          { id: "z2-15-palace", title: "大神殿", note: "ボルバにはサンダー。その右がリンクの影。" },
-          { id: "z2-15-end", title: "エンディング", note: "勇気のトライフォースでゼルダが目を覚ます。" }
+          { id: "z2-15-valley", map: "z2-east", title: "死の谷", note: "橋を1回、入口でもう1回戦う。" },
+          { id: "z2-15-palace", map: "z2-palace-7", title: "大神殿", note: "ボルバにはサンダー。その右がリンクの影。" },
+          { id: "z2-15-end", map: "z2-west", title: "エンディング", note: "勇気のトライフォースでゼルダが目を覚ます。" }
         ],
         items: [
           card({
@@ -1584,9 +1584,17 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
       { id: "settings", label: "設定", kind: "settings" }
     ],
     maps: [
-      { id: "west", label: "西ハイラル" },
-      { id: "east", label: "東ハイラル" },
-      { id: "palace", label: "神殿" }
+      { id: "z2-west", label: "西ハイラル" },
+      { id: "z2-death", label: "デスマウンテンの洞窟" },
+      { id: "z2-maze", label: "迷路島" },
+      { id: "z2-east", label: "東ハイラル" },
+      { id: "z2-palace-1", label: "第1神殿" },
+      { id: "z2-palace-2", label: "第2神殿" },
+      { id: "z2-palace-3", label: "第3神殿" },
+      { id: "z2-palace-4", label: "第4神殿" },
+      { id: "z2-palace-5", label: "第5神殿" },
+      { id: "z2-palace-6", label: "第6神殿" },
+      { id: "z2-palace-7", label: "大神殿" }
     ],
     enemyKinds: [
       { id: "normal", label: "通常" },
@@ -1599,7 +1607,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
       { id: "weak", label: "弱点", type: "text" },
       { id: "location", label: "出現", type: "text" }
     ],
-    cache: "game-guide-studio-v5"
+    cache: "game-guide-studio-v7"
   };
 
   return {
@@ -1893,7 +1901,19 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
         notes: "8ヒット分の生命力。攻撃力8なら短い。"
       }
     ],
-    mapFiles: [],
+    mapFiles: [
+      { id: "z2-west", file: "maps/z2-west.png", label: "西ハイラル" },
+      { id: "z2-death", file: "maps/z2-death.png", label: "デスマウンテンの洞窟" },
+      { id: "z2-maze", file: "maps/z2-maze.png", label: "迷路島" },
+      { id: "z2-east", file: "maps/z2-east.png", label: "東ハイラル" },
+      { id: "z2-palace-1", file: "maps/z2-palace-1.png", label: "第1神殿" },
+      { id: "z2-palace-2", file: "maps/z2-palace-2.png", label: "第2神殿" },
+      { id: "z2-palace-3", file: "maps/z2-palace-3.png", label: "第3神殿" },
+      { id: "z2-palace-4", file: "maps/z2-palace-4.png", label: "第4神殿" },
+      { id: "z2-palace-5", file: "maps/z2-palace-5.png", label: "第5神殿" },
+      { id: "z2-palace-6", file: "maps/z2-palace-6.png", label: "第6神殿" },
+      { id: "z2-palace-7", file: "maps/z2-palace-7.png", label: "大神殿" }
+    ],
     templates: [
       { id: "tpl-chest", label: "宝箱" },
       { id: "tpl-get", label: "入手" },

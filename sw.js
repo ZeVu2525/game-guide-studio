@@ -1,5 +1,5 @@
 /* 版は data/game.js の GAME.cache と同じ文字列にする。importScripts は使わない。 */
-const CACHE = "game-guide-studio-v5";
+const CACHE = "game-guide-studio-v7";
 const CORE = [
   "./",
   "./index.html",
@@ -22,7 +22,18 @@ const CORE = [
   "./data/images.js",
   "./data/enemies.js",
   "./data/presets.js",
-  "./data/zelda2.js"
+  "./data/zelda2.js",
+  "./maps/z2-west.png",
+  "./maps/z2-death.png",
+  "./maps/z2-maze.png",
+  "./maps/z2-east.png",
+  "./maps/z2-palace-1.png",
+  "./maps/z2-palace-2.png",
+  "./maps/z2-palace-3.png",
+  "./maps/z2-palace-4.png",
+  "./maps/z2-palace-5.png",
+  "./maps/z2-palace-6.png",
+  "./maps/z2-palace-7.png"
 ];
 
 self.addEventListener("install", event => {
