@@ -13,7 +13,7 @@ assert.strictEqual(guide.GAME.storage.state, "ggs-sample-state");
 assert.strictEqual(guide.GAME.storage.textEdits, "ggs-sample-text");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ggs-sample-cards");
 assert.ok(!JSON.stringify(guide.GAME.storage).includes("ff7r"));
-assert.strictEqual(guide.GAME.cache, "game-guide-studio-v10");
+assert.strictEqual(guide.GAME.cache, "game-guide-studio-v11");
 assert.strictEqual(progress.APP, "game-guide-studio");
 
 const fresh = progress.emptyState();
@@ -239,15 +239,16 @@ assert.strictEqual(opened.p, false);
 assert.strictEqual(opened.c, false);
 assert.strictEqual(opened.g, false);
 const deskMap = progress.defaultMapFrame({ width: 1200, height: 800 });
-assert.strictEqual(deskMap.width, 560);
-assert.ok(deskMap.left > 600);
-assert.ok(deskMap.top > 300);
+assert.strictEqual(deskMap.width, 800);
+assert.strictEqual(deskMap.height, 580);
+assert.ok(deskMap.left + deskMap.width <= 1192);
+assert.ok(deskMap.top + deskMap.height <= 792);
 const phoneMap = progress.defaultMapFrame({ width: 390, height: 700 });
 assert.ok(phoneMap.width <= 260);
 assert.ok(phoneMap.left + phoneMap.width <= 382);
 assert.ok(phoneMap.top + phoneMap.height <= 692);
 const shifted = progress.defaultMapFrame({ width: 1200, height: 800 }, { left: 900, top: 520, right: 1000, bottom: 560 });
-assert.ok(shifted.top < 80);
+assert.ok(!(shifted.left < 1000 && shifted.left + shifted.width > 900 && shifted.top < 560 && shifted.top + shifted.height > 520));
 assert.strictEqual(progress.imageKeyFromUrl("https://finalfantasy-jun-site.com/ff7_remake/story/chapter01/01.png"), "maps/jun-ch01-01.png");
 assert.strictEqual(progress.imageKeyFromUrl("https://finalfantasy-jun-site.com/ff7_remake/story/chapter03/q01.png"), "maps/jun-ch03-q01.png");
 assert.strictEqual(progress.imageKeyFromUrl("https://finalfantasy-jun-site.com/ff7_remake/quest/images/15b.png"), "maps/jun-quest-15b.png");
@@ -277,6 +278,61 @@ assert.strictEqual(presetChoice.fallback, "");
 const fileChoice = progress.mapChoice("maps/q1-overworld.png", [], []);
 assert.strictEqual(fileChoice.libraryKey, "maps/q1-overworld.png");
 assert.strictEqual(fileChoice.fallback, "maps/q1-overworld.png");
+const zeldaPack = require("./data/zelda2.js");
+const zeldaMapIds = zeldaPack.game.maps.map(entry => entry.id);
+assert.strictEqual(zeldaMapIds.length, 94);
+assert.strictEqual(new Set(zeldaMapIds).size, 94);
+assert.strictEqual(zeldaMapIds.filter(id => /^z2-palace-\d-[a-z]$/.test(id)).length, 38);
+assert.strictEqual(zeldaMapIds.filter(id => id.startsWith("z2-town-")).length, 44);
+assert.ok(zeldaMapIds.includes("z2-legend"));
+assert.strictEqual(zeldaPack.mapFiles.length, 11);
+assert.ok(!zeldaPack.mapFiles.some(file => /-a\.png$/.test(file.file) || file.id.startsWith("z2-town-")));
+function zeldaCardMap(id) {
+  let found = "";
+  zeldaPack.route.main.forEach(row => (row.items || []).forEach(item => {
+    if (item.id === id) found = item.map || "";
+  }));
+  return found;
+}
+function zeldaSectionMap(id) {
+  let found = "";
+  zeldaPack.route.main.forEach(row => (row.sections || []).forEach(section => {
+    if (section.id === id) found = section.map || "";
+  }));
+  return found;
+}
+assert.strictEqual(zeldaCardMap("z2-02-enter"), "z2-palace-1-a");
+assert.strictEqual(zeldaCardMap("z2-02-route"), "z2-palace-1-b");
+assert.strictEqual(zeldaCardMap("z2-02-horse"), "z2-palace-1-d");
+assert.strictEqual(zeldaCardMap("z2-07-route"), "z2-palace-2-b");
+assert.strictEqual(zeldaCardMap("z2-08-crystal"), "z2-palace-3-e");
+assert.strictEqual(zeldaCardMap("z2-11-boots"), "z2-palace-4-d");
+assert.strictEqual(zeldaCardMap("z2-12-flute"), "z2-palace-5-c");
+assert.strictEqual(zeldaCardMap("z2-14-cross"), "z2-palace-6-e");
+assert.strictEqual(zeldaCardMap("z2-15-shadow"), "z2-palace-7-h");
+assert.strictEqual(zeldaCardMap("z2-01-shield"), "z2-town-rauru-c");
+assert.strictEqual(zeldaCardMap("z2-03-jump"), "z2-town-ruto-c");
+assert.strictEqual(zeldaCardMap("z2-04-life"), "z2-town-saria-f");
+assert.strictEqual(zeldaCardMap("z2-04-bats"), "z2-town-saria-b");
+assert.strictEqual(zeldaCardMap("z2-06-fairy"), "z2-town-mido-b");
+assert.strictEqual(zeldaCardMap("z2-09-sail"), "z2-town-nabooru-b");
+assert.strictEqual(zeldaCardMap("z2-10-child"), "z2-town-darunia-b");
+assert.strictEqual(zeldaCardMap("z2-10-up"), "z2-town-darunia-d");
+assert.strictEqual(zeldaCardMap("z2-13-key"), "z2-town-kasuto-new-f");
+assert.strictEqual(zeldaCardMap("z2-13-thunder"), "z2-town-kasuto-old-f");
+assert.strictEqual(zeldaSectionMap("z2-10-town"), "z2-maze");
+assert.strictEqual(zeldaSectionMap("z2-02-in"), "z2-palace-1");
+assert.strictEqual(zeldaSectionMap("z2-01-rauru"), "z2-west");
+assert.deepStrictEqual(progress.mapSegments("z2-palace-1-b", zeldaPack.game.maps), ["z2-palace-1-a", "z2-palace-1-b", "z2-palace-1-c", "z2-palace-1-d", "z2-palace-1"]);
+const newKasuto = progress.mapSegments("z2-town-kasuto-new-e", zeldaPack.game.maps);
+assert.strictEqual(newKasuto.length, 6);
+assert.ok(newKasuto.every(id => id.startsWith("z2-town-kasuto-new-")));
+assert.deepStrictEqual(progress.mapSegments("z2-west", zeldaPack.game.maps), ["z2-west", "z2-legend"]);
+assert.strictEqual(progress.mapTabLabel("z2-palace-1", zeldaPack.game.maps), "全体");
+assert.strictEqual(progress.mapTabLabel("z2-palace-7-h", zeldaPack.game.maps), "H");
+assert.strictEqual(progress.mapTabLabel("z2-legend", zeldaPack.game.maps), "凡例");
+assert.strictEqual(progress.mapChoice("z2-palace-1-a", zeldaPack.mapFiles, zeldaPack.game.maps).libraryKey, "maps/z2-palace-1-a.png");
+assert.strictEqual(progress.mapChoice("z2-palace-1-a", zeldaPack.mapFiles, zeldaPack.game.maps).fallback, "");
 assert.deepStrictEqual(progress.libraryExportPlan([
   { id: "maps/jun-ch01-01.png" },
   { id: "images/photo.png" }
@@ -328,10 +384,12 @@ assert.ok(appMap.includes("GuideProgress.mapChoice"));
 assert.ok(appMap.includes("この地図を差し替える"));
 assert.ok(appMap.includes("同梱の地図に戻す"));
 const mapCss = require("fs").readFileSync(require("path").join(__dirname, "index.html"), "utf8");
-assert.ok(mapCss.includes("#map-pop img{display:block;width:100%;height:auto;"));
+assert.ok(mapCss.includes("#map-pop img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;"));
 assert.ok(mapCss.includes("object-fit:contain"));
 assert.ok(!mapCss.includes("object-fit:fill"));
-assert.ok(mapCss.includes(".map-pop-stage{position:relative;width:100%;overflow:auto;"));
+assert.ok(mapCss.includes(".map-pop-stage{position:relative;width:100%;flex:1;min-height:0;overflow:auto;background:#111;border-radius:8px;display:flex;align-items:center;justify-content:center"));
+assert.ok(appMap.includes("map-seg-count"));
+assert.ok(appMap.includes("id=\"map-expand\""));
 assert.ok(appMap.includes('class="subch-num'));
 assert.ok(!appMap.includes('subch-num">('));
 assert.ok(!appMap.includes("(${index + 1})"));
