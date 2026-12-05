@@ -82,7 +82,20 @@
 
   function openModal() {
     note.textContent = "";
-    paintList();
+    const ready = (globalThis.BUNDLED_GAMES || []).some(pack => pack && pack.game && pack.game.id === "zelda2");
+    const paint = () => {
+      if (projects.syncBundled) projects.syncBundled();
+      paintList();
+    };
+    if (!ready) {
+      const script = document.createElement("script");
+      const version = (globalThis.GAME && GAME.cache) || "game-guide-studio-v4";
+      script.src = "data/zelda2.js?v=" + encodeURIComponent(version);
+      script.onload = paint;
+      script.onerror = paint;
+      document.head.appendChild(script);
+    }
+    paint();
     modal.hidden = false;
   }
 

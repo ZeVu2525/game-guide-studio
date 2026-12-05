@@ -1,5 +1,5 @@
 /* 版は data/game.js の GAME.cache と同じ文字列にする。importScripts は使わない。 */
-const CACHE = "game-guide-studio-v3";
+const CACHE = "game-guide-studio-v4";
 const CORE = [
   "./",
   "./index.html",
@@ -78,12 +78,24 @@ self.addEventListener("fetch", event => {
   event.respondWith(networkFirst(event.request));
 });
 
+function storable(response) {
+  if (!response || !response.ok || !response.redirected) return response;
+  const headers = new Headers(response.headers);
+  return new Response(response.clone().body, { status: response.status, statusText: response.statusText, headers: headers });
+}
+
+async function remember(cache, request, response) {
+  try {
+    await cache.put(request, storable(response).clone());
+  } catch (error) {}
+}
+
 async function cacheFirstImage(request) {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(request);
   if (cached) return cached;
   const response = await fetch(request.url, { cache: "reload", credentials: "same-origin" });
-  if (response && response.ok) await cache.put(request, response.clone());
+  if (response && response.ok) await remember(cache, request, response);
   return response;
 }
 
@@ -91,7 +103,7 @@ async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   try {
     const response = await fetch(request.url, { cache: "reload", credentials: "same-origin" });
-    if (response && response.ok) await cache.put(request.url, response.clone());
+    if (response && response.ok) await remember(cache, request, response);
     return response;
   } catch (error) {
     const cached = await caches.match(request);
