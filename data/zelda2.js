@@ -23,8 +23,10 @@
     };
   }
 
-  function list(heading, items) {
-    return { type: "list", heading: heading, items: items };
+  function list(heading, items, numbered) {
+    const block = { type: "list", heading: heading, items: items };
+    if (numbered === true) block.numbered = true;
+    return block;
   }
 
   function table(rows) {

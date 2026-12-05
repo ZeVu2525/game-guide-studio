@@ -2503,6 +2503,7 @@
       const columns = block.columns === 1 || block.columns === 3 ? block.columns : 2;
       if (!heading && !items.length) return null;
       const list = { type: "list", heading, items, columns };
+      if (block.numbered === true) list.numbered = true;
       const icon = normalizeLeadIcon(block.icon);
       if (icon) list.icon = icon;
       return list;
@@ -2927,8 +2928,19 @@
   function renderList(block, path) {
     const cols = listColumns(block.items, block.columns);
     const heading = block.heading ? '<h4 class="blk-list-head">' + (block.icon ? leadHtml(block.icon) : '<i aria-hidden="true"></i>') + escapeRichText(block.heading) + "</h4>" : "";
-    const body = cols.map(col => '<div class="blk-list-col">' + col.map(item => "<p>" + escapeRichText(item) + "</p>").join("") + "</div>").join("");
-    return '<section class="blk-list c' + (block.columns || cols.length || 1) + '" data-bpath="' + path + '">' + heading + '<div class="blk-list-grid">' + body + "</div></section>";
+    const numbered = block.numbered === true;
+    let index = 0;
+    const body = cols.map(col => {
+      if (!numbered) return '<div class="blk-list-col">' + col.map(item => "<p>" + escapeRichText(item) + "</p>").join("") + "</div>";
+      const start = index + 1;
+      const items = col.map(item => {
+        index += 1;
+        return "<li>" + escapeRichText(item) + "</li>";
+      }).join("");
+      return '<ol class="blk-list-col" start="' + start + '">' + items + "</ol>";
+    }).join("");
+    const cls = numbered ? "blk-list is-numbered c" : "blk-list c";
+    return '<section class="' + cls + (block.columns || cols.length || 1) + '" data-bpath="' + path + '">' + heading + '<div class="blk-list-grid">' + body + "</div></section>";
   }
 
   function renderBlock(block, path) {

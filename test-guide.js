@@ -792,6 +792,46 @@ const listHtml = progress.blockHtml(listed);
 assert.ok(listHtml.includes("blk-list-head"));
 assert.ok(listHtml.includes("98式機関砲"));
 assert.ok(listHtml.includes("99式小型ミサイル"));
+assert.ok(!listHtml.includes("is-numbered"));
+assert.ok(listHtml.includes("<p>"));
+const plainList = progress.blockHtml([{ type: "list", heading: "手順", items: ["東", "西"], columns: 1 }]);
+assert.strictEqual(plainList, '<section class="blk-list c1" data-bpath="0"><h4 class="blk-list-head"><i aria-hidden="true"></i>手順</h4><div class="blk-list-grid"><div class="blk-list-col"><p>東</p><p>西</p></div></div></section>');
+const ordered = progress.normalizeBlocks([{ type: "list", heading: "手順", items: ["東", "西", "北", "南"], columns: 2, numbered: true }]);
+assert.strictEqual(ordered[0].numbered, true);
+assert.ok(!Object.prototype.hasOwnProperty.call(progress.normalizeBlocks([{ type: "list", heading: "手順", items: ["東"], numbered: false }])[0], "numbered"));
+assert.ok(!Object.prototype.hasOwnProperty.call(progress.normalizeBlocks([{ type: "list", heading: "手順", items: ["東"], numbered: "yes" }])[0], "numbered"));
+const orderedHtml = progress.blockHtml(ordered);
+assert.ok(orderedHtml.includes('class="blk-list is-numbered c2"'));
+assert.ok(orderedHtml.includes('<ol class="blk-list-col" start="1"><li>東</li><li>西</li></ol>'));
+assert.ok(orderedHtml.includes('<ol class="blk-list-col" start="3"><li>北</li><li>南</li></ol>'));
+const nestedNumbered = progress.normalizeBlocks([{ type: "column", children: [{ type: "list", heading: "手順", items: ["A"], columns: 1, numbered: true }] }]);
+assert.strictEqual(nestedNumbered[0].children[0].numbered, true);
+assert.ok(progress.blockHtml(nestedNumbered).includes("is-numbered"));
+const numberedBook = progress.normalizeCardBook({
+  patches: { "card-num": { blocks: [{ type: "list", heading: "手順", items: ["一", "二"], columns: 1, numbered: true }] } }
+});
+assert.strictEqual(numberedBook.patches["card-num"].blocks[0].numbered, true);
+assert.strictEqual(progress.normalizeCardBook(JSON.parse(JSON.stringify(numberedBook))).patches["card-num"].blocks[0].numbered, true);
+assert.ok(progress.routeModuleSource({
+  main: [{ chapterId: "ch01", items: [{ id: "a", title: "店", flag: "story", detail: "d", blocks: numberedBook.patches["card-num"].blocks }] }]
+}).includes("numbered: true"));
+{
+  let sampleBlocks = null;
+  Object.keys(guide.ROUTE).forEach(trackId => {
+    (guide.ROUTE[trackId] || []).forEach(row => {
+      (row.items || []).forEach(item => {
+        if (!sampleBlocks && JSON.stringify(item.blocks || []).includes('"list"')) sampleBlocks = item.blocks;
+      });
+    });
+  });
+  assert.ok(sampleBlocks);
+  const sampleHtml = progress.blockHtml(sampleBlocks);
+  assert.ok(!sampleHtml.includes("is-numbered"));
+  assert.ok(sampleHtml.includes("<p>"));
+  const zeldaCard = (guide.BUNDLED_GAMES[0].route.main || []).flatMap(row => row.items || []).find(item => JSON.stringify(item.blocks || []).includes('"list"'));
+  assert.ok(zeldaCard);
+  assert.ok(!progress.blockHtml(zeldaCard.blocks).includes("is-numbered"));
+}
 assert.strictEqual(progress.plainInsertHtml("太字\n<b>次</b>"), "太字<br>&lt;b&gt;次&lt;/b&gt;");
 const textBlock = { type: "text", html: "98式機関砲<br>電磁フィールド" };
 const asList = progress.convertBlock(textBlock, "list");
@@ -1109,6 +1149,8 @@ assert.ok(editSrc.includes("blk-text"));
 assert.ok(editSrc.includes("選択中のブロックをまとめてテンプレとして保存します"));
 assert.ok(editSrc.includes("テンプレから追加"));
 assert.ok(editSrc.includes("先頭アイコンを設定"));
+assert.ok(editSrc.includes("番号を振る"));
+assert.ok(editSrc.includes("data-list-numbered"));
 assert.ok(editSrc.includes("まとまり（"));
 assert.ok(editSrc.includes("件のブロックをまとめました"));
 assert.ok(editSrc.includes("templatePickPaths"));
@@ -1470,14 +1512,22 @@ assert.ok(JSON.stringify(afterRemove.route).length >= beforeRoute.length - 80);
 const copied = projects.duplicateGame(made);
 assert.ok(copied && copied !== made);
 assert.strictEqual(projects.loadPack(copied).game.tracks.length, projects.loadPack(made).game.tracks.length);
-const exported = projects.exportPackage(made, { state: { version: 1, checks: { "card-a": true }, updatedAt: null }, cards: { version: 1, custom: { "card-a": { kind: "route", title: "A" } } } });
+const numberedCards = { version: 1, patches: { "card-a": { blocks: [{ type: "list", heading: "手順", items: ["東", "西"], columns: 1, numbered: true }] } } };
+const exported = projects.exportPackage(made, { state: { version: 1, checks: { "card-a": true }, updatedAt: null }, cards: numberedCards });
 assert.strictEqual(exported.app, "game-guide-studio");
 assert.strictEqual(exported.kind, "game");
+assert.strictEqual(exported.cards.patches["card-a"].blocks[0].numbered, true);
+const numberedZip = zip.zipStore([{ name: "game.json", bytes: new TextEncoder().encode(JSON.stringify(exported)) }]);
+const numberedFromZip = JSON.parse(new TextDecoder().decode(zip.unzip(numberedZip).find(entry => entry.name === "game.json").bytes));
+assert.strictEqual(numberedFromZip.cards.patches["card-a"].blocks[0].numbered, true);
 const importedId = projects.importPackage(exported);
 assert.ok(importedId && importedId !== made);
 const importedPack = projects.loadPack(importedId);
 assert.strictEqual(importedPack.game.title, "試験のRPG改");
 assert.strictEqual(JSON.parse(globalThis.__ggsStorage.getItem(projects.storageFor(importedId).state)).checks["card-a"], true);
+const importedCards = JSON.parse(globalThis.__ggsStorage.getItem(projects.storageFor(importedId).cardEdits));
+assert.strictEqual(importedCards.patches["card-a"].blocks[0].numbered, true);
+assert.strictEqual(progress.normalizeCardBook(importedCards).patches["card-a"].blocks[0].numbered, true);
 assert.ok(projects.loadPack(sampleId), "見本は残る");
 const doomed = projects.createGame("blank", "消すゲーム");
 const result = projects.deleteGame(doomed);
