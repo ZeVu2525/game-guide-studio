@@ -56,11 +56,19 @@
     if (spec.enemies) item.enemies = spec.enemies;
     if (spec.enemyNote) item.enemyNote = spec.enemyNote;
     if (spec.blocks) item.blocks = spec.blocks;
+    if (spec.map) item.map = spec.map;
     return item;
   }
 
   function got(id) {
     return [{ id: id, qty: 1 }];
+  }
+
+  function segments(prefix, count, label) {
+    const letters = "abcdefghijklmnopqrstuvwxyz";
+    const out = [];
+    for (let i = 0; i < count; i += 1) out.push({ id: prefix + "-" + letters.charAt(i), label: label + " " + letters.charAt(i).toUpperCase() });
+    return out;
   }
 
   const beforeCrystal = "クリスタルを石像にはめると、この神殿は崩れて入れなくなる。袋・人形・カギは、はめる前に取り切る。";
@@ -186,6 +194,7 @@
           }),
           card({
             id: "z2-01-shield",
+            map: "z2-town-rauru-c",
             flag: "item",
             flags: ["item", "request"],
             title: "シールドを教わる",
@@ -236,6 +245,7 @@
         items: [
           card({
             id: "z2-02-enter",
+            map: "z2-palace-1-a",
             flag: "story",
             title: "パラパ砂漠の神殿へ",
             detail: "ハートの器から戻った先が、最初の神殿。目標は攻撃・魔力・生命が全部2、できれば3。",
@@ -248,6 +258,7 @@
           }),
           card({
             id: "z2-02-route",
+            map: "z2-palace-1-b",
             flag: "story",
             title: "カギを集めて奥へ",
             detail: "左端、上の階、グーマの後ろ、の順でカギを取る。",
@@ -266,6 +277,7 @@
           }),
           card({
             id: "z2-02-candle",
+            map: "z2-palace-1-a",
             flag: "item",
             title: "ローソク",
             detail: "橋の先の部屋。暗い洞窟が明るくなる。",
@@ -279,6 +291,7 @@
           }),
           card({
             id: "z2-02-horse",
+            map: "z2-palace-1-d",
             flag: "battle",
             flags: ["battle"],
             title: "マズラを倒す",
@@ -294,6 +307,7 @@
           }),
           card({
             id: "z2-02-crystal",
+            map: "z2-palace-1-d",
             flag: "story",
             flags: ["story", "deadline", "trophy"],
             title: "1つ目のクリスタル",
@@ -347,6 +361,7 @@
           }),
           card({
             id: "z2-03-jump",
+            map: "z2-town-ruto-c",
             flag: "item",
             flags: ["item", "request"],
             title: "ジャンプを教わる",
@@ -403,6 +418,7 @@
         items: [
           card({
             id: "z2-04-bats",
+            map: "z2-town-saria-b",
             flag: "story",
             title: "町に紛れた手下",
             detail: "入口の男が、ガノンの一見が紛れていると言う。話しかけるとコウモリになる人がいる。",
@@ -417,6 +433,7 @@
           }),
           card({
             id: "z2-04-life",
+            map: "z2-town-saria-f",
             flag: "item",
             flags: ["item", "request"],
             title: "鏡を返してライフを教わる",
@@ -456,6 +473,7 @@
           }),
           card({
             id: "z2-04-bridge",
+            map: "z2-town-saria-b",
             flag: "story",
             flags: ["story", "request"],
             title: "跳ね橋を架けてもらう",
@@ -566,6 +584,7 @@
         items: [
           card({
             id: "z2-06-down",
+            map: "z2-town-mido-d",
             flag: "item",
             title: "下突きを教わる",
             detail: "教会の2階にジャンプで入ると、奥の兵士が教える。",
@@ -611,6 +630,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-06-fairy",
+            map: "z2-town-mido-b",
             flag: "item",
             flags: ["item", "request"],
             title: "フェアリーを教わる",
@@ -650,6 +670,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
         items: [
           card({
             id: "z2-07-road",
+            map: "z2-palace-2-a",
             flag: "story",
             title: "沼の神殿まで",
             detail: "ミドから西、それから北。青い煉瓦の建物が入口。",
@@ -662,6 +683,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-07-route",
+            map: "z2-palace-2-b",
             flag: "story",
             title: "カギと落ちるブロック",
             detail: "下の右端、1階上の左端、その上の左、の順でカギを取る。",
@@ -680,6 +702,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-07-glove",
+            map: "z2-palace-2-a",
             flag: "item",
             title: "聖なるグローブ",
             detail: "赤アイアンナックを2体倒し、奥の扉の先。町の人は聖なる手袋と言う。",
@@ -693,6 +716,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-07-boss",
+            map: "z2-palace-2-f",
             flag: "battle",
             flags: ["battle"],
             title: "ジャーマフェンサを倒す",
@@ -712,6 +736,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-07-crystal",
+            map: "z2-palace-2-f",
             flag: "story",
             flags: ["story", "deadline", "trophy"],
             title: "2つ目のクリスタル",
@@ -750,6 +775,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-08-route",
+            map: "z2-palace-3-a",
             flag: "story",
             title: "下の階からカギを拾う",
             detail: "右へ進み、エレベーターで一番下まで降りて、降りた先を右へ。",
@@ -769,6 +795,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-08-raft",
+            map: "z2-palace-3-e",
             flag: "item",
             title: "イカダ",
             detail: "赤アイアンナックと青アイアンナックの右。はしけから海を渡れる。",
@@ -788,6 +815,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-08-boss",
+            map: "z2-palace-3-d",
             flag: "battle",
             flags: ["battle"],
             title: "レボナックを倒す",
@@ -803,6 +831,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-08-crystal",
+            map: "z2-palace-3-e",
             flag: "story",
             flags: ["story", "deadline", "trophy"],
             title: "3つ目のクリスタル",
@@ -827,6 +856,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
         items: [
           card({
             id: "z2-09-sail",
+            map: "z2-town-nabooru-b",
             flag: "story",
             title: "いかだで東の大陸へ",
             detail: "ミドの横の乗り場から東へ渡り、南東の町がナボール。",
@@ -838,6 +868,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-09-fire",
+            map: "z2-town-nabooru-d",
             flag: "item",
             flags: ["item", "request"],
             title: "水を渡してファイアを教わる",
@@ -874,7 +905,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
         title: "迷路島とダルニア",
         sections: [
           { id: "z2-10-child", map: "z2-maze", title: "子供", note: "島の南の端から東へ回り、右岸を北上した行き止まり。" },
-          { id: "z2-10-town", map: "z2-east", title: "ダルニア", note: "リフレックスは魔力6以上。上突きは煙突から。" },
+          { id: "z2-10-town", map: "z2-maze", title: "ダルニア", note: "リフレックスは魔力6以上。上突きは煙突から。" },
           { id: "z2-10-magic", map: "z2-maze", title: "島の西側", note: "3つ目の器は、神殿に入る前に取る。" }
         ],
         items: [
@@ -892,6 +923,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-10-child",
+            map: "z2-town-darunia-b",
             flag: "item",
             flags: ["item", "request"],
             title: "迷路島で子供を助ける",
@@ -925,6 +957,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-10-reflect",
+            map: "z2-town-darunia-b",
             flag: "item",
             flags: ["item", "request"],
             title: "リフレックスを教わる",
@@ -940,6 +973,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-10-up",
+            map: "z2-town-darunia-d",
             flag: "item",
             title: "上突きを教わる",
             detail: "中央の画面で、低い家の屋根から煙突へ降りると、兵士が教える。",
@@ -976,6 +1010,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
         items: [
           card({
             id: "z2-11-enter",
+            map: "z2-palace-4-b",
             flag: "story",
             title: "迷路島の神殿へ",
             detail: "右へ進み、エレベーターで一番下まで降りて、降りた先を右へ。目標は全部7。",
@@ -988,6 +1023,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-11-route",
+            map: "z2-palace-4-b",
             flag: "story",
             title: "落ちてブーツの部屋へ",
             detail: "大ジャンプの端から落ちるとき、右を押し続けると右の通路に着く。",
@@ -1004,6 +1040,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-11-boots",
+            map: "z2-palace-4-d",
             flag: "item",
             title: "聖なるブーツ",
             detail: "浅瀬を歩ける。海の上の神殿と、次のハートの器に必要。",
@@ -1025,6 +1062,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-11-boss",
+            map: "z2-palace-4-b",
             flag: "battle",
             flags: ["battle"],
             title: "カロックを倒す",
@@ -1041,6 +1079,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-11-crystal",
+            map: "z2-palace-4-b",
             flag: "story",
             flags: ["story", "deadline", "trophy"],
             title: "4つ目のクリスタル",
@@ -1078,6 +1117,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-12-enter",
+            map: "z2-palace-5-a",
             flag: "story",
             title: "海上の神殿へ",
             detail: "右へ進み、エレベーターで降りて、降りた先を右へ。目標は全部7。",
@@ -1090,6 +1130,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-12-route",
+            map: "z2-palace-5-a",
             flag: "story",
             title: "偽の壁と笛の部屋",
             detail: "右の行き止まりの壁は、すり抜けられる。笛は下の左の奥。",
@@ -1110,6 +1151,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-12-flute",
+            map: "z2-palace-5-c",
             flag: "item",
             title: "笛",
             detail: "魔物を退かせ、三つ目岩の神殿を呼び出す。",
@@ -1128,6 +1170,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-12-boss",
+            map: "z2-palace-5-b",
             flag: "battle",
             flags: ["battle"],
             title: "ジャーマフェンサⅡを倒す",
@@ -1146,6 +1189,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-12-crystal",
+            map: "z2-palace-5-b",
             flag: "story",
             flags: ["story", "deadline", "trophy"],
             title: "5つ目のクリスタル",
@@ -1203,6 +1247,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-13-magic4",
+            map: "z2-town-kasuto-new-b",
             flag: "item",
             title: "マジックの器 4（魔力8）",
             detail: "メモリが7のときだけ、女性が家に入れて器をくれる。",
@@ -1216,6 +1261,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-13-spell",
+            map: "z2-town-kasuto-new-e",
             flag: "item",
             title: "スペルを教わる",
             detail: "扉の開いた家の暖炉に入る。メモリが7未満だと教われない。",
@@ -1229,6 +1275,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-13-key",
+            map: "z2-town-kasuto-new-f",
             flag: "item",
             title: "マジカルキー",
             detail: "町の右端でスペルを唱えると、建物が地面から出る。",
@@ -1267,6 +1314,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-13-thunder",
+            map: "z2-town-kasuto-old-f",
             flag: "item",
             title: "サンダーを教わる",
             detail: "旧カストの最初の家の地下室。メモリが8になるまで教えない。",
@@ -1304,6 +1352,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
         items: [
           card({
             id: "z2-14-enter",
+            map: "z2-palace-6-a",
             flag: "story",
             title: "入口の像で全部8にする",
             detail: "頭を斬ると赤い壺か赤アイアンナック。1体100。目標は全部8。",
@@ -1317,6 +1366,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-14-cross",
+            map: "z2-palace-6-e",
             flag: "item",
             title: "十字架を取ってから下へ落ちる",
             detail: "中ボスのレボナックの右奥。見えない敵が見えるようになる。",
@@ -1343,6 +1393,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-14-doll",
+            map: "z2-palace-6-e",
             flag: "item",
             flags: ["item", "deadline"],
             title: "人形 5（神殿の中）",
@@ -1358,6 +1409,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-14-boss",
+            map: "z2-palace-6-f",
             flag: "battle",
             flags: ["battle"],
             title: "バルバジアを倒す",
@@ -1374,6 +1426,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-14-crystal",
+            map: "z2-palace-6-f",
             flag: "story",
             flags: ["story", "deadline", "trophy"],
             title: "6つ目のクリスタル",
@@ -1419,6 +1472,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-15-gate",
+            map: "z2-palace-7-a",
             flag: "story",
             title: "結界が消えていることを確認する",
             detail: "6つのクリスタルを戻していないと、入口の結界で止まれる。目標は全部8。",
@@ -1431,6 +1485,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-15-route",
+            map: "z2-palace-7-b",
             flag: "story",
             title: "フォッケルと見えない穴",
             detail: "炎は着地したあとも追ってくる。リフレックスで盾に止められる。",
@@ -1455,6 +1510,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-15-doll",
+            map: "z2-palace-7-b",
             flag: "item",
             title: "人形 6（大神殿）",
             detail: "下から2番目のエレベーターの左、ボトのいる行き止まり。",
@@ -1468,6 +1524,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-15-boss",
+            map: "z2-palace-7-h",
             flag: "battle",
             flags: ["battle"],
             title: "ボルバを倒す",
@@ -1490,6 +1547,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
           }),
           card({
             id: "z2-15-shadow",
+            map: "z2-palace-7-h",
             flag: "battle",
             flags: ["battle"],
             title: "リンクの影を倒す",
@@ -1590,14 +1648,29 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
       { id: "z2-death", label: "デスマウンテンの洞窟" },
       { id: "z2-maze", label: "迷路島" },
       { id: "z2-east", label: "東ハイラル" },
-      { id: "z2-palace-1", label: "第1神殿" },
-      { id: "z2-palace-2", label: "第2神殿" },
-      { id: "z2-palace-3", label: "第3神殿" },
-      { id: "z2-palace-4", label: "第4神殿" },
-      { id: "z2-palace-5", label: "第5神殿" },
-      { id: "z2-palace-6", label: "第6神殿" },
+      { id: "z2-legend", label: "凡例" },
+      { id: "z2-palace-1", label: "第1神殿" }
+    ].concat(segments("z2-palace-1", 4, "第1神殿"), [
+      { id: "z2-palace-2", label: "第2神殿" }
+    ], segments("z2-palace-2", 6, "第2神殿"), [
+      { id: "z2-palace-3", label: "第3神殿" }
+    ], segments("z2-palace-3", 5, "第3神殿"), [
+      { id: "z2-palace-4", label: "第4神殿" }
+    ], segments("z2-palace-4", 4, "第4神殿"), [
+      { id: "z2-palace-5", label: "第5神殿" }
+    ], segments("z2-palace-5", 5, "第5神殿"), [
+      { id: "z2-palace-6", label: "第6神殿" }
+    ], segments("z2-palace-6", 6, "第6神殿"), [
       { id: "z2-palace-7", label: "大神殿" }
-    ],
+    ], segments("z2-palace-7", 8, "大神殿"),
+    segments("z2-town-rauru", 4, "ラウル"),
+    segments("z2-town-ruto", 4, "ルト"),
+    segments("z2-town-saria", 6, "サリア"),
+    segments("z2-town-mido", 6, "ミド"),
+    segments("z2-town-nabooru", 6, "ナボール"),
+    segments("z2-town-darunia", 6, "ダルニア"),
+    segments("z2-town-kasuto-new", 6, "カスト"),
+    segments("z2-town-kasuto-old", 6, "旧カスト")),
     enemyKinds: [
       { id: "normal", label: "通常" },
       { id: "boss", label: "ボス" }
@@ -1609,7 +1682,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
       { id: "weak", label: "弱点", type: "text" },
       { id: "location", label: "出現", type: "text" }
     ],
-    cache: "game-guide-studio-v10"
+    cache: "game-guide-studio-v11"
   };
 
   return {

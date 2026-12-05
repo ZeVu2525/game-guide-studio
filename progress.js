@@ -1265,7 +1265,7 @@
     const minImage = 96;
     const maxImageW = Math.max(minImage, viewW - 16 - padX);
     const maxImageH = Math.max(minImage / ratio, viewH - 16 - chrome);
-    let imageWidth = Number(request && request.imageWidth) || Math.min(560, maxImageW);
+    let imageWidth = Number(request && request.imageWidth) || Math.min(800, maxImageW);
     let imageHeight = imageWidth / ratio;
     if (imageWidth > maxImageW) {
       imageWidth = maxImageW;
@@ -1299,8 +1299,8 @@
   function defaultMapFrame(viewport, anchor) {
     const box = viewport || { width: 0, height: 0 };
     const mobile = (Number(box.width) || 0) < 720;
-    const width = mobile ? Math.min(260, Math.max(96, (Number(box.width) || 0) - 24)) : 560;
-    const height = mobile ? 200 : 420;
+    const width = mobile ? Math.min(260, Math.max(96, (Number(box.width) || 0) - 24)) : 800;
+    const height = mobile ? 200 : 580;
     const placed = clampMapFrame({
       left: (Number(box.width) || 0) - width - 12,
       top: (Number(box.height) || 0) - height - 12,
@@ -1731,6 +1731,41 @@
       if (Array.isArray(globalThis.IMAGE_FILES)) lists.push.apply(lists, globalThis.IMAGE_FILES);
     }
     return lists.some(entry => entry && entry.file === path);
+  }
+
+  function mapSegments(mapId, presets) {
+    const ids = (presets || []).map(entry => entry && entry.id).filter(Boolean);
+    const id = String(mapId || "");
+    const palace = id.match(/^(z2-palace-\d+)(?:-[a-z])?$/);
+    if (palace) {
+      const prefix = palace[1];
+      const segs = ids.filter(item => item.indexOf(prefix + "-") === 0 && item.length === prefix.length + 2).sort();
+      if (ids.indexOf(prefix) >= 0) segs.push(prefix);
+      return segs.length ? segs : [id];
+    }
+    const town = id.match(/^(z2-town-.+)-[a-z]$/);
+    if (town) {
+      const prefix = town[1];
+      const segs = ids.filter(item => item.indexOf(prefix + "-") === 0 && item.length === prefix.length + 2).sort();
+      return segs.length ? segs : [id];
+    }
+    if (id === "z2-west" || id === "z2-death" || id === "z2-east" || id === "z2-maze" || id === "z2-legend") {
+      const primary = id === "z2-legend" ? "z2-west" : id;
+      const list = [primary];
+      if (ids.indexOf("z2-legend") >= 0) list.push("z2-legend");
+      return list;
+    }
+    return id ? [id] : [];
+  }
+
+  function mapTabLabel(id, presets) {
+    const text = String(id || "");
+    if (/^z2-palace-\d+$/.test(text)) return "全体";
+    if (text === "z2-legend") return "凡例";
+    const letter = text.match(/^(?:z2-palace-\d+|z2-town-.+)-([a-z])$/);
+    if (letter) return letter[1].toUpperCase();
+    const preset = (presets || []).find(entry => entry && entry.id === text);
+    return (preset && preset.label) || text || "地図";
   }
 
   function mapChoice(map, files, presets) {
@@ -3479,6 +3514,8 @@
     imageKeyFromUrl,
     isLibraryKey,
     mapChoice,
+    mapSegments,
+    mapTabLabel,
     normalizeLibraryKey,
     moveLibraryKey,
     emptyEditHistory,

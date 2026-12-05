@@ -73,7 +73,7 @@
     const next = clone(pack);
     next.game.id = id;
     next.game.storage = storageFor(id);
-    next.game.cache = "game-guide-studio-v10";
+    next.game.cache = "game-guide-studio-v11";
     if (root.GAME && root.GAME.cacheFiles) next.game.cacheFiles = root.GAME.cacheFiles;
     store().setItem(PACK_PREFIX + id, JSON.stringify(next));
     return next;
@@ -97,7 +97,7 @@
   function applyPack(pack) {
     const game = clone(pack.game);
     game.storage = storageFor(game.id);
-    game.cache = "game-guide-studio-v10";
+    game.cache = "game-guide-studio-v11";
     if (root.GAME && root.GAME.cacheFiles) game.cacheFiles = root.GAME.cacheFiles;
     root.GAME = game;
     root.ROUTE = clone(pack.route || {});
@@ -139,11 +139,27 @@
         });
       });
     });
+    const sourceItems = {};
+    Object.keys(source.route).forEach(track => {
+      (source.route[track] || []).forEach(row => {
+        (row.items || []).forEach(item => {
+          if (item && item.id) sourceItems[item.id] = item;
+        });
+      });
+    });
     Object.keys(saved.route).forEach(track => {
       (saved.route[track] || []).forEach(row => {
         (row.sections || []).forEach(section => {
-          if (!section || !section.id || section.map || !wanted[section.id]) return;
-          section.map = wanted[section.id];
+          if (!section || !section.id || !wanted[section.id]) return;
+          if (!section.map || (section.id === "z2-10-town" && section.map === "z2-east" && wanted[section.id] === "z2-maze")) {
+            section.map = wanted[section.id];
+            changed = true;
+          }
+        });
+        (row.items || []).forEach(item => {
+          const from = item && sourceItems[item.id];
+          if (!from || !from.map || item.map) return;
+          item.map = from.map;
           changed = true;
         });
       });
