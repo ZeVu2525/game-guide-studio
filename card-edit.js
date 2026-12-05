@@ -323,14 +323,9 @@
   }
 
   function mapPreviewSrc(value) {
-    if (!value) return "";
-    const repo = repoMaps().find(item => item.id === value || item.file === value);
-    if (repo) return repo.file;
-    const resolved = globalThis.GuideImages ? GuideImages.resolve(value) : GuideProgress.normalizeLibraryKey(value, "maps");
-    if (GuideProgress.isLibraryKey(resolved)) return resolved;
-    if (/^maps\//.test(value) && !GuideProgress.isLibraryKey(value)) return value;
-    if (/^chapter[0-9-]+$/.test(value)) return GuideProgress.libraryKey("maps", "jun-field-" + value + ".png");
-    return GuideProgress.imageKeyFromUrl(value, "maps") || value;
+    if (!value) return { libraryKey: "", fallback: "" };
+    if (/^chapter[0-9-]+$/.test(value)) return { libraryKey: GuideProgress.libraryKey("maps", "jun-field-" + value + ".png"), fallback: "" };
+    return GuideProgress.mapChoice(value, repoMaps(), []);
   }
 
   async function paintMapPreview() {
@@ -346,14 +341,21 @@
     }
     image.hidden = false;
     const shown = mapPreviewSrc(value);
-    if (GuideProgress.isLibraryKey(shown) && globalThis.GuideImages) {
-      const url = await GuideImages.objectUrl(shown);
-      image.alt = url ? "地図のプレビュー" : "地図画像が未登録";
-      if (url) image.src = url;
-      else image.removeAttribute("src");
-    } else {
+    if (shown.libraryKey && globalThis.GuideImages) {
+      const url = await GuideImages.objectUrl(shown.libraryKey);
+      if (url) {
+        image.alt = "地図のプレビュー";
+        image.src = url;
+        if (warn) warn.hidden = true;
+        return;
+      }
+    }
+    if (shown.fallback) {
       image.alt = "地図のプレビュー";
-      image.src = shown;
+      image.src = shown.fallback;
+    } else {
+      image.alt = "地図画像が未登録";
+      image.removeAttribute("src");
     }
     if (warn) warn.hidden = true;
   }

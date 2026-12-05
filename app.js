@@ -541,24 +541,25 @@
   }
 
   function mapParts(map, id, label) {
-    const files = globalThis.MAP_FILES || [];
-    const repo = files.find(entry => entry && (entry.id === map || entry.file === map));
-    if (repo) return { key: repo.id || id || map, src: repo.file, href: "", label: repo.label || label || "地図", library: false };
-    const resolved = globalThis.GuideImages ? GuideImages.resolve(map) : GuideProgress.normalizeLibraryKey(map, "maps");
-    if (GuideProgress.isLibraryKey(resolved)) return { key: resolved, src: resolved, href: "", label: label || "地図", library: true };
-    const preset = (GAME.maps || []).find(entry => entry.id === map);
-    if (preset) return { key: preset.id, src: GuideProgress.libraryKey("maps", preset.id + ".png"), href: "", label: preset.label, library: true };
-    const fromHotlink = GuideProgress.imageKeyFromUrl(map, "maps");
-    if (fromHotlink) return { key: fromHotlink, src: fromHotlink, href: "", label: label || "地図", library: true };
-    if (map && /^maps\//.test(map)) return { key: id || map, src: map, href: "", label: label || "地図", library: false };
-    return { key: id || map || "custom", src: map || "", href: "", label: label || "地図", library: false };
+    const choice = GuideProgress.mapChoice(map, globalThis.MAP_FILES || [], (GAME && GAME.maps) || []);
+    const libraryKey = choice.libraryKey || "";
+    const fallback = choice.fallback || "";
+    return {
+      key: libraryKey || id || map || "custom",
+      src: fallback,
+      libraryKey: libraryKey,
+      href: "",
+      label: choice.label || label || "地図",
+      library: !!libraryKey
+    };
   }
 
   function mapButton(item, owner) {
     if (!item || !item.map) return "";
     const parts = mapParts(item.map, item.id, "地図");
     const href = parts.href ? ` data-map-href="${esc(parts.href)}"` : "";
-    return `<button type="button" class="map-open" data-map-owner="${esc(owner || "card")}" data-owner-id="${esc(item.id)}" data-map="${esc(parts.key)}" data-map-src="${esc(parts.src)}"${href} data-map-label="${esc(parts.label)}">${esc(GuideProgress.labelText(cardBook, "map"))}</button>`;
+    const lib = parts.libraryKey ? ` data-map-lib="${esc(parts.libraryKey)}"` : "";
+    return `<button type="button" class="map-open" data-map-owner="${esc(owner || "card")}" data-owner-id="${esc(item.id)}" data-map="${esc(parts.key)}" data-map-src="${esc(parts.src)}"${lib}${href} data-map-label="${esc(parts.label)}">${esc(GuideProgress.labelText(cardBook, "map"))}</button>`;
   }
 
   function routeCard(item, ord, numbers, headings, section, kidsMap, seen, depth) {
@@ -3323,7 +3324,7 @@
   const mapPop = document.createElement("div");
   mapPop.id = "map-pop";
   mapPop.hidden = true;
-  mapPop.innerHTML = '<div class="map-pop-bar" id="map-pop-handle"><span id="map-pop-title">地図</span><button type="button" id="map-pop-close" aria-label="閉じる">×</button></div><div class="map-pop-body"><div class="map-pop-stage"><img alt="" decoding="async"><span id="map-zoom-pct" class="map-zoom-pct">100%</span><p class="map-missing" hidden>地図画像が未登録 <button type="button" id="map-missing-add">この地図を追加</button></p><p class="map-fallback" hidden>画像を表示できないので、ファイルを選び直してください。</p></div><p class="map-actions"><a target="_blank" rel="noopener noreferrer">地図のページを開く</a></p></div><button type="button" class="map-pop-resize" data-resize="n" aria-label="上の辺"></button><button type="button" class="map-pop-resize" data-resize="e" aria-label="右の辺"></button><button type="button" class="map-pop-resize" data-resize="s" aria-label="下の辺"></button><button type="button" class="map-pop-resize" data-resize="w" aria-label="左の辺"></button><button type="button" class="map-pop-resize" data-resize="nw" aria-label="左上"></button><button type="button" class="map-pop-resize" data-resize="ne" aria-label="右上"></button><button type="button" class="map-pop-resize" data-resize="sw" aria-label="左下"></button><button type="button" class="map-pop-resize" data-resize="se" aria-label="右下"></button><input id="map-missing-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>';
+  mapPop.innerHTML = '<div class="map-pop-bar" id="map-pop-handle"><span id="map-pop-title">地図</span><button type="button" id="map-replace" hidden>この地図を差し替える</button><button type="button" id="map-revert" hidden>同梱の地図に戻す</button><button type="button" id="map-pop-close" aria-label="閉じる">×</button></div><div class="map-pop-body"><div class="map-pop-stage"><img alt="" decoding="async"><span id="map-zoom-pct" class="map-zoom-pct">100%</span><p class="map-missing" hidden>地図画像が未登録 <button type="button" id="map-missing-add">この地図を追加</button></p><p class="map-fallback" hidden>画像を表示できないので、ファイルを選び直してください。</p></div><p class="map-actions"><a target="_blank" rel="noopener noreferrer">地図のページを開く</a></p></div><button type="button" class="map-pop-resize" data-resize="n" aria-label="上の辺"></button><button type="button" class="map-pop-resize" data-resize="e" aria-label="右の辺"></button><button type="button" class="map-pop-resize" data-resize="s" aria-label="下の辺"></button><button type="button" class="map-pop-resize" data-resize="w" aria-label="左の辺"></button><button type="button" class="map-pop-resize" data-resize="nw" aria-label="左上"></button><button type="button" class="map-pop-resize" data-resize="ne" aria-label="右上"></button><button type="button" class="map-pop-resize" data-resize="sw" aria-label="左下"></button><button type="button" class="map-pop-resize" data-resize="se" aria-label="右下"></button><input id="map-missing-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>';
   document.body.appendChild(mapPop);
   function mapViewport() {
     return { width: window.innerWidth, height: window.innerHeight };
@@ -3421,32 +3422,52 @@
     mapPop.dataset.pin = "0";
   }
 
-  async function showPinnedMap(image, src) {
-    const key = globalThis.GuideImages ? GuideImages.resolve(src) : GuideProgress.normalizeLibraryKey(src, "maps");
-    image.dataset.shown = key || src || "";
+  function mapOverrideButtons(libraryKey, showingLibrary, hasFallback) {
+    const replace = mapPop.querySelector("#map-replace");
+    const revert = mapPop.querySelector("#map-revert");
+    if (replace) {
+      replace.hidden = !libraryKey;
+      replace.dataset.key = libraryKey || "";
+    }
+    if (revert) {
+      revert.hidden = !(libraryKey && showingLibrary && hasFallback);
+      revert.dataset.key = libraryKey || "";
+    }
+  }
+
+  async function showPinnedMap(image, src, libraryKey) {
+    const key = libraryKey || mapPop.dataset.lib || "";
+    const file = src || mapPop.dataset.src || "";
+    image.dataset.shown = key || file || "";
     const missing = mapPop.querySelector(".map-missing");
     if (missing) missing.hidden = true;
-    if (GuideProgress.isLibraryKey(key) && globalThis.GuideImages) {
+    if (key && globalThis.GuideImages) {
       const url = await GuideImages.objectUrl(key);
-      if (!url) {
-        image.removeAttribute("src");
-        image.hidden = true;
-        if (missing) {
-          missing.hidden = false;
-          missing.dataset.key = key;
-        }
+      if (url) {
+        image.hidden = false;
+        image.src = url;
+        image.dataset.shown = url;
+        mapOverrideButtons(key, true, !!file);
+        if (image.complete) refitMapToImage();
         return;
       }
-    image.hidden = false;
-    image.src = url;
-    image.dataset.shown = url;
-    if (image.complete) refitMapToImage();
-    return;
-  }
-    if (!src) return;
-    image.hidden = false;
-    image.src = src;
-    if (image.complete) refitMapToImage();
+    }
+    if (file && !GuideProgress.isLibraryKey(file)) {
+      image.hidden = false;
+      image.src = file;
+      image.dataset.shown = file;
+      mapOverrideButtons(key, false, false);
+      if (missing) missing.dataset.key = key;
+      if (image.complete) refitMapToImage();
+      return;
+    }
+    image.removeAttribute("src");
+    image.hidden = true;
+    mapOverrideButtons(key, false, false);
+    if (missing) {
+      missing.hidden = false;
+      missing.dataset.key = key;
+    }
   }
 
   function toggleMap(button, fromHover) {
@@ -3462,10 +3483,12 @@
     const link = mapPop.querySelector("a");
     const src = button.getAttribute("data-map-src") || "";
     const href = button.getAttribute("data-map-href") || "";
+    const lib = button.getAttribute("data-map-lib") || "";
     if (previousMap !== id) resetMapView();
     mapPop.dataset.map = id;
     mapPop.dataset.src = src;
     mapPop.dataset.href = href;
+    mapPop.dataset.lib = lib;
     mapPinned = !fromHover;
     mapPop.dataset.pin = mapPinned ? "1" : "0";
     image.hidden = false;
@@ -3473,7 +3496,7 @@
     const missing = mapPop.querySelector(".map-missing");
     if (missing) missing.hidden = true;
     image.alt = label + "の地図";
-    showPinnedMap(image, src);
+    showPinnedMap(image, src, lib);
     if (href) {
       link.hidden = false;
       link.href = href;
@@ -3509,9 +3532,14 @@
     zoomState.x = 0;
     zoomState.y = 0;
     zoomState.pointers.clear();
-    const key = globalThis.GuideImages ? GuideImages.resolve(src) : src;
-    let shown = key;
-    if (GuideProgress.isLibraryKey(key) && globalThis.GuideImages) shown = await GuideImages.objectUrl(key) || "";
+    const lib = mapPop.dataset.lib || "";
+    let shown = "";
+    if (lib && globalThis.GuideImages) shown = await GuideImages.objectUrl(lib) || "";
+    if (!shown) {
+      const key = globalThis.GuideImages ? GuideImages.resolve(src) : src;
+      if (key && GuideProgress.isLibraryKey(key) && globalThis.GuideImages) shown = await GuideImages.objectUrl(key) || "";
+      else shown = src || "";
+    }
     if (shown) zoomImg.src = shown;
     zoomImg.alt = (label || "地図") + "の拡大";
     mapZoom.querySelector("#map-zoom-label").textContent = label || "地図";
@@ -3531,16 +3559,27 @@
     zoomState.pointers.clear();
   }
   mapZoom.querySelector("#map-zoom-close").addEventListener("click", closeZoom);
+  function mapFileKey() {
+    return mapPop.dataset.lib || (mapPop.querySelector(".map-missing") && mapPop.querySelector(".map-missing").dataset.key) || "";
+  }
   mapPop.querySelector("#map-missing-add").addEventListener("click", () => mapPop.querySelector("#map-missing-file").click());
+  mapPop.querySelector("#map-replace").addEventListener("click", () => mapPop.querySelector("#map-missing-file").click());
+  mapPop.querySelector("#map-revert").addEventListener("click", async () => {
+    const key = mapFileKey();
+    if (!key || !globalThis.GuideImages) return;
+    await GuideImages.remove(key);
+    const image = mapPop.querySelector("img");
+    showPinnedMap(image, mapPop.dataset.src, key);
+  });
   mapPop.querySelector("#map-missing-file").addEventListener("change", async event => {
     const file = event.target.files && event.target.files[0];
-    const key = mapPop.querySelector(".map-missing").dataset.key;
+    const key = mapFileKey();
     event.target.value = "";
     if (!file || !key || !globalThis.GuideImages) return;
     await GuideImages.putFile(key, file, key);
     const image = mapPop.querySelector("img");
     image.hidden = false;
-    showPinnedMap(image, key);
+    showPinnedMap(image, mapPop.dataset.src, key);
   });
   const mapImage = mapPop.querySelector("img");
   const mapView = { scale: 1, x: 0, y: 0, drag: null, pointers: new Map() };

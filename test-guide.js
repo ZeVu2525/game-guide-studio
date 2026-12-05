@@ -13,7 +13,7 @@ assert.strictEqual(guide.GAME.storage.state, "ggs-sample-state");
 assert.strictEqual(guide.GAME.storage.textEdits, "ggs-sample-text");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ggs-sample-cards");
 assert.ok(!JSON.stringify(guide.GAME.storage).includes("ff7r"));
-assert.strictEqual(guide.GAME.cache, "game-guide-studio-v9");
+assert.strictEqual(guide.GAME.cache, "game-guide-studio-v10");
 assert.strictEqual(progress.APP, "game-guide-studio");
 
 const fresh = progress.emptyState();
@@ -267,6 +267,16 @@ assert.strictEqual(progress.isLibraryKey("https://example.com/a.png"), false);
 globalThis.MAP_FILES = [{ file: "maps/01.png" }];
 assert.strictEqual(progress.isLibraryKey("maps/01.png"), false);
 delete globalThis.MAP_FILES;
+const bundledChoice = progress.mapChoice("z2-palace-1", [{ id: "z2-palace-1", file: "maps/z2-palace-1.png", label: "第1神殿" }], []);
+assert.strictEqual(bundledChoice.libraryKey, "maps/z2-palace-1.png");
+assert.strictEqual(bundledChoice.fallback, "maps/z2-palace-1.png");
+assert.strictEqual(bundledChoice.label, "第1神殿");
+const presetChoice = progress.mapChoice("q1-overworld", [], [{ id: "q1-overworld", label: "表の地上" }]);
+assert.strictEqual(presetChoice.libraryKey, "maps/q1-overworld.png");
+assert.strictEqual(presetChoice.fallback, "");
+const fileChoice = progress.mapChoice("maps/q1-overworld.png", [], []);
+assert.strictEqual(fileChoice.libraryKey, "maps/q1-overworld.png");
+assert.strictEqual(fileChoice.fallback, "maps/q1-overworld.png");
 assert.deepStrictEqual(progress.libraryExportPlan([
   { id: "maps/jun-ch01-01.png" },
   { id: "images/photo.png" }
@@ -314,6 +324,14 @@ assert.ok(shoved.width < 800);
 const appMap = require("fs").readFileSync(require("path").join(__dirname, "app.js"), "utf8");
 assert.ok(appMap.includes("storage.mapPanel"));
 assert.ok(appMap.includes("map-pop-resize"));
+assert.ok(appMap.includes("GuideProgress.mapChoice"));
+assert.ok(appMap.includes("この地図を差し替える"));
+assert.ok(appMap.includes("同梱の地図に戻す"));
+const mapCss = require("fs").readFileSync(require("path").join(__dirname, "index.html"), "utf8");
+assert.ok(mapCss.includes("#map-pop img{display:block;width:100%;height:auto;"));
+assert.ok(mapCss.includes("object-fit:contain"));
+assert.ok(!mapCss.includes("object-fit:fill"));
+assert.ok(mapCss.includes(".map-pop-stage{position:relative;width:100%;overflow:auto;"));
 assert.ok(appMap.includes('class="subch-num'));
 assert.ok(!appMap.includes('subch-num">('));
 assert.ok(!appMap.includes("(${index + 1})"));

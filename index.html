@@ -307,8 +307,10 @@ tr.is-target,article.it.is-target{scroll-margin:88px 0 24px}
 #map-pop-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 #map-pop-close{min-width:36px;min-height:36px;border:0;border-radius:8px;background:transparent;color:#142635;font-size:20px;line-height:1;cursor:pointer}
 .map-pop-body{flex:1;min-height:0;overflow:hidden;padding:8px;touch-action:auto}
-.map-pop-stage{position:relative;width:100%;overflow:hidden;background:#111;border-radius:8px}
-#map-pop img{display:block;width:100%;height:100%;max-height:none;object-fit:fill;background:#111;transform-origin:0 0}
+.map-pop-stage{position:relative;width:100%;overflow:auto;background:#111;border-radius:8px}
+#map-pop img{display:block;width:100%;height:auto;max-width:none;max-height:none;object-fit:contain;background:#111;transform-origin:0 0}
+#map-replace,#map-revert{flex:0 0 auto;min-height:32px;padding:4px 8px;border:0;border-radius:8px;background:#f6e7c1;color:#10202c;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+#map-replace[hidden],#map-revert[hidden]{display:none}
 #map-pop img.is-pan{cursor:grab;touch-action:none}
 .map-zoom-pct{position:absolute;right:6px;bottom:6px;z-index:2;padding:1px 6px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font:700 11px/1.4 sans-serif;pointer-events:none}
 .map-missing{margin:8px 0;color:#8a5a00;font-weight:700}
@@ -652,28 +654,28 @@ html[data-theme="accent"] section.ch{border-color:#3a7da3;box-shadow:inset 3px 0
 <footer>
   <p>進行はこのブラウザだけに残ります。別の端末へは「進行を書き出す」で移します。GitHub には送られません。</p>
 </footer>
-<script src="data/game.js?v=game-guide-studio-v9"></script>
-<script src="data/route.js?v=game-guide-studio-v9"></script>
-<script src="data/catalogs.js?v=game-guide-studio-v9"></script>
-<script src="data/maps.js?v=game-guide-studio-v9"></script>
-<script src="data/templates.js?v=game-guide-studio-v9"></script>
-<script src="data/settings.js?v=game-guide-studio-v9"></script>
-<script src="data/images.js?v=game-guide-studio-v9"></script>
-<script src="data/enemies.js?v=game-guide-studio-v9"></script>
-<script src="data/presets.js?v=game-guide-studio-v9"></script>
-<script src="data/zelda2.js?v=game-guide-studio-v9"></script>
-<script src="projects.js?v=game-guide-studio-v9"></script>
+<script src="data/game.js?v=game-guide-studio-v10"></script>
+<script src="data/route.js?v=game-guide-studio-v10"></script>
+<script src="data/catalogs.js?v=game-guide-studio-v10"></script>
+<script src="data/maps.js?v=game-guide-studio-v10"></script>
+<script src="data/templates.js?v=game-guide-studio-v10"></script>
+<script src="data/settings.js?v=game-guide-studio-v10"></script>
+<script src="data/images.js?v=game-guide-studio-v10"></script>
+<script src="data/enemies.js?v=game-guide-studio-v10"></script>
+<script src="data/presets.js?v=game-guide-studio-v10"></script>
+<script src="data/zelda2.js?v=game-guide-studio-v10"></script>
+<script src="projects.js?v=game-guide-studio-v10"></script>
 <script>GuideProjects.boot();</script>
-<script src="zip-store.js?v=game-guide-studio-v9"></script>
-<script src="progress.js?v=game-guide-studio-v9"></script>
-<script src="image-library.js?v=game-guide-studio-v9"></script>
+<script src="zip-store.js?v=game-guide-studio-v10"></script>
+<script src="progress.js?v=game-guide-studio-v10"></script>
+<script src="image-library.js?v=game-guide-studio-v10"></script>
 <script>
 window.GGS_LAZY = {
-  edit: "edit-mode.js?v=game-guide-studio-v9",
-  cards: "card-edit.js?v=game-guide-studio-v9"
+  edit: "edit-mode.js?v=game-guide-studio-v10",
+  cards: "card-edit.js?v=game-guide-studio-v10"
 };
 </script>
-<script src="app.js?v=game-guide-studio-v9"></script>
-<script src="studio.js?v=game-guide-studio-v9"></script>
+<script src="app.js?v=game-guide-studio-v10"></script>
+<script src="studio.js?v=game-guide-studio-v10"></script>
 </body>
 </html>

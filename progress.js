@@ -1733,6 +1733,35 @@
     return lists.some(entry => entry && entry.file === path);
   }
 
+  function mapChoice(map, files, presets) {
+    const list = files || [];
+    const repo = list.find(entry => entry && (entry.id === map || entry.file === map));
+    const preset = (presets || []).find(entry => entry && entry.id === map);
+    let key = "";
+    let fallback = "";
+    let label = "";
+    if (repo) {
+      fallback = repo.file || "";
+      key = repo.file && /^maps\//.test(repo.file) ? repo.file : libraryKey("maps", (repo.id || "map") + ".png");
+      label = repo.label || "";
+    } else if (preset) {
+      key = libraryKey("maps", preset.id + ".png");
+      label = preset.label || "";
+    } else {
+      const text = String(map || "").trim();
+      if (/^maps\/.+\.(?:png|jpe?g|gif|webp)$/i.test(text)) {
+        key = text;
+        fallback = text;
+      } else if (isLibraryKey(text)) key = text;
+      else {
+        const hot = imageKeyFromUrl(text, "maps");
+        if (hot) key = hot;
+        else fallback = text;
+      }
+    }
+    return { libraryKey: key, fallback: fallback, label: label };
+  }
+
   function isLibraryKey(value) {
     const text = String(value || "").trim();
     if (isRepoImagePath(text)) return false;
@@ -3449,6 +3478,7 @@
     libraryKey,
     imageKeyFromUrl,
     isLibraryKey,
+    mapChoice,
     normalizeLibraryKey,
     moveLibraryKey,
     emptyEditHistory,
