@@ -73,7 +73,7 @@
     const next = clone(pack);
     next.game.id = id;
     next.game.storage = storageFor(id);
-    next.game.cache = "game-guide-studio-v3";
+    next.game.cache = "game-guide-studio-v4";
     if (root.GAME && root.GAME.cacheFiles) next.game.cacheFiles = root.GAME.cacheFiles;
     store().setItem(PACK_PREFIX + id, JSON.stringify(next));
     return next;
@@ -97,7 +97,7 @@
   function applyPack(pack) {
     const game = clone(pack.game);
     game.storage = storageFor(game.id);
-    game.cache = "game-guide-studio-v3";
+    game.cache = "game-guide-studio-v4";
     if (root.GAME && root.GAME.cacheFiles) game.cacheFiles = root.GAME.cacheFiles;
     root.GAME = game;
     root.ROUTE = clone(pack.route || {});
@@ -136,8 +136,12 @@
       const id = source.game.id;
       if (skipped.indexOf(id) >= 0) return;
       if (!loadPack(id)) {
-        savePack(id, source);
-        changed = true;
+        try {
+          savePack(id, source);
+          changed = true;
+        } catch (error) {
+          return;
+        }
       }
       if (!index.games.some(game => game.id === id)) {
         const saved = loadPack(id);
@@ -254,9 +258,11 @@
       index.skippedBundled = (index.skippedBundled || []).concat(id);
     }
     if (!index.games.length) {
-      saveIndex({ version: 1, activeId: "", games: [] });
+      const skipped = index.skippedBundled || [];
+      saveIndex({ version: 1, activeId: "", games: [], skippedBundled: skipped });
       const blankId = createGame("blank", "新しいゲーム");
       const refreshed = loadIndex();
+      refreshed.skippedBundled = skipped;
       refreshed.activeId = blankId;
       saveIndex(refreshed);
       return { ok: true, activeId: blankId, createdBlank: true };
@@ -662,6 +668,12 @@
     loadPack: loadPack,
     savePack: savePack,
     boot: boot,
+    syncBundled: function () {
+      const index = loadIndex();
+      if (!index || !index.games) return listGames();
+      ensureBundled(index);
+      return listGames();
+    },
     createGame: createGame,
     switchGame: switchGame,
     renameGame: renameGame,

@@ -13,7 +13,7 @@ assert.strictEqual(guide.GAME.storage.state, "ggs-sample-state");
 assert.strictEqual(guide.GAME.storage.textEdits, "ggs-sample-text");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ggs-sample-cards");
 assert.ok(!JSON.stringify(guide.GAME.storage).includes("ff7r"));
-assert.strictEqual(guide.GAME.cache, "game-guide-studio-v3");
+assert.strictEqual(guide.GAME.cache, "game-guide-studio-v4");
 assert.strictEqual(progress.APP, "game-guide-studio");
 
 const fresh = progress.emptyState();
@@ -1509,6 +1509,47 @@ assert.ok(!projects.listGames().some(game => game.id === "link-no-bouken"));
 globalThis.__ggsStorage = previousStorage;
 globalThis.BUNDLED_GAMES = previousBundled;
 delete globalThis.__ggsStorage;
+
+{
+  globalThis.__ggsStorage = memoryStorage();
+  globalThis.GAME = guide.GAME;
+  globalThis.ROUTE = guide.ROUTE;
+  globalThis.BUNDLED_GAMES = guide.BUNDLED_GAMES;
+  const store = globalThis.__ggsStorage;
+  store.setItem(projects.INDEX_KEY, JSON.stringify({
+    version: 1,
+    activeId: "sample",
+    games: [{ id: "sample", title: "初代ゼルダの伝説", preset: "sample", updatedAt: "2026-12-01T00:00:00.000Z" }],
+    skippedBundled: ["link-no-bouken"]
+  }));
+  store.setItem("ggs-pack-sample", JSON.stringify({
+    version: 1,
+    game: { id: "sample", title: "初代ゼルダの伝説", tracks: [{ id: "main", label: "本編" }], chapters: { main: [{ id: "q1", title: "表" }] }, hubs: [], flags: [], themes: [] },
+    route: { main: [{ chapterId: "q1", title: "表", items: [{ id: "keep-me", flag: "story", title: "残すカード", detail: "d" }] }] }
+  }));
+  store.setItem("ggs-sample-state", JSON.stringify({ version: 1, checks: { "keep-me": true } }));
+  store.setItem("ggs-pack-link-no-bouken", JSON.stringify({
+    version: 1,
+    game: { id: "link-no-bouken", title: "リンクの冒険", tracks: [{ id: "main", label: "本編" }], chapters: { main: [] }, hubs: [], flags: [], themes: [] },
+    route: { main: [{ chapterId: "ln", title: "旧", items: [{ id: "old", flag: "story", title: "古い同梱", detail: "d" }] }] }
+  }));
+  projects.boot();
+  const returning = projects.listGames();
+  assert.ok(returning.some(game => game.id === "sample" && game.title === "初代ゼルダの伝説"));
+  assert.strictEqual(returning.filter(game => game.id === "zelda2").length, 1);
+  assert.strictEqual(JSON.parse(store.getItem("ggs-sample-state")).checks["keep-me"], true);
+  assert.strictEqual(JSON.parse(store.getItem("ggs-pack-sample")).route.main[0].items[0].title, "残すカード");
+  assert.strictEqual(JSON.parse(store.getItem("ggs-pack-link-no-bouken")).route.main[0].items[0].title, "古い同梱");
+  const kept = JSON.parse(store.getItem(projects.INDEX_KEY));
+  kept.games = kept.games.filter(game => game.id !== "zelda2");
+  kept.skippedBundled = ["link-no-bouken", "zelda2"];
+  store.setItem(projects.INDEX_KEY, JSON.stringify(kept));
+  store.removeItem("ggs-pack-zelda2");
+  projects.boot();
+  assert.ok(!projects.listGames().some(game => game.id === "zelda2"));
+  assert.ok(projects.listGames().some(game => game.title === "初代ゼルダの伝説"));
+  delete globalThis.__ggsStorage;
+}
 
 function bootGuideDom() {
   const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
