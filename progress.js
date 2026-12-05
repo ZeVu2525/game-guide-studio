@@ -1265,7 +1265,7 @@
     const minImage = 96;
     const maxImageW = Math.max(minImage, viewW - 16 - padX);
     const maxImageH = Math.max(minImage / ratio, viewH - 16 - chrome);
-    let imageWidth = Number(request && request.imageWidth) || Math.min(320, maxImageW);
+    let imageWidth = Number(request && request.imageWidth) || Math.min(560, maxImageW);
     let imageHeight = imageWidth / ratio;
     if (imageWidth > maxImageW) {
       imageWidth = maxImageW;
@@ -1299,8 +1299,8 @@
   function defaultMapFrame(viewport, anchor) {
     const box = viewport || { width: 0, height: 0 };
     const mobile = (Number(box.width) || 0) < 720;
-    const width = mobile ? Math.min(260, Math.max(96, (Number(box.width) || 0) - 24)) : 320;
-    const height = mobile ? 200 : 280;
+    const width = mobile ? Math.min(260, Math.max(96, (Number(box.width) || 0) - 24)) : 560;
+    const height = mobile ? 200 : 420;
     const placed = clampMapFrame({
       left: (Number(box.width) || 0) - width - 12,
       top: (Number(box.height) || 0) - height - 12,
