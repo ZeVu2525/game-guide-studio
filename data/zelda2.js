@@ -1607,7 +1607,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
       { id: "weak", label: "弱点", type: "text" },
       { id: "location", label: "出現", type: "text" }
     ],
-    cache: "game-guide-studio-v6"
+    cache: "game-guide-studio-v7"
   };
 
   return {
