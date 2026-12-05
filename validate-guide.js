@@ -4,6 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const progress = require("./progress.js");
 
 const root = __dirname;
 
@@ -38,7 +39,7 @@ function validateGuide(guide) {
   Object.keys(GAME.storage).forEach(key => {
     if (String(GAME.storage[key]).indexOf("ff7r") >= 0) fail("保存キーに ff7r が残っている: " + key);
   });
-  if (GAME.cache !== "game-guide-studio-v7") fail("キャッシュ名が game-guide-studio-v7 ではない");
+  if (GAME.cache !== "game-guide-studio-v8") fail("キャッシュ名が game-guide-studio-v8 ではない");
   if (!Array.isArray(GAME.enemyFields) || GAME.enemyFields.length < 3) fail("エネミー項目が足りない");
   if (!Array.isArray(GAME.enemyKinds) || GAME.enemyKinds.length < 2) fail("エネミーの種類が足りない");
   if (!guide.GuidePresets || guide.GuidePresets.list().length < 4) fail("ゲームの型が足りない");
@@ -119,7 +120,37 @@ function validateGuide(guide) {
   });
   ENEMIES.forEach(enemy => claim(enemy.id, "enemy"));
   validateZelda(guide, fail);
+  validateListNumbers(guide, fail);
   return errors;
+}
+
+function walkListBlocks(node, fail, where) {
+  if (!node || typeof node !== "object") return;
+  if (Array.isArray(node)) {
+    node.forEach(item => walkListBlocks(item, fail, where));
+    return;
+  }
+  if (node.type === "list" && Object.prototype.hasOwnProperty.call(node, "numbered") && typeof node.numbered !== "boolean") {
+    fail(where + " のリストにある numbered は true か false だけにする");
+  }
+  Object.keys(node).forEach(key => walkListBlocks(node[key], fail, where));
+}
+
+function validateListNumbers(guide, fail) {
+  const kept = progress.normalizeBlocks([{ type: "list", heading: "手順", items: ["A", "B"], columns: 1, numbered: true }]);
+  if (!kept[0] || kept[0].numbered !== true) fail("番号付きリストを保存できない");
+  const plain = progress.normalizeBlocks([{ type: "list", heading: "手順", items: ["A", "B"], columns: 1 }]);
+  if (!plain[0] || Object.prototype.hasOwnProperty.call(plain[0], "numbered")) fail("番号なしのリストに番号フラグが付く");
+  const off = progress.normalizeBlocks([{ type: "list", heading: "手順", items: ["A"], numbered: false }]);
+  if (!off[0] || Object.prototype.hasOwnProperty.call(off[0], "numbered")) fail("番号を外したリストに番号フラグが残る");
+  const html = progress.blockHtml(kept);
+  if (!html.includes("is-numbered") || !html.includes("<ol") || !html.includes('start="1"')) fail("番号付きリストが番号付きで表示されない");
+  const plainHtml = progress.blockHtml(plain);
+  if (plainHtml.includes("is-numbered") || plainHtml.includes("<ol")) fail("番号なしのリストの見た目が変わる");
+  const cardEdit = fs.readFileSync(path.join(root, "card-edit.js"), "utf8");
+  if (!cardEdit.includes("番号を振る") || !cardEdit.includes("data-list-numbered")) fail("リスト編集に番号を振るチェックがない");
+  walkListBlocks(guide.ROUTE, fail, "見本");
+  walkListBlocks(guide.BUNDLED_GAMES, fail, "同梱");
 }
 
 function validateZelda(guide, fail) {
@@ -139,6 +170,8 @@ function validateZelda(guide, fail) {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   if (!html.includes("data/zelda2.js")) fail("画面が zelda2 を読んでいない");
   if (html.includes("data/link.js")) fail("画面が link.js をまだ読んでいる");
+  const zeldaSrc = fs.readFileSync(path.join(root, "data/zelda2.js"), "utf8");
+  if (!zeldaSrc.includes("function list(heading, items, numbered)")) fail("zelda2 のリストに番号フラグを渡せない");
   const files = new Map((pack.mapFiles || []).map(file => [file.id, file.file]));
   if (files.size < 11) fail("zelda2 の地図が足りない");
   rows.forEach(row => {
