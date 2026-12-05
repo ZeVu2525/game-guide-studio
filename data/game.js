@@ -1,8 +1,8 @@
-// 最初に開く見本。あとから画面で変える。保存キーはゲームごとに分かれる。
+// 最初に開くゲーム。ルート・台帳・敵は data/route.js ほかのアップロードに合わせる。
 var GAME = {
   id: "sample",
-  title: "見本の冒険",
-  subtitle: "はじめてのチャート",
+  title: "初代ゼルダの伝説",
+  subtitle: "表ゼルダ / 裏ゼルダ",
   storage: {
     state: "ggs-sample-state",
     textEdits: "ggs-sample-text",
@@ -20,7 +20,7 @@ var GAME = {
     cardEditorTab: "ggs-sample-card-editor-tab",
     chapterEditorTab: "ggs-sample-chapter-editor-tab"
   },
-  cache: "game-guide-studio-v4",
+  cache: "game-guide-studio-v5",
   cacheFiles: [
     "./",
     "./index.html",
@@ -51,53 +51,71 @@ var GAME = {
     { id: "accent", label: "ハイコントラスト" }
   ],
   tracks: [
-    { id: "main", label: "本編" },
-    { id: "extra", label: "やり込み" }
+    { id: "first", label: "表ゼルダ" },
+    { id: "second", label: "裏ゼルダ" }
   ],
   chapters: {
-    main: [
-      { id: "area-01", title: "はじまりの村" },
-      { id: "area-02", title: "古い森" }
+    first: [
+      { id: "q1-ch01", title: "表ゼルダ" }
     ],
-    extra: [
-      { id: "extra-01", title: "隠しほこら" }
+    second: [
+      { id: "q2-ch01", title: "裏ゼルダ" }
     ]
   },
   flags: [
     { id: "story", label: "進行", chip: true, tone: "story" },
     { id: "deadline", label: "期限", chip: true, tone: "deadline", band: true },
-    { id: "request", label: "依頼", chip: true, tone: "request" },
-    { id: "optional", label: "任意", chip: true, tone: "optional" },
-    { id: "trophy", label: "実績", chip: true, tone: "trophy" },
     { id: "item", label: "入手", chip: true, tone: "item" },
-    { id: "battle", label: "戦闘", chip: true, tone: "battle" }
+    { id: "battle", label: "戦闘", chip: true, tone: "battle" },
+    { id: "trophy", label: "実績", chip: true, tone: "trophy" },
+    { id: "dungeon", label: "ダンジョン", chip: true, tone: "story" },
+    { id: "heart", label: "ハート", chip: true, tone: "item" },
+    { id: "shop", label: "ショップ", chip: true, tone: "optional" },
+    { id: "caution", label: "注意", chip: true, tone: "deadline" }
   ],
   hubs: [
     { id: "route", label: "ルート", kind: "route" },
-    { id: "quests", label: "クエスト", kind: "catalog", catalog: "quests" },
-    { id: "trophies", label: "実績", kind: "catalog", catalog: "trophies" },
     { id: "items", label: "アイテム", kind: "items", sections: [
-      { catalog: "keyItems", label: "だいじなもの" },
-      { catalog: "consumables", label: "消耗品" },
-      { catalog: "gear", label: "装備" }
+      { catalog: "q1Items", label: "表ゼルダ" },
+      { catalog: "q2Items", label: "裏ゼルダ" },
+      { catalog: "shops", label: "ショップ・洞窟" }
     ] },
     { id: "enemies", label: "エネミー", kind: "enemies" },
     { id: "settings", label: "設定", kind: "settings" }
   ],
   maps: [
-    { id: "village", label: "はじまりの村" },
-    { id: "forest", label: "古い森" }
+    { id: "q1-overworld", label: "地上回収(LEVEL-2前)" },
+    { id: "q1-level-1", label: "ゲーム開始からLEVEL-1クリアまで" },
+    { id: "q1-level-2", label: "LEVEL-2 ムーン(D13)" },
+    { id: "q1-level-3", label: "LEVEL-3 マンジ" },
+    { id: "q1-level-4", label: "LEVEL-4 スネーク(E6)" },
+    { id: "q1-level-5", label: "LEVEL-5 リザード(A12)" },
+    { id: "q1-level-6", label: "LEVEL-6 ドラゴン(C3)" },
+    { id: "q1-level-7", label: "LEVEL-7 デーモン(E3)" },
+    { id: "q1-level-8", label: "LEVEL-8 ライオン(F14)" },
+    { id: "q1-level-9", label: "LEVEL-9 デスマウンテン(A6)" },
+    { id: "q2-overworld", label: "ゲーム開始から地上回収(LEVEL-1前)" },
+    { id: "q2-level-1", label: "LEVEL-1 E型(D8)" },
+    { id: "q2-level-2", label: "LEVEL-2 A型(D5)" },
+    { id: "q2-level-3", label: "LEVEL-3 L型(D13)" },
+    { id: "q2-level-4", label: "LEVEL-4 D型(B12)" },
+    { id: "q2-level-5", label: "LEVEL-5 Z型(E6)" },
+    { id: "q2-level-6", label: "LEVEL-6 帽子型(D1)" },
+    { id: "q2-level-7", label: "LEVEL-7 渦巻き(G13)" },
+    { id: "q2-level-8", label: "LEVEL-8 大渦巻き(B10)" },
+    { id: "q2-level-9", label: "LEVEL-9 ガノンの頭(A1)" }
   ],
   enemyKinds: [
     { id: "normal", label: "通常" },
+    { id: "mini", label: "小型" },
+    { id: "hazard", label: "罠" },
     { id: "boss", label: "ボス" }
   ],
   enemyFields: [
-    { id: "hp", label: "HP", type: "text" },
-    { id: "weak", label: "弱点", type: "text" },
-    { id: "resist", label: "耐性", type: "text" },
-    { id: "drop", label: "ドロップ", type: "text" },
-    { id: "location", label: "出現", type: "text" }
+    { id: "durability", label: "耐久", type: "text" },
+    { id: "weapon", label: "武器", type: "text" },
+    { id: "location", label: "出現", type: "text" },
+    { id: "caution", label: "注意", type: "text" }
   ]
 };
 

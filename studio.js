@@ -89,7 +89,7 @@
     };
     if (!ready) {
       const script = document.createElement("script");
-      const version = (globalThis.GAME && GAME.cache) || "game-guide-studio-v4";
+      const version = (globalThis.GAME && GAME.cache) || "game-guide-studio-v5";
       script.src = "data/zelda2.js?v=" + encodeURIComponent(version);
       script.onload = paint;
       script.onerror = paint;

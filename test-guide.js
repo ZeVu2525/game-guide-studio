@@ -13,7 +13,7 @@ assert.strictEqual(guide.GAME.storage.state, "ggs-sample-state");
 assert.strictEqual(guide.GAME.storage.textEdits, "ggs-sample-text");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ggs-sample-cards");
 assert.ok(!JSON.stringify(guide.GAME.storage).includes("ff7r"));
-assert.strictEqual(guide.GAME.cache, "game-guide-studio-v4");
+assert.strictEqual(guide.GAME.cache, "game-guide-studio-v5");
 assert.strictEqual(progress.APP, "game-guide-studio");
 
 const fresh = progress.emptyState();
@@ -118,8 +118,10 @@ assert.strictEqual(fromCard[linked.id], true);
 assert.strictEqual(fromCard["ach-depart"], true);
 assert.strictEqual(fromCard["ach-all"], undefined);
 
-const titles = guide.GAME.chapters.main.map(chapter => String(chapter.title));
-assert.strictEqual(titles.join("|"), "はじまりの村|古い森");
+const titles = guide.GAME.chapters.first.map(chapter => String(chapter.title));
+assert.strictEqual(titles.join("|"), "表ゼルダ");
+assert.strictEqual(guide.GAME.chapters.second.map(chapter => chapter.title).join("|"), "裏ゼルダ");
+assert.strictEqual(guide.GAME.title, "初代ゼルダの伝説");
 assert.strictEqual(guide.ROUTE.first[0].chapterId, "q1-ch01");
 assert.strictEqual(guide.ROUTE.first[0].title, "表ゼルダ");
 assert.strictEqual(guide.ROUTE.second[0].chapterId, "q2-ch01");
@@ -199,7 +201,7 @@ assert.strictEqual(keptTitle.route.main[0].title, "始まりの地");
 assert.strictEqual(keptTitle.route.main[0].sections[0].note, "北門の前に揃える");
 assert.strictEqual(keptTitle.route.main[0].items[0].map, "maps/user-abcdef123456.png");
 assert.ok(guide.ROUTE.first[0].items.some(item => item.id === "q1-ch00-02"));
-assert.ok(guide.GAME.hubs.find(hub => hub.kind === "items").sections.some(section => section.catalog === "gear"));
+assert.ok(guide.GAME.hubs.find(hub => hub.kind === "items").sections.some(section => section.catalog === "q1Items"));
 const sword = guide.CATALOGS.q1Items.items.find(item => item.id === "q1-wood-sword");
 assert.ok(sword);
 assert.match(sword.name, /木の剣/);
@@ -1222,7 +1224,7 @@ assert.ok(legacyBook.patches["area-01-gate"].blocks.some(block => block.type ===
 assert.ok(legacyBook.patches["area-01-gate"].blocks.some(block => block.type === "row"));
 assert.strictEqual(legacyBook.custom["user-broken-card"].title, "このカードを表示できません。");
 const started = Date.now();
-const legacyRoute = progress.mergeTrack(guide.ROUTE, guide.GAME.chapters.main, legacyBook, "main");
+const legacyRoute = progress.mergeTrack(guide.ROUTE, [{ id: "area-01", title: "はじまりの村" }], legacyBook, "main");
 const first = legacyRoute.find(chapter => chapter.chapterId === "area-01");
 assert.ok(first.items.some(item => item.id === "user-legacy-card"));
 assert.ok(first.items.some(item => item.id === "user-broken-card" && item.title === "このカードを表示できません。"));
@@ -2209,17 +2211,14 @@ function bootGuideDom() {
   assert.strictEqual(doc.getElementById("boot-error").hidden, true);
   assert.ok(doc.getElementById("dash").textContent.includes("0"));
   assert.ok(doc.getElementById("dash").textContent.includes("期限"));
-  assert.ok(doc.getElementById("route").textContent.includes("はじまりの村"));
-  assert.ok(doc.getElementById("route").textContent.includes("古い森"));
+  assert.ok(doc.getElementById("site-title").textContent.includes("初代ゼルダの伝説"));
+  assert.ok(doc.getElementById("route").textContent.includes("表ゼルダ"));
+  assert.ok(doc.getElementById("route").textContent.includes("木の剣"));
   app.showHub("items");
-  assert.ok(doc.getElementById("item-subtabs").textContent.includes("だいじなもの"));
+  assert.ok(doc.getElementById("item-subtabs").textContent.includes("表ゼルダ"));
   dom.sandbox.GAME.hubs.splice(dom.sandbox.GAME.hubs.findIndex(hub => hub.kind === "enemies"), 0, { id: "relics", label: "遺物", kind: "catalog", catalog: "relics" });
   dom.sandbox.CATALOGS.relics = { title: "遺物", lead: "祠の品。", items: [{ id: "relic-orb", name: "光のオーブ", detail: "森の祠で光る。", area: "祠", obtain: "古い森" }] };
-  dom.sandbox.ROUTE.main = [
-    { chapterId: "area-01", title: "はじまりの村", items: [] },
-    { chapterId: "area-02", title: "古い森", items: [] }
-  ];
-  dom.sandbox.ROUTE.main[1].items.push({
+  dom.sandbox.ROUTE.first[0].items.push({
     id: "area-02-relic",
     flag: "item",
     flags: ["item"],
@@ -2292,7 +2291,7 @@ function bootGuideDom() {
   assert.ok(!listed.some(game => game.id === "link-no-bouken"));
   assert.strictEqual(projects.loadPack("sample").route.first[0].title, "表ゼルダ");
   assert.strictEqual(projects.activeId(), "sample");
-  assert.strictEqual(projects.loadPack("sample").game.title, "見本の冒険");
+  assert.strictEqual(projects.loadPack("sample").game.title, "初代ゼルダの伝説");
   assert.strictEqual(projects.loadPack("sample").route.second[0].title, "裏ゼルダ");
   assert.ok(projects.switchGame("zelda2"));
   const zelda = projects.loadPack("zelda2");
