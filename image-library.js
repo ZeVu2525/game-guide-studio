@@ -260,8 +260,29 @@
     return { ok: true, moved };
   }
 
+  function dropAlias(id) {
+    const map = aliases();
+    if (!map[id] && !Object.keys(map).some(key => map[key] === id)) return;
+    delete map[id];
+    Object.keys(map).forEach(key => { if (map[key] === id) delete map[key]; });
+    writeAliases(map);
+  }
+
+  async function refreshShown(key) {
+    if (typeof document === "undefined" || !document.querySelectorAll) return;
+    document.querySelectorAll("[data-lib]").forEach(img => {
+      const id = img.getAttribute("data-lib");
+      if (id === key || resolve(id) === key) delete img.dataset.libReady;
+    });
+    await hydrate(document);
+    if (typeof CustomEvent === "function" && document.dispatchEvent) {
+      document.dispatchEvent(new CustomEvent("ggs-library-put", { detail: { key: key } }));
+    }
+  }
+
   async function putFile(id, blob, name, folder) {
     const key = id && String(id).indexOf("/") > 0 ? normalize(id) : makeKey(folder || "images", name || id);
+    dropAlias(key);
     const record = {
       id: key,
       folder: folderDir(key) || "images",
@@ -272,6 +293,8 @@
     };
     await withStore(FILES, "readwrite", store => store.put(record));
     revoke(key);
+    revoke(resolve(key));
+    await refreshShown(key);
     return key;
   }
 
@@ -384,9 +407,16 @@
     const nodes = (root || document).querySelectorAll("[data-lib]");
     for (const img of nodes) {
       const key = resolve(img.getAttribute("data-lib"));
-      if (!key || img.dataset.libReady === key) continue;
+      if (!key) continue;
       const url = await objectUrl(key);
+      const fallback = img.getAttribute("src") || "";
       if (!url) {
+        if (fallback && !/^blob:/.test(fallback)) {
+          img.hidden = false;
+          const note = img.nextElementSibling;
+          if (note && note.classList && note.classList.contains("lib-missing")) note.remove();
+          continue;
+        }
         img.hidden = true;
         if (!img.nextElementSibling || !img.nextElementSibling.classList || !img.nextElementSibling.classList.contains("lib-missing")) {
           const note = document.createElement("span");
@@ -401,10 +431,12 @@
         }
         continue;
       }
+      const next = progress() && progress().freshLibrarySrc ? progress().freshLibrarySrc(img.dataset.libReady || "", img.getAttribute("src") || "", key, url) : (img.dataset.libReady === key ? "" : url);
       img.hidden = false;
       if (img.nextElementSibling && img.nextElementSibling.classList && img.nextElementSibling.classList.contains("lib-missing")) img.nextElementSibling.remove();
+      if (!next) continue;
       img.dataset.libReady = key;
-      img.src = url;
+      img.src = next;
     }
   }
 

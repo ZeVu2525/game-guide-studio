@@ -1418,6 +1418,30 @@
     return shared;
   }
 
+  function overworldMap(id) {
+    return id === "z2-west" || id === "z2-east" || id === "z2-maze" || id === "z2-death";
+  }
+
+  // 子チャプターの地図を保存したとき、カード側の古い地上図だけを外す。
+  // 神殿・洞窟・メガネ岩のタブと、町の中の地図はそのまま残す。
+  function followSectionMap(itemMap, sectionMap, presets) {
+    const own = String(itemMap || "");
+    const shared = String(sectionMap || "");
+    if (!own || own === shared) return "";
+    if (!shared) return own;
+    const group = mapSegments(shared, presets);
+    if (group.indexOf(own) >= 0) return own;
+    if (overworldMap(own)) return "";
+    return own;
+  }
+
+  function freshLibrarySrc(readyKey, currentSrc, key, url) {
+    if (!url) return "";
+    const current = String(currentSrc || "");
+    if (String(readyKey || "") === String(key || "") && (current === url || (url && current.slice(-url.length) === url))) return "";
+    return url;
+  }
+
   function displayItems(items, sections) {
     const groups = sections && sections.length ? sections : [{ id: "" }];
     const known = new Set(groups.map(section => section.id));
@@ -1967,7 +1991,7 @@
     const include = !!(options && options.includeLibrary);
     return (records || []).reduce((out, row) => {
       const path = normalizeLibraryKey(row && (row.path || row.id) || "");
-      if (!isLibraryKey(path)) return out;
+      if (!isLibraryKey(path) && !isRepoImagePath(path)) return out;
       if (/\/jun-|^jun-/.test(path)) return out;
       if (!include) return out;
       out.push({ path: path });
@@ -3068,9 +3092,11 @@
     const align = block.align || "center";
     const pct = block.pct ? ' style="width:' + block.pct + '%"' : "";
     const librarySrc = normalizeLibraryKey(block.src);
-    const library = isLibraryKey(librarySrc);
+    const repo = isRepoImagePath(librarySrc);
+    const library = isLibraryKey(librarySrc) || repo;
+    const fallback = repo ? ' src="' + escapeRichText(librarySrc) + '"' : "";
     const image = library
-      ? '<button type="button" class="blk-zoom" data-zoom-src="' + escapeRichText(librarySrc) + '" data-zoom-label="' + (caption || escapeRichText(block.label || "")) + '"><img data-lib="' + escapeRichText(librarySrc) + '" alt="' + (caption || "画像が未登録") + '" loading="lazy" decoding="async"></button>'
+      ? '<button type="button" class="blk-zoom" data-zoom-src="' + escapeRichText(librarySrc) + '" data-zoom-label="' + (caption || escapeRichText(block.label || "")) + '"><img data-lib="' + escapeRichText(librarySrc) + '"' + fallback + ' alt="' + (caption || "画像が未登録") + '" loading="lazy" decoding="async"></button>'
       : '<button type="button" class="blk-zoom" data-zoom-src="' + src + '" data-zoom-label="' + (caption || escapeRichText(block.label || "")) + '"><img src="' + src + '" alt="' + (caption || escapeRichText(block.label || "")) + '" loading="lazy" decoding="async"></button>';
     if (bare) return image;
     return '<figure class="blk-img w-' + width + " align-" + align + '" data-bpath="' + path + '"' + pct + ">" + image + '<i class="blk-resize" data-bpath="' + path + '"></i>' + (caption ? "<figcaption>" + caption + "</figcaption>" : "") + "</figure>";
@@ -3647,6 +3673,8 @@
     groupMovePlan,
     numbersFromTitle,
     visibleMap,
+    followSectionMap,
+    freshLibrarySrc,
     displayItems,
     withChildIds,
     orderAfterSectionMove,

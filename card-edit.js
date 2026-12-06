@@ -3726,7 +3726,6 @@
     const nextBorder = String(data.get("border") || "");
     section.bg = nextBg && nextBg.toLowerCase() !== globalColors.bg ? nextBg : "";
     section.border = nextBorder && nextBorder.toLowerCase() !== globalColors.border ? nextBorder : "";
-    const previousMap = section.map || "";
     section.map = chosenMap();
     dialog.hidden = true;
     storeSections(editing.trackId, editing.chapterId, sections);
@@ -3738,12 +3737,13 @@
         note: savedSection.note
       });
     }
-    if (previousMap && previousMap !== section.map) {
-      const row = (GuideProgress.mergeTrack(ROUTE, GAME.chapters[editing.trackId] || [], book(), editing.trackId) || []).find(item => item.chapterId === editing.chapterId);
-      (row && row.items || []).forEach(item => {
-        if (item.section === section.id && item.map === previousMap) retagMap(item.id, "");
-      });
-    }
+    const presets = (globalThis.GAME && GAME.maps) || [];
+    const row = (GuideProgress.mergeTrack(ROUTE, GAME.chapters[editing.trackId] || [], book(), editing.trackId) || []).find(item => item.chapterId === editing.chapterId);
+    (row && row.items || []).forEach(item => {
+      if (!item || item.section !== section.id) return;
+      const nextMap = GuideProgress.followSectionMap(item.map || "", section.map || "", presets);
+      if ((item.map || "") !== nextMap) retagMap(item.id, nextMap);
+    });
   }
 
   function retagMap(id, map) {
