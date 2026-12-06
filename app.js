@@ -3688,6 +3688,15 @@
     image.hidden = false;
     showPinnedMap(image, mapPop.dataset.src, key);
   });
+  document.addEventListener("ggs-library-put", event => {
+    const key = event.detail && event.detail.key;
+    if (!key || mapPop.hidden) return;
+    const current = mapPop.dataset.lib || "";
+    const resolved = globalThis.GuideImages && GuideImages.resolve ? GuideImages.resolve(current) : current;
+    if (current !== key && resolved !== key) return;
+    const image = mapPop.querySelector("img");
+    if (image) showPinnedMap(image, mapPop.dataset.src, current || key);
+  });
   const mapImage = mapPop.querySelector("img");
   const mapView = { scale: 1, x: 0, y: 0, drag: null, pointers: new Map() };
   function resetMapView() {

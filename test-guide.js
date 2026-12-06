@@ -13,7 +13,7 @@ assert.strictEqual(guide.GAME.storage.state, "ggs-sample-state");
 assert.strictEqual(guide.GAME.storage.textEdits, "ggs-sample-text");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ggs-sample-cards");
 assert.ok(!JSON.stringify(guide.GAME.storage).includes("ff7r"));
-assert.strictEqual(guide.GAME.cache, "game-guide-studio-v23");
+assert.strictEqual(guide.GAME.cache, "game-guide-studio-v24");
 assert.strictEqual(progress.APP, "game-guide-studio");
 
 const fresh = progress.emptyState();
@@ -659,6 +659,61 @@ assert.strictEqual(progress.visibleMap({ map: "" }, { map: "chapter01" }), "chap
 assert.strictEqual(progress.visibleMap({ map: "chapter01" }, { map: "chapter01" }), "chapter01");
 assert.strictEqual(progress.visibleMap({ map: "maps/01.png" }, { map: "chapter01" }), "maps/01.png");
 assert.strictEqual(progress.visibleMap({ map: "" }, { map: "" }), "");
+const mapPresets = [
+  { id: "z2-west" }, { id: "z2-east" }, { id: "z2-legend" }, { id: "z2-death" },
+  { id: "z2-dm-cave-06" }, { id: "z2-dm-rock" }, { id: "z2-dm-rock-a" }
+];
+assert.strictEqual(progress.followSectionMap("z2-west", "z2-east", mapPresets), "");
+assert.strictEqual(progress.followSectionMap("z2-dm-cave-06", "z2-death", mapPresets), "z2-dm-cave-06");
+assert.strictEqual(progress.followSectionMap("z2-dm-rock", "z2-death", mapPresets), "z2-dm-rock");
+assert.strictEqual(progress.followSectionMap("z2-town-rauru-c", "z2-west", mapPresets), "z2-town-rauru-c");
+assert.strictEqual(progress.freshLibrarySrc("maps/z2-east.png", "blob:old", "maps/z2-east.png", "blob:new"), "blob:new");
+assert.strictEqual(progress.freshLibrarySrc("maps/z2-east.png", "blob:same", "maps/z2-east.png", "blob:same"), "");
+const sailBase = {
+  id: "z2v-09-sail",
+  flag: "story",
+  flags: ["story"],
+  title: "イカダで東の大陸へ",
+  detail: "元の本文",
+  section: "z2v-09-sail",
+  map: "z2-west"
+};
+const sailBook = progress.emptyCardBook();
+sailBook.patches["z2v-09-sail"] = { detail: "編集した本文", map: "z2-west" };
+const sailRoute = { main: [{ chapterId: "z2v-09", title: "東の大陸とナボール", sections: [{ id: "z2v-09-sail", title: "イカダで東へ", map: "z2-east", note: "" }], items: [sailBase] }] };
+const sailChapters = [{ id: "z2v-09", title: "東の大陸とナボール" }];
+const sailBefore = progress.mergeTrack(sailRoute, sailChapters, sailBook, "main")[0];
+const sailItem = sailBefore.items.find(item => item.id === "z2v-09-sail");
+const sailSection = sailBefore.sections.find(item => item.id === "z2v-09-sail");
+assert.strictEqual(progress.visibleMap(sailItem, sailSection), "z2-west");
+const sailFields = {
+  title: sailItem.title,
+  detail: sailItem.detail,
+  flag: "story",
+  flags: ["story"],
+  deadline: "",
+  source: "",
+  trophy: "",
+  map: progress.followSectionMap(sailItem.map, sailSection.map, mapPresets),
+  parent: "",
+  quest: "",
+  section: "z2v-09-sail",
+  template: "",
+  location: "",
+  items: []
+};
+const sailSaved = progress.upsertRouteCard(sailBook, sailBase, "z2v-09-sail", sailFields, "main", "z2v-09", ["z2v-09-sail"], ["z2v-09-sail"]);
+const sailAfter = progress.mergeTrack(sailRoute, sailChapters, progress.normalizeCardBook(JSON.parse(JSON.stringify(sailSaved))), "main")[0];
+const sailShown = sailAfter.items.find(item => item.id === "z2v-09-sail");
+assert.strictEqual(sailShown.detail, "編集した本文");
+assert.strictEqual(progress.visibleMap(sailShown, sailAfter.sections.find(item => item.id === "z2v-09-sail")), "z2-east");
+assert.strictEqual(sailSaved.patches["z2v-09-sail"].detail, "編集した本文");
+globalThis.MAP_FILES = [{ id: "z2-east", file: "maps/z2-east.png" }];
+const replacedMap = progress.blockHtml([{ type: "image", src: "maps/z2-east.png", caption: "東" }]);
+assert.ok(replacedMap.includes('data-lib="maps/z2-east.png"'), replacedMap);
+assert.ok(replacedMap.includes('src="maps/z2-east.png"'), replacedMap);
+assert.deepStrictEqual(progress.libraryExportPlan([{ id: "maps/z2-east.png" }], { includeLibrary: true }).map(file => file.path), ["maps/z2-east.png"]);
+delete globalThis.MAP_FILES;
 const blank = progress.validateRouteFields({ title: "", detail: "", flag: "item", template: "tpl-chest" }, ["item"], []);
 assert.strictEqual(blank.error, undefined);
 assert.strictEqual(blank.value.template, "tpl-chest");
