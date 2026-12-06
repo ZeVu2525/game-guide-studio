@@ -325,7 +325,7 @@
   function mapPreviewSrc(value) {
     if (!value) return { libraryKey: "", fallback: "" };
     if (/^chapter[0-9-]+$/.test(value)) return { libraryKey: GuideProgress.libraryKey("maps", "jun-field-" + value + ".png"), fallback: "" };
-    return GuideProgress.mapChoice(value, repoMaps(), []);
+    return GuideProgress.mapChoice(value, repoMaps(), (globalThis.GAME && GAME.maps) || []);
   }
 
   async function paintMapPreview() {
@@ -367,12 +367,22 @@
     return GuideProgress.isLibraryKey(normalized) ? normalized : "";
   }
 
+  function registeredMapOptions(current) {
+    const maps = (globalThis.GAME && GAME.maps) || [];
+    const options = ['<option value="">登録された地図は使わない</option>'].concat(maps.filter(map => map && map.id).map(map => {
+      const selected = map.id === current ? " selected" : "";
+      return `<option value="${escapeAttr(map.id)}"${selected}>${escapeText(map.label || map.id)}</option>`;
+    }));
+    return `<select data-map-preset aria-label="登録された地図">${options.join("")}</select>`;
+  }
+
   function mapFields(current) {
     const value = String(current || "");
     const library = mapLibraryValue(value);
     const folder = library ? library.split("/").slice(0, -1).join("/") : "maps";
     return [
       `<input type="hidden" name="mapUrl" value="${escapeAttr(value)}">`,
+      field("登録された地図", registeredMapOptions(value)),
       field("画像ライブラリ", `<select data-lib-folder data-picker="map" data-current="${escapeAttr(folder || "maps")}"></select><select data-img-lib data-picker="map" data-folder="${escapeAttr(folder || "maps")}" data-current="${escapeAttr(library)}"><option value="">このブラウザの地図は使わない</option></select>`),
       '<label class="map-file">画像ファイル<input id="map-file" name="mapFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>',
       '<p id="map-file-note">選んだ画像は、このブラウザの画像ライブラリにファイル名で保存します。書き出しや GitHub には画像そのものは入りません。</p>',
@@ -429,6 +439,15 @@
     if (mapLibrary) mapLibrary.addEventListener("change", () => {
       if (!url) return;
       url.value = mapLibrary.value;
+      const preset = form.querySelector("[data-map-preset]");
+      if (preset && preset.value && preset.value !== url.value) preset.value = "";
+      paintMapPreview();
+    });
+    const mapPreset = form.querySelector("[data-map-preset]");
+    if (mapPreset) mapPreset.addEventListener("change", () => {
+      if (!url) return;
+      url.value = mapPreset.value;
+      if (mapLibrary && mapPreset.value) mapLibrary.value = "";
       paintMapPreview();
     });
     fillLibrarySelects(form);

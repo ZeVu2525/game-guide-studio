@@ -3053,7 +3053,7 @@
     return '<figure class="blk-img w-' + width + " align-" + align + '" data-bpath="' + path + '"' + pct + ">" + image + '<i class="blk-resize" data-bpath="' + path + '"></i>' + (caption ? "<figcaption>" + caption + "</figcaption>" : "") + "</figure>";
   }
 
-  function validateRouteFields(fields, flagIds, trophyIds) {
+  function validateRouteFields(fields, flagIds, trophyIds, catalog) {
     const title = toHalfWidth(fields && fields.title).trim();
     const detail = toHalfWidth(fields && fields.detail).trim();
     const flags = cardFlags(fields).filter(id => !flagIds || flagIds.indexOf(id) >= 0);
@@ -3067,8 +3067,8 @@
     if (source && !/^https:\/\//i.test(source)) return { error: "出典は https:// から始めるか、空にします。" };
     if (flags.indexOf("trophy") >= 0 && !trophy) return { error: "トロフィーを選んでください。" };
     if (trophy && trophyIds && trophyIds.indexOf(trophy) < 0) return { error: "選んだトロフィーが台帳にありません。" };
-    const map = String(fields && fields.map || "").trim();
-    if (map && !validMapValue(map)) return { error: "地図は章のID、https:// の画像、または画像ファイルにしてください。" };
+    const map = storedMapValue(fields && fields.map, fields && fields.maps, catalog);
+    if (map === null) return { error: "地図は章のID、https:// の画像、または画像ファイルにしてください。" };
     const parent = String(fields && fields.parent || "").trim();
     const quest = String(fields && fields.quest || "").trim();
     const section = String(fields && fields.section || "").trim();
@@ -3085,7 +3085,7 @@
     return { value };
   }
 
-  function validateCatalogFields(fields) {
+  function validateCatalogFields(fields, catalog) {
     const name = toHalfWidth(fields && fields.name).trim();
     const detail = toHalfWidth(fields && fields.detail).trim();
     const area = toHalfWidth(fields && fields.area).trim();
@@ -3093,8 +3093,8 @@
     if (!name) return { error: "名前が空です。" };
     if (!detail) return { error: "説明が空です。" };
     if (source && !/^https:\/\//i.test(source)) return { error: "出典は https:// から始めるか、空にします。" };
-    const map = String(fields && fields.map || "").trim();
-    if (map && !validMapValue(map)) return { error: "地図は章のID、https:// の画像、または画像ファイルにしてください。" };
+    const map = storedMapValue(fields && fields.map, fields && fields.maps, catalog);
+    if (map === null) return { error: "地図は章のID、https:// の画像、または画像ファイルにしてください。" };
     const value = { name, detail, area, source, map, location: placeName(fields && fields.location), missable: !!(fields && fields.missable) };
     CATALOG_FIELDS.forEach(key => {
       if (value[key] != null || fields[key] == null || key === "missable") return;
@@ -3205,8 +3205,56 @@
     return "var ENEMIES = " + sourceValue(list || [], 0) + ";\n\nglobalThis.ENEMIES = ENEMIES;\n";
   }
 
-  function validMapValue(map) {
-    return /^chapter[0-9-]+$/.test(map) || /^https:\/\//i.test(map) || /^data:image\/(?:png|jpeg|gif|webp);base64,/i.test(map) || /^maps\/[a-z0-9][a-z0-9._-]*\.(?:png|jpe?g|gif|webp)$/i.test(map) || isLibraryKey(map);
+  function registeredMapIds(extra) {
+    const ids = new Set();
+    const add = list => {
+      (list || []).forEach(entry => {
+        if (!entry) return;
+        if (typeof entry === "string") ids.add(entry);
+        else {
+          if (entry.id) ids.add(String(entry.id));
+          if (entry.file) ids.add(String(entry.file));
+        }
+      });
+    };
+    add(extra);
+    if (typeof globalThis !== "undefined" && globalThis) {
+      if (globalThis.GAME) add(globalThis.GAME.maps);
+      add(globalThis.MAP_FILES);
+    }
+    return ids;
+  }
+
+  function validMapToken(map, extra) {
+    const text = String(map || "").trim();
+    if (!text) return false;
+    if (registeredMapIds(extra).has(text)) return true;
+    return /^chapter[0-9-]+$/.test(text) || /^https:\/\//i.test(text) || /^data:image\/(?:png|jpeg|gif|webp);base64,/i.test(text) || /^maps\/[a-z0-9][a-z0-9._-]*\.(?:png|jpe?g|gif|webp)$/i.test(text) || isLibraryKey(text);
+  }
+
+  function mapTokens(map, extra) {
+    if (Array.isArray(map)) return map.map(item => String(item || "").trim()).filter(Boolean);
+    const text = String(map || "").trim();
+    if (!text) return [];
+    if (validMapToken(text, extra)) return [text];
+    if (text.indexOf(",") >= 0) {
+      const parts = text.split(",").map(part => part.trim()).filter(Boolean);
+      if (parts.length > 1 && parts.every(part => validMapToken(part, extra))) return parts;
+    }
+    return [text];
+  }
+
+  function validMapValue(map, extra) {
+    const tokens = mapTokens(map, extra);
+    return tokens.length > 0 && tokens.every(token => validMapToken(token, extra));
+  }
+
+  function storedMapValue(map, maps, catalog) {
+    if (Array.isArray(maps) && maps.some(item => String(item || "").trim() && !validMapToken(item, catalog))) return null;
+    const text = Array.isArray(map) ? map.join(",") : String(map || "").trim();
+    if (!text) return "";
+    if (!validMapValue(map, catalog)) return null;
+    return mapTokens(map, catalog)[0] || "";
   }
 
   function orderForSave(ids, id, parentId, previousParent, insertAfter) {
