@@ -73,7 +73,7 @@
     const next = clone(pack);
     next.game.id = id;
     next.game.storage = storageFor(id);
-    next.game.cache = "game-guide-studio-v18";
+    next.game.cache = "game-guide-studio-v19";
     if (root.GAME && root.GAME.cacheFiles) next.game.cacheFiles = root.GAME.cacheFiles;
     store().setItem(PACK_PREFIX + id, JSON.stringify(next));
     return next;
@@ -97,7 +97,7 @@
   function applyPack(pack) {
     const game = clone(pack.game);
     game.storage = storageFor(game.id);
-    game.cache = "game-guide-studio-v18";
+    game.cache = "game-guide-studio-v19";
     if (root.GAME && root.GAME.cacheFiles) game.cacheFiles = root.GAME.cacheFiles;
     root.GAME = game;
     root.ROUTE = clone(pack.route || {});
@@ -189,10 +189,12 @@
     "zelda2": [
       "4cdf51ac02832d090699fd96",
       "31b2a25e23277c8fb5e7deb0",
-      "d20b3efb1a0e02e4608921a9"
+      "d20b3efb1a0e02e4608921a9",
+      "1d9ca48b3ef4a4ac45450449"
     ],
     "zelda2-video": [
-      "e0e5904210416add8bd0af68"
+      "e0e5904210416add8bd0af68",
+      "72516243e71313f42af96b05"
     ],
     "sample": [
       "a024f3d022eb4de3d3d0b74a",
