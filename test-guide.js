@@ -13,7 +13,7 @@ assert.strictEqual(guide.GAME.storage.state, "ggs-sample-state");
 assert.strictEqual(guide.GAME.storage.textEdits, "ggs-sample-text");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ggs-sample-cards");
 assert.ok(!JSON.stringify(guide.GAME.storage).includes("ff7r"));
-assert.strictEqual(guide.GAME.cache, "game-guide-studio-v11");
+assert.strictEqual(guide.GAME.cache, "game-guide-studio-v12");
 assert.strictEqual(progress.APP, "game-guide-studio");
 
 const fresh = progress.emptyState();
@@ -676,6 +676,53 @@ const imageMap = progress.validateRouteFields({
 assert.strictEqual(imageMap.value.map, "data:image/png;base64,aaaa");
 const badMap = progress.validateRouteFields({ title: "t", detail: "d", flag: "story", map: "javascript:alert(1)" }, ["story"], []);
 assert.ok(badMap.error);
+const unknownSegment = progress.validateRouteFields({ title: "t", detail: "d", flag: "story", map: "z2-palace-1-a" }, ["story"], []);
+assert.ok(unknownSegment.error);
+function zeldaItem(id) {
+  let found = null;
+  zeldaPack.route.main.forEach(row => (row.items || []).forEach(item => {
+    if (item.id === id) found = item;
+  }));
+  return found;
+}
+const routeFlags = ["story", "item", "battle", "deadline", "request", "optional", "trophy"];
+const palaceCard = zeldaItem("z2-02-enter");
+const palaceSave = progress.validateRouteFields(palaceCard, routeFlags, [], zeldaPack.game.maps);
+assert.ok(!palaceSave.error, palaceSave.error);
+assert.strictEqual(palaceSave.value.map, "z2-palace-1-a");
+assert.strictEqual(palaceSave.value.title, palaceCard.title);
+const townCard = zeldaItem("z2-01-shield");
+const townSave = progress.validateRouteFields(townCard, routeFlags, [], zeldaPack.game.maps);
+assert.ok(!townSave.error, townSave.error);
+assert.strictEqual(townSave.value.map, "z2-town-rauru-c");
+const multi = progress.validateRouteFields({
+  title: "並び",
+  detail: "d",
+  flag: "story",
+  map: "z2-palace-1-b",
+  maps: ["z2-palace-1-a", "z2-palace-1-b", "z2-palace-1-c", "z2-palace-1-d", "z2-palace-1"]
+}, ["story"], [], zeldaPack.game.maps);
+assert.ok(!multi.error, multi.error);
+assert.strictEqual(multi.value.map, "z2-palace-1-b");
+const listedMaps = progress.validateRouteFields({
+  title: "並び",
+  detail: "d",
+  flag: "story",
+  map: ["z2-town-rauru-c", "z2-town-rauru-a", "z2-town-rauru-d"]
+}, ["story"], [], zeldaPack.game.maps);
+assert.ok(!listedMaps.error, listedMaps.error);
+assert.strictEqual(listedMaps.value.map, "z2-town-rauru-c");
+const legend = progress.validateRouteFields({ title: "凡例", detail: "d", flag: "story", map: "z2-legend" }, ["story"], [], zeldaPack.game.maps);
+assert.strictEqual(legend.value.map, "z2-legend");
+const zelda1Map = progress.validateRouteFields({ title: "t", detail: "d", flag: "story", map: "q1-overworld" }, ["story"], [], guide.GAME.maps);
+assert.ok(!zelda1Map.error, zelda1Map.error);
+assert.strictEqual(zelda1Map.value.map, "q1-overworld");
+const previousGame = globalThis.GAME;
+globalThis.GAME = { maps: zeldaPack.game.maps };
+const viaGame = progress.validateRouteFields(palaceCard, routeFlags, []);
+assert.ok(!viaGame.error, viaGame.error);
+assert.strictEqual(viaGame.value.map, palaceCard.map);
+globalThis.GAME = previousGame;
 const questBase = { items: [{ id: "q", name: "Q", detail: "d", map: "https://example.com/a.png", steps: ["s"] }] };
 const questBook = progress.upsertCatalogCard(progress.emptyCardBook(), questBase.items[0], "q", {
   name: "Q",
@@ -1288,6 +1335,8 @@ assert.ok(appSource.includes("icon-badge-add"));
   const saveRoute = editSrc.slice(editSrc.indexOf("function saveRoute"), editSrc.indexOf("function saveCatalog"));
   const validateCall = saveRoute.slice(saveRoute.indexOf("validateRouteFields("), saveRoute.indexOf(", flagIds"));
   assert.ok(validateCall.includes("location: data.get(\"location\")"));
+  assert.ok(editSrc.includes("data-map-preset"));
+  assert.ok(editSrc.includes("登録された地図"));
 }
 assert.ok(!editSrc.includes('<select data-rt="size">'));
 assert.ok(!editSrc.includes('<select data-rt="font">'));
