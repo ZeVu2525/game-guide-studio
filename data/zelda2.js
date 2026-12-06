@@ -499,6 +499,7 @@
         items: [
           card({
             id: "z2-05-caves",
+            map: "z2-dm-cave-06",
             flag: "story",
             title: "洞窟を右の抜け道で抜ける",
             detail: "サリアの南の洞窟から入り、分岐はいちばん右。目標は全部4。",
@@ -519,6 +520,7 @@
           }),
           card({
             id: "z2-05-hammer",
+            map: "z2-dm-rock",
             flag: "item",
             title: "ハンマー",
             detail: "砂漠の穴から溶岩の部屋へ降り、奥で取る。",
@@ -536,6 +538,7 @@
           }),
           card({
             id: "z2-05-magic2",
+            map: "z2-dm-rock-under",
             flag: "item",
             title: "マジックの器 2（魔力6）",
             detail: "ハンマーの穴の左の岩を壊して落ちた先。",
@@ -561,6 +564,7 @@
           }),
           card({
             id: "z2-05-to-mido",
+            map: "z2-dm-cave-16",
             flag: "story",
             title: "長い橋を渡ってミドへ",
             detail: "迷路の右側の洞窟を出ると、長い橋の西端。橋は2画面。",
@@ -1646,6 +1650,24 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
     maps: [
       { id: "z2-west", label: "西ハイラル" },
       { id: "z2-death", label: "デスマウンテンの洞窟" },
+      { id: "z2-dm-cave-06", label: "洞窟6（6A→6B）" },
+      { id: "z2-dm-cave-07", label: "洞窟7（7A→7B）" },
+      { id: "z2-dm-cave-08", label: "洞窟8（8A→8B）" },
+      { id: "z2-dm-cave-11", label: "洞窟11（11A→11B）" },
+      { id: "z2-dm-cave-12", label: "洞窟12（12A→12B）" },
+      { id: "z2-dm-cave-13", label: "洞窟13（13A→13B）" },
+      { id: "z2-dm-cave-14", label: "洞窟14（14A→14B）" },
+      { id: "z2-dm-cave-15", label: "洞窟15（15A→15B）" },
+      { id: "z2-dm-cave-16", label: "洞窟16（16A→16B）" },
+      { id: "z2-dm-rock-a", label: "メガネ岩 A（入口）" },
+      { id: "z2-dm-rock-b", label: "メガネ岩 B（エレベーター）" },
+      { id: "z2-dm-rock-c", label: "メガネ岩 C（行き止まり）" },
+      { id: "z2-dm-rock-d", label: "メガネ岩 D（下の階）" },
+      { id: "z2-dm-rock-e", label: "メガネ岩 E（行き止まり）" },
+      { id: "z2-dm-rock-f", label: "メガネ岩 F（溶岩）" },
+      { id: "z2-dm-rock-g", label: "メガネ岩 G（ハンマー）" },
+      { id: "z2-dm-rock-under", label: "メガネ岩の下（マジックの器）" },
+      { id: "z2-dm-rock", label: "メガネ岩 全体" },
       { id: "z2-maze", label: "迷路島" },
       { id: "z2-east", label: "東ハイラル" },
       { id: "z2-legend", label: "凡例" },
