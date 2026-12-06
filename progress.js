@@ -1749,7 +1749,23 @@
       const segs = ids.filter(item => item.indexOf(prefix + "-") === 0 && item.length === prefix.length + 2).sort();
       return segs.length ? segs : [id];
     }
-    if (id === "z2-west" || id === "z2-death" || id === "z2-east" || id === "z2-maze" || id === "z2-legend") {
+    if (id === "z2-death" || /^z2-dm-cave-\d+$/.test(id)) {
+      const list = ["z2-death"];
+      if (ids.indexOf("z2-legend") >= 0) list.push("z2-legend");
+      ids.forEach(item => {
+        if (/^z2-dm-cave-/.test(item)) list.push(item);
+      });
+      return list;
+    }
+    if (/^z2-dm-rock(?:-[a-z]+)?$/.test(id)) {
+      const segs = [];
+      ids.forEach(item => {
+        if (/^z2-dm-rock-[a-z]+$/.test(item)) segs.push(item);
+      });
+      if (ids.indexOf("z2-dm-rock") >= 0) segs.push("z2-dm-rock");
+      return segs.length ? segs : [id];
+    }
+    if (id === "z2-west" || id === "z2-east" || id === "z2-maze" || id === "z2-legend") {
       const primary = id === "z2-legend" ? "z2-west" : id;
       const list = [primary];
       if (ids.indexOf("z2-legend") >= 0) list.push("z2-legend");
@@ -1760,8 +1776,14 @@
 
   function mapTabLabel(id, presets) {
     const text = String(id || "");
-    if (/^z2-palace-\d+$/.test(text)) return "全体";
+    if (/^z2-palace-\d+$/.test(text) || text === "z2-dm-rock") return "全体";
     if (text === "z2-legend") return "凡例";
+    if (text === "z2-death") return "地上";
+    if (text === "z2-dm-rock-under") return "器の洞窟";
+    const cave = text.match(/^z2-dm-cave-(\d+)$/);
+    if (cave) return "洞窟" + String(Number(cave[1]));
+    const rock = text.match(/^z2-dm-rock-([a-g])$/);
+    if (rock) return rock[1].toUpperCase();
     const letter = text.match(/^(?:z2-palace-\d+|z2-town-.+)-([a-z])$/);
     if (letter) return letter[1].toUpperCase();
     const preset = (presets || []).find(entry => entry && entry.id === text);
