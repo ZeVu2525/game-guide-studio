@@ -82,18 +82,25 @@
 
   function openModal() {
     note.textContent = "";
-    const ready = (globalThis.BUNDLED_GAMES || []).some(pack => pack && pack.game && pack.game.id === "zelda2");
+    const version = (globalThis.GAME && GAME.cache) || "game-guide-studio-v13";
+    const needed = [
+      ["zelda2", "data/zelda2.js"],
+      ["zelda2-video", "data/zelda2video.js"]
+    ].filter(pair => !(globalThis.BUNDLED_GAMES || []).some(pack => pack && pack.game && pack.game.id === pair[0]));
     const paint = () => {
       if (projects.syncBundled) projects.syncBundled();
       paintList();
     };
-    if (!ready) {
-      const script = document.createElement("script");
-      const version = (globalThis.GAME && GAME.cache) || "game-guide-studio-v12";
-      script.src = "data/zelda2.js?v=" + encodeURIComponent(version);
-      script.onload = paint;
-      script.onerror = paint;
-      document.head.appendChild(script);
+    if (needed.length) {
+      let left = needed.length;
+      needed.forEach(pair => {
+        const script = document.createElement("script");
+        script.src = pair[1] + "?v=" + encodeURIComponent(version);
+        const done = () => { if (--left === 0) paint(); };
+        script.onload = done;
+        script.onerror = done;
+        document.head.appendChild(script);
+      });
     }
     paint();
     modal.hidden = false;
