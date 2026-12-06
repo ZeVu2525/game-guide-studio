@@ -13,7 +13,7 @@ assert.strictEqual(guide.GAME.storage.state, "ggs-sample-state");
 assert.strictEqual(guide.GAME.storage.textEdits, "ggs-sample-text");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ggs-sample-cards");
 assert.ok(!JSON.stringify(guide.GAME.storage).includes("ff7r"));
-assert.strictEqual(guide.GAME.cache, "game-guide-studio-v20");
+assert.strictEqual(guide.GAME.cache, "game-guide-studio-v21");
 assert.strictEqual(progress.APP, "game-guide-studio");
 
 const fresh = progress.emptyState();
@@ -1727,7 +1727,7 @@ deathCaves.concat(["z2-dm-rock-a", "z2-dm-rock-g", "z2-dm-rock-under", "z2-dm-ro
   assert.strictEqual(choice.fallback, "");
 });
 const videoById = id => (videoPack.route.main || []).flatMap(row => row.items || []).find(item => item.id === id);
-assert.strictEqual(videoById("z2v-06-caves").map, "z2-death");
+assert.strictEqual(videoById("z2v-06-caves").map, "z2-dm-cave-06");
 assert.strictEqual(videoById("z2v-06-hammer").map, "z2-dm-rock");
 assert.strictEqual(videoById("z2v-06-magic2").map, "z2-dm-rock-under");
 const bootStorage = memoryStorage();
