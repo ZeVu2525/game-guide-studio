@@ -112,7 +112,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0101",
-          location: "H8（Lando座標 8-8）",
+          location: "H8",
           items: [
             {
               id: "q1-wood-sword",
@@ -137,7 +137,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/68350",
-          location: "D8(Lando座標 8-4)"
+          location: "D8"
         },
         {
           id: "q1-ch01-02",
@@ -411,7 +411,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0101",
-          location: "C13(Lando座標 13-3)",
+          location: "C13",
           items: [
             {
               id: "q1-heart-c13",
@@ -459,7 +459,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0101",
-          location: "A11(Lando座標 11-1)",
+          location: "A11",
           items: [
             {
               id: "q1-white-sword",
@@ -571,7 +571,7 @@ var ROUTE = {
             "s:place"
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0101",
-          location: "G7(Lando座標 7-7)",
+          location: "G7",
           items: [
             {
               id: "q1-blue-candle",
@@ -592,7 +592,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0101",
-          location: "G8(Lando座標 8-7)"
+          location: "G8"
         },
         {
           id: "q1-ch00-04",
@@ -662,7 +662,7 @@ var ROUTE = {
             "s:place"
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0101",
-          location: "H12(Lando座標 12-8)",
+          location: "H12",
           items: [
             {
               id: "q1-heart-h12",
@@ -683,7 +683,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0101",
-          location: "G12(Lando座標 12-7)"
+          location: "G12"
         },
         {
           id: "q1-ch00-23",
@@ -698,7 +698,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0101",
-          location: "F12(Lando座標 12-6)"
+          location: "F12"
         },
         {
           id: "q1-ch00-14",
@@ -782,7 +782,7 @@ var ROUTE = {
             }
           ],
           source: "https://pixelguides.org/the-legend-of-zelda/quest-1-level-2/",
-          location: "D13(Lando座標 13-4)"
+          location: "D13"
         },
         {
           id: "q1-ch02-02",
@@ -1034,7 +1034,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0101",
-          location: "E8(Lando座標 8-5)",
+          location: "E8",
           items: [
             {
               id: "q1-heart-e8",
@@ -1081,7 +1081,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0101",
-          location: "G5(Lando座標 5-7)",
+          location: "G5",
           items: [
             {
               id: "q1-potion",
@@ -1128,7 +1128,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0101",
-          location: "D5(Lando座標は5-5と記載)",
+          location: "D5",
           items: [
             {
               id: "q1-blue-ring",
@@ -1319,7 +1319,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0107",
-          location: "F16(Lando座標 16-6)",
+          location: "F16",
           items: [
             {
               id: "q1-heart-f16",
@@ -1344,7 +1344,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0105",
-          location: "C16(Lando座標 16-3)",
+          location: "C16",
           items: [
             {
               id: "q1-heart-c16",
@@ -1494,7 +1494,7 @@ var ROUTE = {
             }
           ],
           source: "https://pixelguides.org/the-legend-of-zelda/quest-1-level-3/",
-          location: "H5(Lando座標 5-8)",
+          location: "H5",
           enemies: [
             "en-darknut"
           ]
@@ -1673,7 +1673,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0108",
-          location: "A12(Lando座標 12-1)"
+          location: "A12"
         },
         {
           id: "q1-ch07-02",
@@ -1867,7 +1867,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0109",
-          location: "C3(Lando座標 3-3)"
+          location: "C3"
         },
         {
           id: "q1-ch08-02",
@@ -2012,7 +2012,7 @@ var ROUTE = {
           id: "q1-ch09-01",
           flag: "dungeon",
           title: "LEVEL-7の入口(E3)",
-          detail: "妖精のいない池の画面で笛を吹くと、水が引いて階段が出る。\n持ち物の確認\nエサ(グランブル用)と100ルピー(ボム所持数アップ用)を必ず持って入る(Lando)。",
+          detail: "妖精のいない池の画面で笛を吹くと、水が引いて階段が出る。\n持ち物の確認\nエサ(グランブル用)と100ルピー(ボム所持数アップ用)を必ず持って入る。",
           section: "q1-ch09-sec-1",
           blocks: [
             {
@@ -2034,7 +2034,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "エサ(グランブル用)と100ルピー(ボム所持数アップ用)を必ず持って入る(Lando)。"
+                  html: "エサ(グランブル用)と100ルピー(ボム所持数アップ用)を必ず持って入る。"
                 }
               ],
               bg: "#fff4e5",
@@ -2043,7 +2043,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0110",
-          location: "E3(Lando座標 3-5)"
+          location: "E3"
         },
         {
           id: "q1-ch09-02",
@@ -2942,7 +2942,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "H8(Lando座標 8-8)",
+          location: "H8",
           items: [
             {
               id: "q2-wood-sword",
@@ -3000,7 +3000,7 @@ var ROUTE = {
             "battle"
           ],
           title: "ハートの器(北西の墓場 C1)",
-          detail: "迷いの森を抜けたら、北に4画面進む。\n北西の墓場の画面で、中段の左から2番目の墓石を上へ押すと階段が出る。洞窟でハートの器を選ぶ。\nどの墓石か\nLandoは「中段の墓石のどれか」、RJHarrison・ZeldaCollectionは「中段の左から2番目」。",
+          detail: "迷いの森を抜けたら、北に4画面進む。\n北西の墓場の画面で、中段の左から2番目の墓石を上へ押すと階段が出る。洞窟でハートの器を選ぶ。\nどの墓石か\n中段の左から2番目の墓石を上へ押す。",
           section: "q2-ch00-sec-1",
           blocks: [
             {
@@ -3022,7 +3022,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "Landoは「中段の墓石のどれか」、RJHarrison・ZeldaCollectionは「中段の左から2番目」。"
+                  html: "中段の左から2番目の墓石を上へ押す。"
                 }
               ],
               bg: "#f3eefe",
@@ -3037,7 +3037,7 @@ var ROUTE = {
             "b:1"
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "C1(Lando座標 1-3)",
+          location: "C1",
           items: [
             {
               id: "q2-heart-c1",
@@ -3061,7 +3061,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "C3(Lando座標 3-3)"
+          location: "C3"
         },
         {
           id: "q2-ch00-05",
@@ -3109,7 +3109,7 @@ var ROUTE = {
             "b:1"
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "C5(Lando座標 5-3)",
+          location: "C5",
           items: [
             {
               id: "q2-bracelet",
@@ -3164,7 +3164,7 @@ var ROUTE = {
             "b:1"
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "C6(Lando座標 6-3)",
+          location: "C6",
           items: [
             {
               id: "q2-bombs",
@@ -3189,7 +3189,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "B2(Lando座標 2-2)",
+          location: "B2",
           items: [
             {
               id: "q2-letter",
@@ -3235,7 +3235,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "C14(Lando座標 14-3)"
+          location: "C14"
         },
         {
           id: "q2-ch00-10",
@@ -3254,7 +3254,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "D14(Lando座標 14-4)",
+          location: "D14",
           enemies: [
             "en-armos"
           ]
@@ -3276,7 +3276,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "G7(Lando座標 7-7)",
+          location: "G7",
           items: [
             {
               id: "q2-blue-candle",
@@ -3323,7 +3323,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "F4(Lando座標 4-6)"
+          location: "F4"
         },
         {
           id: "q2-ch00-13",
@@ -3338,7 +3338,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "F7(Lando座標 7-6)"
+          location: "F7"
         },
         {
           id: "q2-ch00-14",
@@ -3357,7 +3357,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "E7(Lando座標 7-5)",
+          location: "E7",
           items: [
             {
               id: "q2-magic-shield",
@@ -3378,7 +3378,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "E9(Lando座標 9-5)"
+          location: "E9"
         },
         {
           id: "q2-ch00-16",
@@ -3393,7 +3393,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "D9(Lando座標 9-4)"
+          location: "D9"
         },
         {
           id: "q2-ch00-17",
@@ -3412,7 +3412,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "F15(Lando座標 15-6)",
+          location: "F15",
           enemies: [
             "en-armos"
           ]
@@ -3425,7 +3425,7 @@ var ROUTE = {
             "item"
           ],
           title: "ブルーリングを買う(A16 250ルピー)",
-          detail: "西に1、北に4、東に2画面進み、岩壁の見えない通り道を北へ抜ける。\n見えない通り道は、B16の木の右の枝のそばに立って北へ歩く。抜けた先のショップでブルーリングを買う。\n裏では早めに\n裏のダンジョンは敵が強い。ブルーリングの防御は特に重要(Lando)。",
+          detail: "西に1、北に4、東に2画面進み、岩壁の見えない通り道を北へ抜ける。\n見えない通り道は、B16の木の右の枝のそばに立って北へ歩く。抜けた先のショップでブルーリングを買う。\n裏では早めに\n裏のダンジョンは敵が強い。ブルーリングの防御は特に重要。",
           section: "q2-ch00-sec-1",
           blocks: [
             {
@@ -3447,7 +3447,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "裏のダンジョンは敵が強い。ブルーリングの防御は特に重要(Lando)。"
+                  html: "裏のダンジョンは敵が強い。ブルーリングの防御は特に重要。"
                 }
               ],
               bg: "#e5f4ff",
@@ -3461,7 +3461,7 @@ var ROUTE = {
             "b:1"
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "A16(Lando座標 16-1)",
+          location: "A16",
           items: [
             {
               id: "q2-blue-ring",
@@ -3514,7 +3514,7 @@ var ROUTE = {
             "b:1"
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "A16(Lando座標 16-1)",
+          location: "A16",
           items: [
             {
               id: "q2-bait",
@@ -3535,7 +3535,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "B4(Lando座標 4-2)"
+          location: "B4"
         },
         {
           id: "q2-ch00-21",
@@ -3550,7 +3550,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "F2(Lando座標 2-6)"
+          location: "F2"
         },
         {
           id: "q2-ch00-22",
@@ -3565,7 +3565,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "F9(Lando座標 9-6)"
+          location: "F9"
         },
         {
           id: "q2-ch00-23",
@@ -3580,7 +3580,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "F12(Lando座標 12-6)"
+          location: "F12"
         },
         {
           id: "q2-ch00-24",
@@ -3599,7 +3599,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "C6(Lando座標 6-3)",
+          location: "C6",
           items: [
             {
               id: "q2-arrows",
@@ -3616,7 +3616,7 @@ var ROUTE = {
             "battle"
           ],
           title: "LEVEL-1の入口(D8)",
-          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から北に1、東に1、北に3、西に1画面進む。\n表と同じ湖の島。橋を渡って入る。中身は表とまったく違う。\n木の剣のまま\nホワイトソードはまだ取れない(ハートの器が足りない)。表のLEVEL-1より手ごわい(Lando)。\n赤バブル\n剣を封じられたら青バブルで戻す。見かけたら避ける(Lando)。",
+          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から北に1、東に1、北に3、西に1画面進む。\n表と同じ湖の島。橋を渡って入る。中身は表とまったく違う。\n木の剣のまま\nホワイトソードはまだ取れない(ハートの器が足りない)。表のLEVEL-1より手ごわい。\n赤バブル\n剣を封じられたら青バブルで戻す。見かけたら避ける。",
           section: "q2-ch01-sec-1",
           blocks: [
             {
@@ -3638,7 +3638,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "ホワイトソードはまだ取れない(ハートの器が足りない)。表のLEVEL-1より手ごわい(Lando)。"
+                  html: "ホワイトソードはまだ取れない(ハートの器が足りない)。表のLEVEL-1より手ごわい。"
                 }
               ],
               bg: "#fff0f1",
@@ -3660,7 +3660,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "剣を封じられたら青バブルで戻す。見かけたら避ける(Lando)。"
+                  html: "剣を封じられたら青バブルで戻す。見かけたら避ける。"
                 }
               ],
               bg: "#fff0f1",
@@ -3675,7 +3675,7 @@ var ROUTE = {
             "b:2"
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0202",
-          location: "D8(Lando座標 8-4)",
+          location: "D8",
           enemies: [
             "en-bubble"
           ]
@@ -3859,7 +3859,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0203",
-          location: "A11(Lando座標 11-1)",
+          location: "A11",
           items: [
             {
               id: "q2-white-sword",
@@ -3876,7 +3876,7 @@ var ROUTE = {
             "battle"
           ],
           title: "LEVEL-2の入口(D5)",
-          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から西に1、北に1、西に1、北に1、西に1、北に2画面進む。\n表でブルーリングのショップがあった広場。上段中央のアモスの下に入口がある。\n偽の壁が本格的に\n両方向に通れる壁と、一方通行の壁がある。迷いやすい(Lando)。\n地図にはカギが1本余計に要る\n地図を取るにはカギを1本使う。必要か決めてから進む(Lando)。",
+          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から西に1、北に1、西に1、北に1、西に1、北に2画面進む。\n表でブルーリングのショップがあった広場。上段中央のアモスの下に入口がある。\n偽の壁が本格的に\n両方向に通れる壁と、一方通行の壁がある。迷いやすい。\n地図にはカギが1本余計に要る\n地図を取るにはカギを1本使う。必要か決めてから進む。",
           section: "q2-ch03-sec-1",
           blocks: [
             {
@@ -3898,7 +3898,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "両方向に通れる壁と、一方通行の壁がある。迷いやすい(Lando)。"
+                  html: "両方向に通れる壁と、一方通行の壁がある。迷いやすい。"
                 }
               ],
               bg: "#fff0f1",
@@ -3920,7 +3920,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "地図を取るにはカギを1本使う。必要か決めてから進む(Lando)。"
+                  html: "地図を取るにはカギを1本使う。必要か決めてから進む。"
                 }
               ],
               bg: "#f3eefe",
@@ -3935,7 +3935,7 @@ var ROUTE = {
             "b:2"
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0204",
-          location: "D5(Lando座標 5-4)",
+          location: "D5",
           enemies: [
             "en-armos"
           ]
@@ -4147,7 +4147,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0205",
-          location: "D11(Lando座標 11-4)",
+          location: "D11",
           items: [
             {
               id: "q2-heart-d11",
@@ -4168,7 +4168,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0205",
-          location: "C12(Lando座標 12-3)"
+          location: "C12"
         },
         {
           id: "q2-ch04-03",
@@ -4178,7 +4178,7 @@ var ROUTE = {
             "item"
           ],
           title: "ハートの器(メガネ岩の東 A7)",
-          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から西に1、北に1、西に3、北に1、西に1、南に1、西に1画面進み、迷いの森(G2)を北、西、南、西の順に抜け、北に2、東に1、北に1、東に2、北に1、東に1、北に1、東に3、北に1、西に1画面進む。\nこの画面で笛を吹くと階段が出る。洞窟でハートの器を選ぶ。\n表現の違い\nLandoは「笛で湖を干上がらせる」、PixelGuides・ZeldaCollectionは「笛で階段が現れる」と説明。どちらもA7で笛を吹けばよい。",
+          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から西に1、北に1、西に3、北に1、西に1、南に1、西に1画面進み、迷いの森(G2)を北、西、南、西の順に抜け、北に2、東に1、北に1、東に2、北に1、東に1、北に1、東に3、北に1、西に1画面進む。\nこの画面で笛を吹くと階段が出る。洞窟でハートの器を選ぶ。\n笛\nA7で笛を吹くと階段が出る。",
           section: "q2-ch04-sec-1",
           blocks: [
             {
@@ -4190,7 +4190,7 @@ var ROUTE = {
               children: [
                 {
                   type: "text",
-                  html: "<b>表現の違い</b>",
+                  html: "<b>笛</b>",
                   icon: {
                     kind: "badge",
                     label: "メモ",
@@ -4200,7 +4200,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "Landoは「笛で湖を干上がらせる」、PixelGuides・ZeldaCollectionは「笛で階段が現れる」と説明。どちらもA7で笛を吹けばよい。"
+                  html: "A7で笛を吹くと階段が出る。"
                 }
               ],
               bg: "#f3eefe",
@@ -4214,7 +4214,7 @@ var ROUTE = {
             "b:1"
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0205",
-          location: "A7(Lando座標 7-1)",
+          location: "A7",
           items: [
             {
               id: "q2-heart-a7",
@@ -4226,7 +4226,7 @@ var ROUTE = {
           id: "q2-ch05-01",
           flag: "dungeon",
           title: "LEVEL-3の入口(D13)",
-          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から北に1、東に1、北に1、東に1、北に1、東に1、北に2、東に3、南に2、西に1、北に1画面進む。\n表のLEVEL-2の場所。池のそばで笛を吹くと入口が出る。\n持ち物の確認\nエサ(グランブル用)と、余分なカギ1本を持って入る。足りなければカギを買う(Lando)。\nボスが先\nボスとトライフォースが別の区画にある。ボスは早めに倒すことになる(Lando)。",
+          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から北に1、東に1、北に1、東に1、北に1、東に1、北に2、東に3、南に2、西に1、北に1画面進む。\n表のLEVEL-2の場所。池のそばで笛を吹くと入口が出る。\n持ち物の確認\nエサ(グランブル用)と、余分なカギ1本を持って入る。足りなければカギを買う。\nボスが先\nボスとトライフォースが別の区画にある。ボスは早めに倒すことになる。",
           section: "q2-ch05-sec-1",
           blocks: [
             {
@@ -4248,7 +4248,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "エサ(グランブル用)と、余分なカギ1本を持って入る。足りなければカギを買う(Lando)。"
+                  html: "エサ(グランブル用)と、余分なカギ1本を持って入る。足りなければカギを買う。"
                 }
               ],
               bg: "#fff4e5",
@@ -4270,7 +4270,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "ボスとトライフォースが別の区画にある。ボスは早めに倒すことになる(Lando)。"
+                  html: "ボスとトライフォースが別の区画にある。ボスは早めに倒すことになる。"
                 }
               ],
               bg: "#f3eefe",
@@ -4279,7 +4279,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0206",
-          location: "D13(Lando座標 13-4)"
+          location: "D13"
         },
         {
           id: "q2-ch05-02",
@@ -4444,7 +4444,7 @@ var ROUTE = {
             "battle"
           ],
           title: "LEVEL-4の入口(B12)",
-          detail: "LEVEL-3の入口から南に1、東に1、北に2、西に1、北に1、西に1画面進む。\n迷いの丘の画面で、一番右の岩をパワーブレスレットで押すと階段が出る。表のLEVEL-5のように頂上まで登るのではない。\n150ルピー持って入る\nボム所持数アップ100+関所の老人50。足りないと戻れない場面もある(Lando)。\nお金を取る敵と偽の壁\n一方通行の偽の壁と、ルピーを取る老人がいる。カギが足りないと詰まる場所もある(Lando)。",
+          detail: "LEVEL-3の入口から南に1、東に1、北に2、西に1、北に1、西に1画面進む。\n迷いの丘の画面で、一番右の岩をパワーブレスレットで押すと階段が出る。表のLEVEL-5のように頂上まで登るのではない。\n150ルピー持って入る\nボム所持数アップ100+関所の老人50。足りないと戻れない場面もある。\nお金を取る敵と偽の壁\n一方通行の偽の壁と、ルピーを取る老人がいる。カギが足りないと詰まる場所もある。",
           section: "q2-ch06-sec-1",
           blocks: [
             {
@@ -4466,7 +4466,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "ボム所持数アップ100+関所の老人50。足りないと戻れない場面もある(Lando)。"
+                  html: "ボム所持数アップ100+関所の老人50。足りないと戻れない場面もある。"
                 }
               ],
               bg: "#fff4e5",
@@ -4488,7 +4488,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "一方通行の偽の壁と、ルピーを取る老人がいる。カギが足りないと詰まる場所もある(Lando)。"
+                  html: "一方通行の偽の壁と、ルピーを取る老人がいる。カギが足りないと詰まる場所もある。"
                 }
               ],
               bg: "#fff0f1",
@@ -4503,7 +4503,7 @@ var ROUTE = {
             "b:2"
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0207",
-          location: "B12(Lando座標 12-2)",
+          location: "B12",
           enemies: [
             "en-darknut",
             "en-bubble"
@@ -4810,7 +4810,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0208",
-          location: "C16(Lando座標 16-3)",
+          location: "C16",
           items: [
             {
               id: "q2-heart-c16",
@@ -4826,7 +4826,7 @@ var ROUTE = {
             "battle"
           ],
           title: "LEVEL-5の入口(E6)",
-          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から北に1、西に2、北に1画面進み、F6の桟橋からいかだで北へ渡る。\n表のLEVEL-4と同じ島にある入口。\nはしごが要る部屋\nはしごがないと行けない部屋もあるが、100%には不要(Lando)。\n弓の前にゴーマが出たら\n南の扉から弓の階段へ先に行き、弓を取ってから戻る(PixelGuides)。",
+          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から北に1、西に2、北に1画面進み、F6の桟橋からいかだで北へ渡る。\n表のLEVEL-4と同じ島にある入口。\nはしごが要る部屋\nはしごがないと行けない部屋もあるが、100%には不要。\n弓の前にゴーマが出たら\n南の扉から弓の階段へ先に行き、弓を取ってから戻る(PixelGuides)。",
           section: "q2-ch08-sec-1",
           blocks: [
             {
@@ -4848,7 +4848,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "はしごがないと行けない部屋もあるが、100%には不要(Lando)。"
+                  html: "はしごがないと行けない部屋もあるが、100%には不要。"
                 }
               ],
               bg: "#f3eefe",
@@ -4885,7 +4885,7 @@ var ROUTE = {
             "b:2"
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0209",
-          location: "E6(Lando座標 6-5)",
+          location: "E6",
           enemies: [
             "en-wizzrobe"
           ]
@@ -5066,7 +5066,7 @@ var ROUTE = {
             "item"
           ],
           title: "マジカルソードを受け取る(A10)",
-          detail: "LEVEL-5の入口を出て、E6の桟橋からいかだで南へ渡り、南に1、西に2、北に1、西に1、南に1、西に1画面進み、迷いの森(G2)を北、西、南、西の順に抜け、北に2、東に1、北に1、東に2、北に1、東に1、北に1、東に3、北に1、東に2画面進む。\n山頂の岩をパワーブレスレットで動かすと階段が出る。スタート3+地上4(C1・D11・A7・C16)+ボス5で、ハートの器が12個。\nどの岩か\nLandoは「岩の並びの左の岩」、ZeldaCollectionは「A10にある1つだけの岩」と説明。",
+          detail: "LEVEL-5の入口を出て、E6の桟橋からいかだで南へ渡り、南に1、西に2、北に1、西に1、南に1、西に1画面進み、迷いの森(G2)を北、西、南、西の順に抜け、北に2、東に1、北に1、東に2、北に1、東に1、北に1、東に3、北に1、東に2画面進む。\n山頂の岩をパワーブレスレットで動かすと階段が出る。スタート3+地上4(C1・D11・A7・C16)+ボス5で、ハートの器が12個。\nどの岩か\nA10の岩は1つだけ。",
           section: "q2-ch09-sec-1",
           blocks: [
             {
@@ -5088,7 +5088,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "Landoは「岩の並びの左の岩」、ZeldaCollectionは「A10にある1つだけの岩」と説明。"
+                  html: "A10の岩は1つだけ。"
                 }
               ],
               bg: "#f3eefe",
@@ -5102,7 +5102,7 @@ var ROUTE = {
             "b:1"
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0210",
-          location: "A10(Lando座標 10-1)",
+          location: "A10",
           items: [
             {
               id: "q2-magic-sword",
@@ -5114,7 +5114,7 @@ var ROUTE = {
           id: "q2-ch10-01",
           flag: "dungeon",
           title: "LEVEL-6の入口(D1)",
-          detail: "西に2、南に1、西に3、南に1、西に1、南に1、西に3画面進む。\n墓場の西の列の真ん中の画面で笛を吹くと、墓の1つが開いて入口になる。\n矢が必須\nボスのゴーマは矢でしか倒せない。弓・矢・ルピーを持って入る(Lando)。",
+          detail: "西に2、南に1、西に3、南に1、西に1、南に1、西に3画面進む。\n墓場の西の列の真ん中の画面で笛を吹くと、墓の1つが開いて入口になる。\n矢が必須\nボスのゴーマは矢でしか倒せない。弓・矢・ルピーを持って入る。",
           section: "q2-ch10-sec-1",
           blocks: [
             {
@@ -5136,7 +5136,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "ボスのゴーマは矢でしか倒せない。弓・矢・ルピーを持って入る(Lando)。"
+                  html: "ボスのゴーマは矢でしか倒せない。弓・矢・ルピーを持って入る。"
                 }
               ],
               bg: "#fff4e5",
@@ -5145,7 +5145,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0211",
-          location: "D1(Lando座標 1-4)"
+          location: "D1"
         },
         {
           id: "q2-ch10-02",
@@ -5362,7 +5362,7 @@ var ROUTE = {
             "b:1"
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0212",
-          location: "F16(Lando座標 16-6)",
+          location: "F16",
           items: [
             {
               id: "q2-heart-f16",
@@ -5374,12 +5374,12 @@ var ROUTE = {
           id: "q2-ch12-01",
           flag: "dungeon",
           title: "LEVEL-7の入口(G13)",
-          detail: "はしごで水を渡り、南に2、西に4、北に1、東に1画面進む。\n中央の木の列の一番上の木を燃やすと階段が出る。Landoは「画面の右側から燃やす」、PixelGuidesは「北か東から燃やし、西から回り込んで入る」と説明。\n50ルピーとはしご\n関所の老人に払う50ルピーを持って入る。はしごがないと戻れなくなる(Lando/PixelGuides)。",
+          detail: "はしごで水を渡り、南に2、西に4、北に1、東に1画面進む。\n中央の木の列の一番上の木を燃やすと階段が出る。北か東から燃やし、西から回り込んで入る。\n50ルピーとはしご\n関所の老人に払う50ルピーを持って入る。はしごがないと戻れなくなる。",
           section: "q2-ch12-sec-1",
           blocks: [
             {
               type: "text",
-              html: "はしごで水を渡り、南に2、西に4、北に1、東に1画面進む。\n中央の木の列の一番上の木を燃やすと階段が出る。Landoは「画面の右側から燃やす」、PixelGuidesは「北か東から燃やし、西から回り込んで入る」と説明。"
+              html: "はしごで水を渡り、南に2、西に4、北に1、東に1画面進む。\n中央の木の列の一番上の木を燃やすと階段が出る。北か東から燃やし、西から回り込んで入る。"
             },
             {
               type: "container",
@@ -5396,7 +5396,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "関所の老人に払う50ルピーを持って入る。はしごがないと戻れなくなる(Lando/PixelGuides)。"
+                  html: "関所の老人に払う50ルピーを持って入る。はしごがないと戻れなくなる。"
                 }
               ],
               bg: "#fff4e5",
@@ -5405,7 +5405,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0213",
-          location: "G13(Lando座標 13-7)"
+          location: "G13"
         },
         {
           id: "q2-ch12-02",
@@ -5627,12 +5627,12 @@ var ROUTE = {
             "caution"
           ],
           title: "LEVEL-8の入口(B10)",
-          detail: "LEVEL-7の入口から西に1、北に4、東に1、北に1、西に3画面進み、はしごで水を渡る。\n川の向こうの岩壁に隠れている。はしごで川を渡り、北の岩壁をバクダンで爆破する。Landoは「左から5マス目」、PixelGuidesは「左端から画面幅の4分の1〜3分の1」と説明。\n持ち物の確認\nエサ・カギ1本以上・100ルピー(ボム所持数アップ)・笛を持って入る(Lando/PixelGuides)。\n近道に注意\n最初のディグドガーの近道を通るとマジカルキーの枝を飛ばしてしまう(PixelGuides)。",
+          detail: "LEVEL-7の入口から西に1、北に4、東に1、北に1、西に3画面進み、はしごで水を渡る。\n川の向こうの岩壁に隠れている。はしごで川を渡り、北の岩壁をバクダンで爆破する。左端から画面幅の4分の1〜3分の1あたりを爆破する。\n持ち物の確認\nエサ・カギ1本以上・100ルピー(ボム所持数アップ)・笛を持って入る。\n近道に注意\n最初のディグドガーの近道を通るとマジカルキーの枝を飛ばしてしまう(PixelGuides)。",
           section: "q2-ch13-sec-1",
           blocks: [
             {
               type: "text",
-              html: "LEVEL-7の入口から西に1、北に4、東に1、北に1、西に3画面進み、はしごで水を渡る。\n川の向こうの岩壁に隠れている。はしごで川を渡り、北の岩壁をバクダンで爆破する。Landoは「左から5マス目」、PixelGuidesは「左端から画面幅の4分の1〜3分の1」と説明。"
+              html: "LEVEL-7の入口から西に1、北に4、東に1、北に1、西に3画面進み、はしごで水を渡る。\n川の向こうの岩壁に隠れている。はしごで川を渡り、北の岩壁をバクダンで爆破する。左端から画面幅の4分の1〜3分の1あたりを爆破する。"
             },
             {
               type: "container",
@@ -5649,7 +5649,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "エサ・カギ1本以上・100ルピー(ボム所持数アップ)・笛を持って入る(Lando/PixelGuides)。"
+                  html: "エサ・カギ1本以上・100ルピー(ボム所持数アップ)・笛を持って入る。"
                 }
               ],
               bg: "#fff4e5",
@@ -5680,7 +5680,7 @@ var ROUTE = {
             }
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0214",
-          location: "B10(Lando座標 10-2)"
+          location: "B10"
         },
         {
           id: "q2-ch13-02",
@@ -5917,12 +5917,12 @@ var ROUTE = {
             "battle"
           ],
           title: "LEVEL-9の入口(A1)",
-          detail: "LEVEL-8の入口を出て、はしごで水を渡り、西に2画面進み、はしごで水を渡り、西に5、北に1、西に2画面進む。\n北西の角の画面で、北の岩壁をバクダンで爆破する。Landoは「左から4マス目」、PixelGuides・ZeldaCollectionは「北の壁の真ん中」と説明。\n赤い命の水を必ず\n最終ダンジョンなので赤い命の水を持って入る。一方通行の偽の壁が多く迷いやすいが、地図は早めに取れる(Lando)。\nメガネ岩ではない\n裏の最終ダンジョンは北西の角。表のメガネ岩(A6)ではない(PixelGuides)。",
+          detail: "LEVEL-8の入口を出て、はしごで水を渡り、西に2画面進み、はしごで水を渡り、西に5、北に1、西に2画面進む。\n北西の角の画面で、北の岩壁をバクダンで爆破する。北の壁の真ん中を爆破する。\n赤い命の水を必ず\n最終ダンジョンなので赤い命の水を持って入る。一方通行の偽の壁が多く迷いやすいが、地図は早めに取れる。\nメガネ岩ではない\n裏の最終ダンジョンは北西の角。表のメガネ岩(A6)ではない(PixelGuides)。",
           section: "q2-ch14-sec-1",
           blocks: [
             {
               type: "text",
-              html: "LEVEL-8の入口を出て、はしごで水を渡り、西に2画面進み、はしごで水を渡り、西に5、北に1、西に2画面進む。\n北西の角の画面で、北の岩壁をバクダンで爆破する。Landoは「左から4マス目」、PixelGuides・ZeldaCollectionは「北の壁の真ん中」と説明。"
+              html: "LEVEL-8の入口を出て、はしごで水を渡り、西に2画面進み、はしごで水を渡り、西に5、北に1、西に2画面進む。\n北西の角の画面で、北の岩壁をバクダンで爆破する。北の壁の真ん中を爆破する。"
             },
             {
               type: "container",
@@ -5939,7 +5939,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "最終ダンジョンなので赤い命の水を持って入る。一方通行の偽の壁が多く迷いやすいが、地図は早めに取れる(Lando)。"
+                  html: "最終ダンジョンなので赤い命の水を持って入る。一方通行の偽の壁が多く迷いやすいが、地図は早めに取れる。"
                 }
               ],
               bg: "#fff4e5",
@@ -5976,7 +5976,7 @@ var ROUTE = {
             "b:2"
           ],
           source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0215",
-          location: "A1(Lando座標 1-1)",
+          location: "A1",
           enemies: [
             "en-bubble",
             "en-wizzrobe"

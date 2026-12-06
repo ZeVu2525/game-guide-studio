@@ -221,7 +221,7 @@ var ENEMIES = [
     tags: [
       "ダンジョン"
     ],
-    notes: "Lando：1体だけ残して部屋を出入りすると湧きが少なくなる。"
+    notes: "1体だけ残して部屋を出入りすると湧きが少なくなる。"
   },
   {
     id: "en-likelike",
@@ -344,7 +344,7 @@ var ENEMIES = [
     name: "ライネル（Lynel）",
     no: "21",
     kind: "normal",
-    tactic: "装備が弱いうちは戦わずに避ける（Lando：ホワイトソードの洞窟へは青ライネルを避けて進む）。",
+    tactic: "装備が弱いうちは戦わずに避ける。ホワイトソードの洞窟へは青ライネルを避けて進む。",
     attrs: {
       durability: "—",
       weapon: "強い剣",

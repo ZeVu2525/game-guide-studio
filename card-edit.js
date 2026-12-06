@@ -123,6 +123,7 @@
     "[data-list-heading],[data-list-items]{display:block;width:100%;box-sizing:border-box;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap;resize:vertical}",
     ".rt-edit b{font-weight:700}.rt-edit i{font-style:italic}.rt-edit u{text-decoration:underline}.rt-edit s{text-decoration:line-through}",
     ".blk-file input{max-width:100%}",
+    ".blk-paste-hint{margin:6px 0 0;color:var(--fg3);font-size:13px}",
     ".blk-preview{max-width:180px;max-height:120px;margin-top:6px;background:#fff}",
     "#tag-pop{position:fixed;z-index:280;display:grid;gap:4px;min-width:180px;max-width:min(280px,80vw);padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);box-shadow:0 8px 24px rgba(0,0,0,.25)}",
     "#tag-pop label{display:flex;gap:8px;align-items:center;min-height:36px;margin:0;font-weight:700}",
@@ -493,12 +494,13 @@
         const cols = node.querySelector(":scope [data-list-cols]");
         if (heading) block.heading = heading.value;
         if (items) block.items = items.value.split(/\n/);
-        if (cols) block.columns = Number(cols.value) === 1 || Number(cols.value) === 3 ? Number(cols.value) : 2;
         const numbered = node.querySelector(":scope [data-list-numbered]");
         if (numbered) {
           if (numbered.checked) block.numbered = true;
           else delete block.numbered;
         }
+        if (block.numbered === true) block.columns = 1;
+        else if (cols) block.columns = Number(cols.value) === 1 || Number(cols.value) === 3 ? Number(cols.value) : 2;
       }
       if (block.type === "table") {
         const header = node.querySelector(":scope > .blk-sheet-edit [data-sheet-header]");
@@ -593,6 +595,7 @@
       `<select data-img-lib data-folder="images" data-current="${escapeAttr(libraryCurrent)}"><option value="">このブラウザの画像は使わない</option></select>`,
       `<input data-img-url value="${escapeAttr(repo ? "" : current)}" placeholder="images/ または maps/ のキー">`,
       `<input data-img-file type="file" accept="image/png,image/jpeg,image/gif,image/webp">`,
+      `<p class="blk-paste-hint">スクリーンショットを Ctrl+V で貼り付けできます。</p>`,
       tile ? `<input data-tile-label value="${escapeAttr(block.label || "")}" placeholder="ラベル">` : [
         `<input data-img-caption value="${escapeAttr(block.caption || "")}" placeholder="説明（空でもよい）">`,
         `<select data-img-width><option value="s"${block.width === "s" ? " selected" : ""}>小</option><option value="m"${!block.width || block.width === "m" ? " selected" : ""}>中</option><option value="l"${block.width === "l" ? " selected" : ""}>大</option><option value="full"${block.width === "full" ? " selected" : ""}>幅いっぱい</option></select>`,
@@ -625,10 +628,10 @@
   }
 
   function listField(block, path) {
-    const columns = block.columns === 1 || block.columns === 3 ? block.columns : 2;
+    const columns = block.numbered === true ? 1 : (block.columns === 1 || block.columns === 3 ? block.columns : 2);
     return [
       '<div class="rt-line">' + iconTrigger(block, path, true) + (block.icon ? GuideProgress.leadHtml(block.icon) : "") + '<textarea data-list-heading rows="1" placeholder="見出し">' + escapeText(block.heading || "") + "</textarea></div>",
-      '<label>列数<select data-list-cols><option value="1"' + (columns === 1 ? " selected" : "") + '>1列</option><option value="2"' + (columns === 2 ? " selected" : "") + '>2列</option><option value="3"' + (columns === 3 ? " selected" : "") + '>3列</option></select></label>',
+      '<label>列数<select data-list-cols' + (block.numbered === true ? " disabled" : "") + '><option value="1"' + (columns === 1 ? " selected" : "") + '>1列</option><option value="2"' + (columns === 2 ? " selected" : "") + '>2列</option><option value="3"' + (columns === 3 ? " selected" : "") + '>3列</option></select></label>',
       '<label><input type="checkbox" data-list-numbered' + (block.numbered === true ? " checked" : "") + "> 番号を振る</label>",
       '<label>項目（1行に1つ）<textarea data-list-items rows="6">' + escapeText((block.items || []).join("\n")) + "</textarea></label>"
     ].join("");
@@ -1756,7 +1759,7 @@
       paintBlocks();
       return;
     }
-    if (target.hasAttribute("data-col-count") || target.hasAttribute("data-col-arrow")) {
+    if (target.hasAttribute("data-col-count") || target.hasAttribute("data-col-arrow") || target.hasAttribute("data-list-numbered")) {
       syncBlocks();
       paintBlocks();
       return;
@@ -1986,11 +1989,73 @@
       chosen.click();
     }
   });
+  function pastedImageFile(clipboard) {
+    if (!clipboard) return null;
+    const items = clipboard.items ? Array.from(clipboard.items) : [];
+    const item = items.find(entry => entry && entry.kind === "file" && /^image\//.test(entry.type || ""));
+    if (item && item.getAsFile) {
+      const file = item.getAsFile();
+      if (file) return file;
+    }
+    const files = clipboard.files ? Array.from(clipboard.files) : [];
+    return files.find(file => file && /^image\//.test(file.type || "")) || null;
+  }
+
+  function pastedImageName(file) {
+    const type = (file && file.type) || "image/png";
+    const ext = type === "image/jpeg" ? "jpg" : type === "image/gif" ? "gif" : type === "image/webp" ? "webp" : "png";
+    const stamp = new Date().toISOString().replace(/\D/g, "").slice(0, 14);
+    return "paste-" + stamp + "-" + Math.floor(Math.random() * 1296).toString(36) + "." + ext;
+  }
+
+  function storePastedImage(file) {
+    if (!file || !/^image\/(png|jpeg|gif|webp)$/.test(file.type || "") || !globalThis.GuideImages) {
+      error.textContent = "PNG、JPEG、GIF、WebPの画像にしてください。";
+      return Promise.resolve("");
+    }
+    const name = pastedImageName(file);
+    const named = new File([file], name, { type: file.type });
+    const key = GuideProgress.libraryKey("images", name);
+    return GuideImages.putFile(key, named, name, "images").then(() => key);
+  }
+
+  function applyPastedImage(host, key) {
+    const input = host && host.querySelector("[data-img-url]");
+    if (input) input.value = key;
+    error.textContent = "";
+    syncBlocks();
+    paintBlocks();
+  }
+
+  function addPastedImageBlock(key) {
+    syncBlocks();
+    const block = makeBlock("image");
+    block.src = key;
+    editing.blocks.push(block);
+    insertFlowBlock(editing.blocks.length - 1);
+    showEditorTab("blocks");
+    paintBlocks();
+  }
+
   fields.addEventListener("paste", event => {
     const clipboard = event.clipboardData;
     if (!clipboard) return;
-    const text = clipboard.getData("text/plain");
+    const image = pastedImageFile(clipboard);
     const target = event.target;
+    const imageHost = target && target.closest && target.closest(".blk-file");
+    if (image && imageHost) {
+      event.preventDefault();
+      storePastedImage(image).then(key => { if (key) applyPastedImage(imageHost, key); });
+      return;
+    }
+    const textHost = target && (target.closest && (target.closest(".rt-edit") || target.closest("[data-sheet-cell]")) || target.tagName === "TEXTAREA" || (target.tagName === "INPUT" && target.type !== "file"));
+    const inBlocks = target && target.closest && (target.closest("#block-editor") || target.closest('[data-tab-panel="blocks"]'));
+    if (image && inBlocks && !textHost) {
+      event.preventDefault();
+      storePastedImage(image).then(key => { if (key) addPastedImageBlock(key); });
+      return;
+    }
+    const text = clipboard.getData("text/plain");
     if (target && target.closest && target.closest(".rt-edit")) {
       event.preventDefault();
       const editor = target.closest(".rt-edit");
@@ -2602,7 +2667,7 @@
       '<div id="flag-chips"></div><input type="hidden" name="flag" value="">',
       `</div>`,
       `<div data-tab-panel="blocks">`,
-      '<p>本文は、文章・画像・リスト・列・囲みを上から順に並べます。種類は各ブロックの欄で変えられます。貼り付けは文字と改行だけが入ります。</p>',
+      '<p>本文は、文章・画像・リスト・列・囲みを上から順に並べます。種類は各ブロックの欄で変えられます。スクリーンショットを Ctrl+V で貼り付けできます。</p>',
       '<div id="block-editor"></div>',
       `<textarea name="detail" hidden>${escapeText(seed.detail || "")}</textarea>`,
       '<input type="hidden" id="block-json" name="blocks" value="">',
