@@ -12,7 +12,7 @@ function loadGuide() {
   const sandbox = { console };
   sandbox.globalThis = sandbox;
   const context = vm.createContext(sandbox);
-  for (const file of ["data/game.js", "data/route.js", "data/catalogs.js", "data/maps.js", "data/templates.js", "data/enemies.js", "data/presets.js", "data/zelda2.js"]) {
+  for (const file of ["data/game.js", "data/route.js", "data/catalogs.js", "data/maps.js", "data/templates.js", "data/enemies.js", "data/presets.js", "data/zelda2.js", "data/zelda2video.js"]) {
     vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
   }
   return {
@@ -39,7 +39,7 @@ function validateGuide(guide) {
   Object.keys(GAME.storage).forEach(key => {
     if (String(GAME.storage[key]).indexOf("ff7r") >= 0) fail("保存キーに ff7r が残っている: " + key);
   });
-  if (GAME.cache !== "game-guide-studio-v12") fail("キャッシュ名が game-guide-studio-v12 ではない");
+  if (GAME.cache !== "game-guide-studio-v13") fail("キャッシュ名が game-guide-studio-v13 ではない");
   if (!Array.isArray(GAME.enemyFields) || GAME.enemyFields.length < 3) fail("エネミー項目が足りない");
   if (!Array.isArray(GAME.enemyKinds) || GAME.enemyKinds.length < 2) fail("エネミーの種類が足りない");
   if (!guide.GuidePresets || guide.GuidePresets.list().length < 4) fail("ゲームの型が足りない");
@@ -155,11 +155,12 @@ function validateListNumbers(guide, fail) {
 
 function validateZelda(guide, fail) {
   const packs = guide.BUNDLED_GAMES || [];
-  if (packs.length !== 1 || !packs[0] || !packs[0].game || packs[0].game.id !== "zelda2") {
-    fail("同梱ゲームは zelda2 だけではない");
+  const pack = packs.find(item => item && item.game && item.game.id === "zelda2");
+  const video = packs.find(item => item && item.game && item.game.id === "zelda2-video");
+  if (!pack || !video || packs.length !== 2) {
+    fail("同梱ゲームは zelda2 と zelda2-video ではない");
     return;
   }
-  const pack = packs[0];
   if (pack.game.title !== "リンクの冒険") fail("zelda2 のタイトルが違う");
   const rows = (pack.route && pack.route.main) || [];
   if (rows.length < 15) fail("zelda2 の章が足りない");
@@ -184,6 +185,31 @@ function validateZelda(guide, fail) {
   ["maps/z2-west.png", "maps/z2-palace-7.png"].forEach(file => {
     if (!guide.GAME.cacheFiles.includes("./" + file)) fail("キャッシュに " + file + " がない");
   });
+  if (video.game.title !== "リンクの冒険（動画ルート）") fail("動画ルートのタイトルが違う");
+  const videoRows = (video.route && video.route.main) || [];
+  if (videoRows.length !== 16) fail("動画ルートの章が16ではない");
+  const videoSteps = videoRows.reduce((count, row) => count + ((row.items || []).length), 0);
+  if (videoSteps !== 60) fail("動画ルートの手順が60ではない");
+  const videoBlob = JSON.stringify(video);
+  if (/出典|zeldacentral|01nintendo|https?:\/\//i.test(videoBlob)) fail("動画ルートに出典やリンクがある");
+  const videoMapIds = new Set((video.game.maps || []).map(map => map && map.id));
+  videoRows.forEach(row => {
+    (row.sections || []).forEach(section => {
+      if (!videoMapIds.has(section.map)) fail("動画ルートの区分に地図がない: " + (section && section.id));
+    });
+    (row.items || []).forEach(item => {
+      if (item && item.map && !videoMapIds.has(item.map)) fail("動画ルートの手順に地図がない: " + item.id);
+    });
+  });
+  const videoFiles = new Map((video.mapFiles || []).map(file => [file.id, file.file]));
+  if (videoFiles.size < 11) fail("動画ルートの同梱地図が足りない");
+  videoFiles.forEach(file => {
+    if (!fs.existsSync(path.join(root, file))) fail("動画ルートの地図ファイルがない: " + file);
+  });
+  const videoSrc = fs.readFileSync(path.join(root, "data/zelda2video.js"), "utf8");
+  if (!videoSrc.includes("ZELDA2_VIDEO_PACK")) fail("動画ルートの公開名がない");
+  if (!html.includes("data/zelda2video.js")) fail("画面が動画ルートを読んでいない");
+  if (!guide.GAME.cacheFiles.includes("./data/zelda2video.js")) fail("キャッシュに動画ルートがない");
 }
 
 function main() {

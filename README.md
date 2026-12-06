@@ -38,7 +38,8 @@
 | `data/presets.js` | 新しいゲームの型 |
 | `data/*.js` | 最初に入っている見本 |
 | `data/zelda2.js` | 同梱の『リンクの冒険』（通常版・一本道）。見本と並べてゲーム一覧に出る |
-| `sw.js` | オフライン用キャッシュ（`game-guide-studio-v12`） |
+| `data/zelda2video.js` | 同梱の『リンクの冒険（動画ルート）』。通常版とは別のゲームとして一覧に出る |
+| `sw.js` | オフライン用キャッシュ（`game-guide-studio-v13`） |
 
 保存キーは `ggs-` で始まり、ゲームごとに分かれます。見本は `ggs-sample-` です。
 
