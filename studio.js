@@ -76,13 +76,14 @@
         `<button type="button" data-game-open="${esc(game.id)}">開く</button>` +
         `<button type="button" data-game-rename="${esc(game.id)}">名前</button>` +
         `<button type="button" data-game-copy="${esc(game.id)}">複製</button>` +
+        (projects.loadBackup && projects.loadBackup(game.id) ? `<button type="button" data-game-restore="${esc(game.id)}">前の版に戻す</button>` : "") +
         `<button type="button" data-game-delete="${esc(game.id)}">削除</button></div>`;
     }).join("") || "<p>ゲームがありません。</p>";
   }
 
   function openModal() {
     note.textContent = "";
-    const version = (globalThis.GAME && GAME.cache) || "game-guide-studio-v14";
+    const version = (globalThis.GAME && GAME.cache) || "game-guide-studio-v15";
     const needed = [
       ["zelda2", "data/zelda2.js"],
       ["zelda2-video", "data/zelda2video.js"]
@@ -188,6 +189,41 @@
     else location.reload();
   }
 
+  function showBundleNotice() {
+    const banner = document.getElementById("bundle-update");
+    if (!banner || !projects.bundleNotice) return;
+    const notice = projects.bundleNotice();
+    banner.hidden = !notice;
+    const text = document.getElementById("bundle-update-text");
+    if (text && notice) text.textContent = "このチャートの新しい版があります";
+  }
+
+  const bundleApply = document.getElementById("bundle-update-apply");
+  if (bundleApply) {
+    bundleApply.addEventListener("click", () => {
+      const notice = projects.bundleNotice && projects.bundleNotice();
+      if (!notice) return;
+      const result = projects.applyBundledUpdate(notice.id);
+      if (!result || !result.ok) {
+        const failed = document.getElementById("bundle-update-text");
+        if (failed) failed.textContent = "置き換える前の控えを保存できなかったので、チャートはそのままです。";
+        return;
+      }
+      download("game-guide-" + notice.id + "-edited.json", JSON.stringify(result.exported, null, 2), "application/json");
+      if (notice.id === (globalThis.GAME && GAME.id)) reload();
+      else showBundleNotice();
+    });
+  }
+  const bundleKeep = document.getElementById("bundle-update-keep");
+  if (bundleKeep) {
+    bundleKeep.addEventListener("click", () => {
+      const notice = projects.bundleNotice && projects.bundleNotice();
+      if (notice && projects.dismissBundleUpdate) projects.dismissBundleUpdate(notice.id);
+      showBundleNotice();
+    });
+  }
+  showBundleNotice();
+
   document.getElementById("game-switcher").addEventListener("click", openModal);
   document.getElementById("game-modal-close").addEventListener("click", () => { modal.hidden = true; });
   modal.addEventListener("click", event => { if (event.target === modal) modal.hidden = true; });
@@ -199,6 +235,12 @@
     const rename = event.target.closest("[data-game-rename]");
     const copy = event.target.closest("[data-game-copy]");
     const remove = event.target.closest("[data-game-delete]");
+    const restore = event.target.closest("[data-game-restore]");
+    if (restore) {
+      const id = restore.getAttribute("data-game-restore");
+      if (projects.restorePackBackup && projects.restorePackBackup(id)) reload();
+      return;
+    }
     if (open) {
       const id = open.getAttribute("data-game-open");
       if (id === GAME.id) { modal.hidden = true; return; }

@@ -157,6 +157,7 @@
     clearTimeout(bookTimer);
     try {
       localStorage.setItem(storage.cardEdits, JSON.stringify(cardBook));
+      if (globalThis.GuideProjects && GuideProjects.markEdited && globalThis.GAME && GAME.id) GuideProjects.markEdited(GAME.id);
     } catch (error) {
       setStatus("カードの編集を保存できなかった。", true);
     }
@@ -3981,7 +3982,13 @@
     const reloadOnce = () => {
       if (reloading) return;
       reloading = true;
-      location.reload();
+      try {
+        const next = new URL(location.href);
+        next.searchParams.set("ggs-sw", (globalThis.GAME && GAME.cache) || String(Date.now()));
+        location.replace(next.href);
+      } catch (error) {
+        location.reload();
+      }
     };
     navigator.serviceWorker.addEventListener("message", event => {
       if (event.data && event.data.type === "ggs-reload") reloadOnce();

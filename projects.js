@@ -73,7 +73,7 @@
     const next = clone(pack);
     next.game.id = id;
     next.game.storage = storageFor(id);
-    next.game.cache = "game-guide-studio-v14";
+    next.game.cache = "game-guide-studio-v15";
     if (root.GAME && root.GAME.cacheFiles) next.game.cacheFiles = root.GAME.cacheFiles;
     store().setItem(PACK_PREFIX + id, JSON.stringify(next));
     return next;
@@ -97,7 +97,7 @@
   function applyPack(pack) {
     const game = clone(pack.game);
     game.storage = storageFor(game.id);
-    game.cache = "game-guide-studio-v14";
+    game.cache = "game-guide-studio-v15";
     if (root.GAME && root.GAME.cacheFiles) game.cacheFiles = root.GAME.cacheFiles;
     root.GAME = game;
     root.ROUTE = clone(pack.route || {});
@@ -184,39 +184,278 @@
     return changed;
   }
 
+  // 同梱チャートの中身の指紋。cache と保存キーは版だけなので含めない。
+  const knownBundles = {
+    "zelda2": [
+      "4cdf51ac02832d090699fd96",
+      "31b2a25e23277c8fb5e7deb0",
+      "d20b3efb1a0e02e4608921a9"
+    ],
+    "zelda2-video": [
+      "e0e5904210416add8bd0af68"
+    ]
+  };
+  let sampleSource = null;
+
+  function stableValue(value) {
+    if (Array.isArray(value)) return value.map(stableValue);
+    if (!value || typeof value !== "object") return value;
+    const out = {};
+    Object.keys(value).sort().forEach(key => {
+      if (value[key] !== undefined) out[key] = stableValue(value[key]);
+    });
+    return out;
+  }
+
+  function canonicalPack(pack) {
+    const game = Object.assign({}, (pack && pack.game) || {});
+    delete game.storage;
+    delete game.cache;
+    delete game.cacheFiles;
+    return stableValue({
+      version: pack && pack.version || 1,
+      preset: (pack && pack.preset) || "",
+      game: game,
+      route: (pack && pack.route) || {},
+      catalogs: (pack && pack.catalogs) || {},
+      enemies: (pack && pack.enemies) || [],
+      mapFiles: (pack && pack.mapFiles) || [],
+      templates: (pack && pack.templates) || [],
+      settings: (pack && pack.settings) || {},
+      imageFiles: (pack && pack.imageFiles) || []
+    });
+  }
+
+  function fnv1a(text, seed) {
+    let hash = seed >>> 0;
+    for (let i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 0x01000193);
+    }
+    return (hash >>> 0).toString(16).padStart(8, "0");
+  }
+
+  function packFingerprint(pack) {
+    const text = JSON.stringify(canonicalPack(pack));
+    return fnv1a(text, 0x811c9dc5) + fnv1a(text, 0x811c9dc5 ^ 0x9e3779b9) + fnv1a(text, 0x01000193);
+  }
+
+  function backupKey(id) {
+    return "ggs-pack-backup-" + id;
+  }
+
+  function loadBackup(id) {
+    try {
+      const parsed = JSON.parse(store().getItem(backupKey(id)) || "null");
+      return parsed && parsed.game ? parsed : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function writeBackup(id, pack) {
+    store().setItem(backupKey(id), JSON.stringify(pack));
+  }
+
+  function captureSampleSource() {
+    if (sampleSource) return sampleSource;
+    if (root.GAME && root.GAME.id === "sample" && root.ROUTE) {
+      sampleSource = snapshotFromGlobals();
+      sampleSource.preset = sampleSource.preset || "sample";
+    }
+    return sampleSource;
+  }
+
+  function bundledSource(id) {
+    const found = bundledPacks().find(pack => pack && pack.game && pack.game.id === id);
+    if (found) return found;
+    const sample = captureSampleSource();
+    if (sample && sample.game && sample.game.id === id) return sample;
+    return null;
+  }
+
+  function knownFingerprints(id, sourceFp) {
+    return (knownBundles[id] || []).concat(sourceFp ? [sourceFp] : []);
+  }
+
+  function readLocalExtra(id) {
+    const extra = {};
+    try {
+      const cards = store().getItem(storageFor(id).cardEdits);
+      if (cards) extra.cards = JSON.parse(cards);
+      const state = store().getItem(storageFor(id).state);
+      if (state) extra.state = JSON.parse(state);
+    } catch (error) {}
+    return extra;
+  }
+
+  function stampBundle(pack, base, dirty, dismissed) {
+    pack.bundle = {
+      base: base || "",
+      dirty: dirty === true,
+      dismissed: dismissed || ""
+    };
+    return pack;
+  }
+
+  function installBundled(id, source, keepBackup) {
+    const current = loadPack(id);
+    if (keepBackup && current) {
+      try {
+        writeBackup(id, current);
+      } catch (error) {
+        if (current.bundle && current.bundle.dirty) throw error;
+      }
+    }
+    const next = clone(source);
+    stampBundle(next, packFingerprint(source), false, "");
+    return savePack(id, next);
+  }
+
+  function rememberGame(index, id, source) {
+    if (index.games.some(game => game.id === id)) return false;
+    const saved = loadPack(id);
+    touch(index, id, (saved && saved.game && saved.game.title) || (source.game && source.game.title) || id);
+    const row = index.games.find(game => game.id === id);
+    if (row) row.preset = (saved && saved.preset) || source.preset || "bundled";
+    return true;
+  }
+
+  function syncBundledPack(index, source) {
+    if (!source || !source.game || !source.game.id) return false;
+    const id = source.game.id;
+    const sourceFp = packFingerprint(source);
+    let saved = loadPack(id);
+    if (!saved) {
+      try {
+        installBundled(id, source, false);
+      } catch (error) {
+        return false;
+      }
+      return rememberGame(index, id, source);
+    }
+    const savedFp = packFingerprint(saved);
+    const meta = saved.bundle || {};
+    const known = knownFingerprints(id, sourceFp);
+    let dirty = meta.dirty === true;
+    if (meta.dirty !== true && !meta.base) dirty = known.indexOf(savedFp) < 0;
+    if (savedFp === sourceFp) {
+      const dismissed = meta.dismissed === sourceFp ? sourceFp : "";
+      if (meta.base !== sourceFp || meta.dirty !== dirty || meta.dismissed !== dismissed || meta.pending) {
+        stampBundle(saved, sourceFp, dirty, dismissed);
+        try { savePack(id, saved); } catch (error) {}
+      }
+      return rememberGame(index, id, source);
+    }
+    if (!dirty) {
+      try {
+        installBundled(id, source, true);
+      } catch (error) {
+        return rememberGame(index, id, source);
+      }
+      const titled = rememberGame(index, id, source);
+      const row = index.games.find(game => game.id === id);
+      if (row && source.game.title && row.title !== source.game.title) {
+        row.title = source.game.title;
+        return true;
+      }
+      return titled;
+    }
+    stampBundle(saved, meta.base || "", true, meta.dismissed || "");
+    saved.bundle.pending = sourceFp;
+    const mapsChanged = attachBundledMaps(saved, source);
+    try { savePack(id, saved); } catch (error) {}
+    return rememberGame(index, id, source) || mapsChanged;
+  }
+
   function ensureBundled(index) {
     const skipped = Array.isArray(index.skippedBundled) ? index.skippedBundled : [];
     let changed = false;
-    bundledPacks().forEach(source => {
+    captureSampleSource();
+    const sources = bundledPacks().slice();
+    const sample = captureSampleSource();
+    if (sample && !sources.some(pack => pack && pack.game && pack.game.id === sample.game.id)) sources.push(sample);
+    sources.forEach(source => {
       if (!source || !source.game || !source.game.id) return;
-      const id = source.game.id;
-      if (skipped.indexOf(id) >= 0) return;
-      if (!loadPack(id)) {
-        try {
-          savePack(id, source);
-          changed = true;
-        } catch (error) {
-          return;
-        }
-      } else {
-        const saved = loadPack(id);
-        if (attachBundledMaps(saved, source)) {
-          try {
-            savePack(id, saved);
-            changed = true;
-          } catch (error) {}
-        }
-      }
-      if (!index.games.some(game => game.id === id)) {
-        const saved = loadPack(id);
-        touch(index, id, (saved && saved.game && saved.game.title) || source.game.title);
-        const row = index.games.find(game => game.id === id);
-        if (row) row.preset = source.preset || "bundled";
-        changed = true;
-      }
+      if (skipped.indexOf(source.game.id) >= 0) return;
+      if (syncBundledPack(index, source)) changed = true;
     });
     if (changed) saveIndex(index);
     return index;
+  }
+
+  function bundleNotice(id) {
+    const index = loadIndex();
+    const gameId = id || (index && index.activeId) || "";
+    const source = bundledSource(gameId);
+    const pack = gameId && loadPack(gameId);
+    if (!source || !pack || !pack.bundle || pack.bundle.dirty !== true) return null;
+    const sourceFp = packFingerprint(source);
+    if (packFingerprint(pack) === sourceFp) return null;
+    if (pack.bundle.dismissed === sourceFp) return null;
+    return { id: gameId, title: (pack.game && pack.game.title) || source.game.title || "", fingerprint: sourceFp };
+  }
+
+  function applyBundledUpdate(id) {
+    const source = bundledSource(id);
+    const current = loadPack(id);
+    if (!source || !current) return { ok: false, reason: "missing" };
+    const exported = exportPackage(id, readLocalExtra(id));
+    try {
+      writeBackup(id, current);
+    } catch (error) {
+      return { ok: false, reason: "backup", exported: exported };
+    }
+    const next = clone(source);
+    stampBundle(next, packFingerprint(source), false, "");
+    savePack(id, next);
+    const index = loadIndex();
+    if (index) {
+      const row = index.games.find(game => game.id === id);
+      if (row && source.game && source.game.title) row.title = source.game.title;
+      saveIndex(index);
+    }
+    return { ok: true, exported: exported };
+  }
+
+  function dismissBundleUpdate(id) {
+    const source = bundledSource(id);
+    const pack = loadPack(id);
+    if (!source || !pack) return false;
+    const sourceFp = packFingerprint(source);
+    stampBundle(pack, (pack.bundle && pack.bundle.base) || "", true, sourceFp);
+    pack.bundle.pending = sourceFp;
+    savePack(id, pack);
+    return true;
+  }
+
+  function restorePackBackup(id) {
+    const backup = loadBackup(id);
+    if (!backup) return false;
+    const current = loadPack(id);
+    const source = bundledSource(id);
+    const sourceFp = source ? packFingerprint(source) : "";
+    if (current) {
+      try { writeBackup(id, current); } catch (error) { return false; }
+    }
+    stampBundle(backup, (backup.bundle && backup.bundle.base) || "", true, sourceFp);
+    savePack(id, backup);
+    return true;
+  }
+
+  function markEdited(id) {
+    const pack = loadPack(id);
+    if (!pack) return false;
+    const meta = pack.bundle || {};
+    if (meta.dirty === true) return true;
+    pack.bundle = {
+      base: meta.base || "",
+      dirty: true,
+      dismissed: meta.dismissed || "",
+      pending: meta.pending || ""
+    };
+    savePack(id, pack);
+    return true;
   }
 
   function boot() {
@@ -272,6 +511,7 @@
     const index = loadIndex();
     if (!pack || !index) return false;
     pack.game.title = name;
+    pack.bundle = Object.assign({}, pack.bundle, { dirty: true });
     savePack(id, pack);
     touch(index, id, name);
     saveIndex(index);
@@ -310,6 +550,7 @@
     const keys = storageFor(id);
     localKeyNames().forEach(key => store().removeItem(keys[key]));
     store().removeItem(PACK_PREFIX + id);
+    store().removeItem(backupKey(id));
   }
 
   function deleteGame(id) {
@@ -344,7 +585,15 @@
   function saveActiveFromGlobals() {
     const id = root.GAME && root.GAME.id;
     if (!id) return false;
+    const previous = loadPack(id);
     const pack = snapshotFromGlobals();
+    const meta = (previous && previous.bundle) || {};
+    pack.bundle = {
+      base: meta.base || "",
+      dirty: true,
+      dismissed: meta.dismissed || "",
+      pending: meta.pending || ""
+    };
     savePack(id, pack);
     const index = loadIndex();
     if (index) {
@@ -445,6 +694,13 @@
     const pack = loadPack(id);
     if (!pack) return null;
     change(pack);
+    const meta = pack.bundle || {};
+    pack.bundle = {
+      base: meta.base || "",
+      dirty: true,
+      dismissed: meta.dismissed || "",
+      pending: meta.pending || ""
+    };
     const saved = savePack(id, pack);
     if (root.GAME && root.GAME.id === id) applyPack(saved);
     const index = loadIndex();
@@ -732,6 +988,14 @@
     loadPack: loadPack,
     savePack: savePack,
     boot: boot,
+    packFingerprint: packFingerprint,
+    knownBundles: knownBundles,
+    bundleNotice: bundleNotice,
+    applyBundledUpdate: applyBundledUpdate,
+    dismissBundleUpdate: dismissBundleUpdate,
+    restorePackBackup: restorePackBackup,
+    loadBackup: loadBackup,
+    markEdited: markEdited,
     syncBundled: function () {
       const index = loadIndex();
       if (!index || !index.games) return listGames();

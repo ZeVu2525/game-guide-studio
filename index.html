@@ -536,6 +536,12 @@ html[data-theme="accent"] section.ch{border-color:#3a7da3;box-shadow:inset 3px 0
 .sw-update{position:fixed;z-index:280;left:12px;right:12px;top:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;background:#14324a;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .sw-update[hidden]{display:none}
 .sw-update button{min-height:44px;padding:8px 14px;border:0;border-radius:8px;background:#f6e7c1;color:#10202c;font:inherit;font-weight:700;cursor:pointer}
+.bundle-update{position:fixed;z-index:279;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-radius:10px;background:#3a2a12;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.bundle-update[hidden]{display:none}
+.bundle-update span{flex:1 1 220px}
+.bundle-update button{min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:#f6e7c1;color:#10202c;font:inherit;font-weight:700;cursor:pointer}
+.bundle-update button.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}
+body:has(#sw-update:not([hidden])) .bundle-update{top:76px}
 @media(prefers-reduced-motion:reduce){
   *{scroll-behavior:auto!important}
 }
@@ -546,6 +552,11 @@ html[data-theme="accent"] section.ch{border-color:#3a7da3;box-shadow:inset 3px 0
 <div id="sw-update" class="sw-update" hidden>
   <span>新しいバージョンがあります</span>
   <button type="button" id="sw-update-reload">読み込む</button>
+</div>
+<div id="bundle-update" class="bundle-update" hidden>
+  <span id="bundle-update-text">このチャートの新しい版があります</span>
+  <button type="button" id="bundle-update-apply">更新する（編集は書き出してから置き換え）</button>
+  <button type="button" id="bundle-update-keep" class="ghost">このまま使う</button>
 </div>
 <header>
   <div class="hrow">
@@ -635,6 +646,7 @@ html[data-theme="accent"] section.ch{border-color:#3a7da3;box-shadow:inset 3px 0
     <p>編集中の「タグ管理」で、タグの追加、名前と色の変更、削除ができます。変更と削除の前に、使っているカードの件数を確認します。</p>
     <h3>保存</h3>
     <p>チェックはブラウザの中に残る。別の端末へ移すときは、設定タブの「進行を書き出す」で JSON を保存し、向こうで「進行を読み込む」。GitHub には送られない。</p>
+    <p>チャートの更新に、ブラウザのデータを消す必要はありません。編集していないチャートは「読み込む」か再読み込みで新しい版になります。編集したチャートは置き換えず、「このチャートの新しい版があります」と出ます。</p>
     <h3>編集モード</h3>
     <p>タブの右の「編集」を押すか、アドレスの末尾に <code>?edit=1</code> を付ける。表示されている文をクリックして直せる。直しは進行とは別の場所に残る。</p>
     <h3>カード編集</h3>
@@ -662,29 +674,29 @@ html[data-theme="accent"] section.ch{border-color:#3a7da3;box-shadow:inset 3px 0
 <footer>
   <p>進行はこのブラウザだけに残ります。別の端末へは「進行を書き出す」で移します。GitHub には送られません。</p>
 </footer>
-<script src="data/game.js?v=game-guide-studio-v14"></script>
-<script src="data/route.js?v=game-guide-studio-v14"></script>
-<script src="data/catalogs.js?v=game-guide-studio-v14"></script>
-<script src="data/maps.js?v=game-guide-studio-v14"></script>
-<script src="data/templates.js?v=game-guide-studio-v14"></script>
-<script src="data/settings.js?v=game-guide-studio-v14"></script>
-<script src="data/images.js?v=game-guide-studio-v14"></script>
-<script src="data/enemies.js?v=game-guide-studio-v14"></script>
-<script src="data/presets.js?v=game-guide-studio-v14"></script>
-<script src="data/zelda2.js?v=game-guide-studio-v14"></script>
-<script src="data/zelda2video.js?v=game-guide-studio-v14"></script>
-<script src="projects.js?v=game-guide-studio-v14"></script>
+<script src="data/game.js?v=game-guide-studio-v15"></script>
+<script src="data/route.js?v=game-guide-studio-v15"></script>
+<script src="data/catalogs.js?v=game-guide-studio-v15"></script>
+<script src="data/maps.js?v=game-guide-studio-v15"></script>
+<script src="data/templates.js?v=game-guide-studio-v15"></script>
+<script src="data/settings.js?v=game-guide-studio-v15"></script>
+<script src="data/images.js?v=game-guide-studio-v15"></script>
+<script src="data/enemies.js?v=game-guide-studio-v15"></script>
+<script src="data/presets.js?v=game-guide-studio-v15"></script>
+<script src="data/zelda2.js?v=game-guide-studio-v15"></script>
+<script src="data/zelda2video.js?v=game-guide-studio-v15"></script>
+<script src="projects.js?v=game-guide-studio-v15"></script>
 <script>GuideProjects.boot();</script>
-<script src="zip-store.js?v=game-guide-studio-v14"></script>
-<script src="progress.js?v=game-guide-studio-v14"></script>
-<script src="image-library.js?v=game-guide-studio-v14"></script>
+<script src="zip-store.js?v=game-guide-studio-v15"></script>
+<script src="progress.js?v=game-guide-studio-v15"></script>
+<script src="image-library.js?v=game-guide-studio-v15"></script>
 <script>
 window.GGS_LAZY = {
-  edit: "edit-mode.js?v=game-guide-studio-v14",
-  cards: "card-edit.js?v=game-guide-studio-v14"
+  edit: "edit-mode.js?v=game-guide-studio-v15",
+  cards: "card-edit.js?v=game-guide-studio-v15"
 };
 </script>
-<script src="app.js?v=game-guide-studio-v14"></script>
-<script src="studio.js?v=game-guide-studio-v14"></script>
+<script src="app.js?v=game-guide-studio-v15"></script>
+<script src="studio.js?v=game-guide-studio-v15"></script>
 </body>
 </html>

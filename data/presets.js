@@ -108,7 +108,7 @@
       maps: spec.maps || [],
       enemyKinds: spec.enemyKinds || kinds(),
       enemyFields: spec.enemyFields || [field("note", "メモ")],
-      cache: "game-guide-studio-v14"
+      cache: "game-guide-studio-v15"
     };
     return {
       version: 1,
