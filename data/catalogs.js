@@ -42,8 +42,8 @@ var CATALOGS = {
       {
         id: "q1-boomerang",
         name: "ブーメラン",
-        detail: "入手：LEVEL-1 イーグル 敵を全滅させると出る（Lando: from the enemies）。敵を止める。アイテムを回収できる。",
-        obtain: "LEVEL-1 イーグル 敵を全滅させると出る（Lando: from the enemies）。",
+        detail: "入手：LEVEL-1 イーグル 敵を全滅させると出る。敵を止める。アイテムを回収できる。",
+        obtain: "LEVEL-1 イーグル 敵を全滅させると出る。",
         area: "装備・道具"
       },
       {

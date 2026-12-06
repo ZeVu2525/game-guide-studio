@@ -13,7 +13,7 @@ assert.strictEqual(guide.GAME.storage.state, "ggs-sample-state");
 assert.strictEqual(guide.GAME.storage.textEdits, "ggs-sample-text");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ggs-sample-cards");
 assert.ok(!JSON.stringify(guide.GAME.storage).includes("ff7r"));
-assert.strictEqual(guide.GAME.cache, "game-guide-studio-v15");
+assert.strictEqual(guide.GAME.cache, "game-guide-studio-v16");
 assert.strictEqual(progress.APP, "game-guide-studio");
 
 const fresh = progress.emptyState();
@@ -929,9 +929,10 @@ assert.strictEqual(ordered[0].numbered, true);
 assert.ok(!Object.prototype.hasOwnProperty.call(progress.normalizeBlocks([{ type: "list", heading: "手順", items: ["東"], numbered: false }])[0], "numbered"));
 assert.ok(!Object.prototype.hasOwnProperty.call(progress.normalizeBlocks([{ type: "list", heading: "手順", items: ["東"], numbered: "yes" }])[0], "numbered"));
 const orderedHtml = progress.blockHtml(ordered);
-assert.ok(orderedHtml.includes('class="blk-list is-numbered c2"'));
-assert.ok(orderedHtml.includes('<ol class="blk-list-col" start="1"><li>東</li><li>西</li></ol>'));
-assert.ok(orderedHtml.includes('<ol class="blk-list-col" start="3"><li>北</li><li>南</li></ol>'));
+assert.ok(orderedHtml.includes('class="blk-list is-numbered c1"'));
+assert.ok(orderedHtml.includes('<ol class="blk-list-col" start="1"><li>東</li><li>西</li><li>北</li><li>南</li></ol>'));
+assert.ok(!orderedHtml.includes('start="3"'));
+assert.ok(mapCss.includes(".blk-list.is-numbered .blk-list-grid"));
 const nestedNumbered = progress.normalizeBlocks([{ type: "column", children: [{ type: "list", heading: "手順", items: ["A"], columns: 1, numbered: true }] }]);
 assert.strictEqual(nestedNumbered[0].children[0].numbered, true);
 assert.ok(progress.blockHtml(nestedNumbered).includes("is-numbered"));
@@ -1569,6 +1570,11 @@ assert.ok(pageCss.includes("table.sheet.blk-sheet th,table.sheet.blk-sheet td{bo
 const editorCss = fs.readFileSync("card-edit.js", "utf8");
 assert.ok(editorCss.includes(".blk-sheet-edit table.sheet td,.blk-sheet-edit table.sheet th{min-width:3em;padding:4px 6px;border:1px solid var(--line)"));
 assert.ok(editorCss.includes("GuideProgress.itemQtySuffix"));
+assert.ok(editorCss.includes("スクリーンショットを Ctrl+V で貼り付けできます"));
+assert.ok(editorCss.includes("pastedImageFile"));
+assert.ok(!/lando/i.test(require("fs").readFileSync(require("path").join(__dirname, "data/route.js"), "utf8")));
+assert.ok(!/lando/i.test(require("fs").readFileSync(require("path").join(__dirname, "data/catalogs.js"), "utf8")));
+assert.ok(!/lando/i.test(require("fs").readFileSync(require("path").join(__dirname, "data/enemies.js"), "utf8")));
 assert.ok(!editorCss.includes('label + " ×" + link.qty'));
 
 const nine = Array.from({ length: 9 }, (_, index) => "e" + index);
@@ -1599,6 +1605,7 @@ function memoryStorage() {
 }
 globalThis.__ggsStorage = memoryStorage();
 const projects = require("./projects.js");
+assert.ok((projects.knownBundles.sample || []).includes("a024f3d022eb4de3d3d0b74a"));
 const sampleId = "sample";
 projects.savePack(sampleId, {
   version: 1,
