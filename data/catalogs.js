@@ -386,7 +386,7 @@ var CATALOGS = {
   },
   q2Items: {
     title: "裏ゼルダ：アイテム回収チェック",
-    lead: "装備・道具（ZeldaCollectionの22項目＋バクダン・マジカルシールド・エサ・命の水）、ハートの器13個、トライフォース8つ、地図・コンパス。入手カードにチェックすると「入手済み」になります。",
+    lead: "装備・道具（バクダン・マジカルシールド・エサ・命の水）、ハートの器13個、トライフォース8つ、地図・コンパス。入手カードにチェックすると「入手済み」になります。",
     items: [
       {
         id: "q2-wood-sword",
@@ -847,7 +847,7 @@ var CATALOGS = {
   },
   shops: {
     title: "ショップ・洞窟（表裏）",
-    lead: "ZeldaCollectionのショップ・薬屋・ワープ・妖精の泉。価格はZeldaCollection／RJHarrison／PixelGuidesで照合。",
+    lead: "ショップ・薬屋・ワープ・妖精の泉。",
     items: [
       {
         id: "zc-q1-shop-G7",

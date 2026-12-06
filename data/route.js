@@ -2827,7 +2827,7 @@ var ROUTE = {
             "caution"
           ],
           title: "裏ゼルダの心得",
-          detail: "ダンジョンの場所・中身、隠し部屋の多くが表と変わります。\nすり抜けられる壁(偽の壁)\n裏では、壁に向かって歩くと通り抜けられる壁が多い。バクダンでは開かない。一方通行のものもある(PixelGuides)。\n赤バブル・青バブル\n赤バブルに触れると剣が使えなくなり、時間では戻らない。青バブルに触れて元に戻す(PixelGuides)。\n50ルピーの関所\nLEVEL-4とLEVEL-7には「50ルピーかハートの器か」を迫る老人がいる。必ず50ルピーを払う。LEVEL-4はボム所持数アップと合わせて150ルピー必要(PixelGuides)。\n裏の装備の順番\n笛LEVEL-2、いかだと魔法の書LEVEL-4、弓LEVEL-5、はしごLEVEL-6、魔法の杖とマジカルキーLEVEL-8(ZeldaCollection/PixelGuides)。",
+          detail: "ダンジョンの場所・中身、隠し部屋の多くが表と変わります。\nすり抜けられる壁(偽の壁)\n裏では、壁に向かって歩くと通り抜けられる壁が多い。バクダンでは開かない。一方通行のものもある。\n赤バブル・青バブル\n赤バブルに触れると剣が使えなくなり、時間では戻らない。青バブルに触れて元に戻す。\n50ルピーの関所\nLEVEL-4とLEVEL-7には「50ルピーかハートの器か」を迫る老人がいる。必ず50ルピーを払う。LEVEL-4はボム所持数アップと合わせて150ルピー必要。\n裏の装備の順番\n笛LEVEL-2、いかだと魔法の書LEVEL-4、弓LEVEL-5、はしごLEVEL-6、魔法の杖とマジカルキーLEVEL-8。",
           section: "q2-ch00-sec-1",
           blocks: [
             {
@@ -2849,7 +2849,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "裏では、壁に向かって歩くと通り抜けられる壁が多い。バクダンでは開かない。一方通行のものもある(PixelGuides)。"
+                  html: "裏では、壁に向かって歩くと通り抜けられる壁が多い。バクダンでは開かない。一方通行のものもある。"
                 }
               ],
               bg: "#fff0f1",
@@ -2871,7 +2871,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "赤バブルに触れると剣が使えなくなり、時間では戻らない。青バブルに触れて元に戻す(PixelGuides)。"
+                  html: "赤バブルに触れると剣が使えなくなり、時間では戻らない。青バブルに触れて元に戻す。"
                 }
               ],
               bg: "#fff0f1",
@@ -2893,7 +2893,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "LEVEL-4とLEVEL-7には「50ルピーかハートの器か」を迫る老人がいる。必ず50ルピーを払う。LEVEL-4はボム所持数アップと合わせて150ルピー必要(PixelGuides)。"
+                  html: "LEVEL-4とLEVEL-7には「50ルピーかハートの器か」を迫る老人がいる。必ず50ルピーを払う。LEVEL-4はボム所持数アップと合わせて150ルピー必要。"
                 }
               ],
               bg: "#fff4e5",
@@ -2915,7 +2915,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "笛LEVEL-2、いかだと魔法の書LEVEL-4、弓LEVEL-5、はしごLEVEL-6、魔法の杖とマジカルキーLEVEL-8(ZeldaCollection/PixelGuides)。"
+                  html: "笛LEVEL-2、いかだと魔法の書LEVEL-4、弓LEVEL-5、はしごLEVEL-6、魔法の杖とマジカルキーLEVEL-8。"
                 }
               ],
               bg: "#f3eefe",
@@ -2923,7 +2923,6 @@ var ROUTE = {
               pad: 12
             }
           ],
-          source: "https://pixelguides.org/the-legend-of-zelda/quest-2-preparation/"
         },
         {
           id: "q2-ch00-02",
@@ -2933,21 +2932,122 @@ var ROUTE = {
             "item"
           ],
           title: "木の剣(ソード)を受け取る",
-          detail: "スタート画面の洞窟で剣を受け取る。",
+          detail: "名前を「ZELDA」で登録すると、最初から裏が始まる。スタート画面(H8)の洞窟に入って木の剣を受け取る。\n敵は1体だけ残す\n何度も通る画面は、敵を1体だけ残して先へ進むと安全に通れる。裏はお金が足りなくなりやすいので、落ちたルピーは必ず拾う。",
           section: "q2-ch00-sec-1",
           blocks: [
             {
               type: "text",
-              html: "スタート画面の洞窟で剣を受け取る。"
+              html: "名前を「ZELDA」で登録すると、最初から裏が始まる。スタート画面(H8)の洞窟に入って木の剣を受け取る。"
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>敵は1体だけ残す</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "何度も通る画面は、敵を1体だけ残して先へ進むと安全に通れる。裏はお金が足りなくなりやすいので、落ちたルピーは必ず拾う。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
             }
           ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
+          flow: [
+            "b:0",
+            "s:items",
+            "b:1"
+          ],
           location: "H8",
           items: [
             {
               id: "q2-wood-sword",
               qty: 1
             }
+          ]
+        },
+        {
+          id: "q2-ch01-02",
+          flag: "dungeon",
+          flags: [
+            "dungeon",
+            "item",
+            "caution"
+          ],
+          title: "LEVEL-1に寄ってブーメランとバクダンを取る(D8)",
+          detail: "行き方\n1 スタート画面から東に1画面、北に4画面進む(D9)\n2 西に1画面進み、橋を渡って湖の島(D8)のLEVEL-1に入る\nLEVEL-1の中\n1 入口から東の部屋に入る\n2 赤いゴーリアを倒す。バクダンをよく落とすので、4個ほど集める\n3 部屋のブーメランを取る\n4 セーブしていったんやめ、スタートからやり直す(以下「セーブ&リセット」)\n先に寄る理由\n木の剣では、ライネルなど地上の強い敵を1撃で倒せない。ブーメランで動きを止めればすり抜けられる。バクダンは買うと高いので、ここで敵から集めておく。",
+          section: "q2-ch00-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "行き方",
+              items: [
+                "スタート画面から東に1画面、北に4画面進む(D9)",
+                "西に1画面進み、橋を渡って湖の島(D8)のLEVEL-1に入る"
+              ],
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "list",
+              heading: "LEVEL-1の中",
+              items: [
+                "入口から東の部屋に入る",
+                "赤いゴーリアを倒す。バクダンをよく落とすので、4個ほど集める",
+                "部屋のブーメランを取る",
+                "セーブしていったんやめ、スタートからやり直す(以下「セーブ&リセット」)"
+              ],
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>先に寄る理由</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "重要",
+                    color: "#b45309",
+                    bg: "#fff4e5"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "木の剣では、ライネルなど地上の強い敵を1撃で倒せない。ブーメランで動きを止めればすり抜けられる。バクダンは買うと高いので、ここで敵から集めておく。"
+                }
+              ],
+              bg: "#fff4e5",
+              border: "#b45309",
+              pad: 12
+            }
+          ],
+          flow: [
+            "b:0",
+            "b:1",
+            "s:items",
+            "s:enemies",
+            "b:2"
+          ],
+          location: "D8",
+          items: [
+            {
+              id: "q2-boomerang",
+              qty: 1
+            }
+          ],
+          enemies: [
+            "en-goriya"
           ]
         },
         {
@@ -2958,37 +3058,43 @@ var ROUTE = {
             "caution"
           ],
           title: "迷いの森(G2)",
-          detail: "スタート地点から西に1、北に1、西に3、北に1、西に1、南に1、西に1画面行くと迷いの森。\n抜け出し方\n北、西、南、西",
+          detail: "行き方\n1 スタート画面から北に1画面進む(G8)\n2 西へ5画面進む(G3)。その西が迷いの森(G2)\n3 迷いの森は北、西、南、西の順に進むと、西のG1に抜けられる\nブーメランで止めて抜ける\nこの先はライネルが多い。近づかれたらブーメランで止め、戦わずにすり抜ける。",
           section: "q2-ch00-sec-1",
           blocks: [
             {
-              type: "text",
-              html: "スタート地点から西に1、北に1、西に3、北に1、西に1、南に1、西に1画面行くと迷いの森。"
+              type: "list",
+              heading: "行き方",
+              items: [
+                "スタート画面から北に1画面進む(G8)",
+                "西へ5画面進む(G3)。その西が迷いの森(G2)",
+                "迷いの森は北、西、南、西の順に進むと、西のG1に抜けられる"
+              ],
+              columns: 1,
+              numbered: true
             },
             {
               type: "container",
               children: [
                 {
                   type: "text",
-                  html: "<b>抜け出し方</b>",
+                  html: "<b>ブーメランで止めて抜ける</b>",
                   icon: {
                     kind: "badge",
-                    label: "TIPS",
-                    color: "#1677a8",
-                    bg: "#e5f4ff"
+                    label: "注意",
+                    color: "#b72d38",
+                    bg: "#fff0f1"
                   }
                 },
                 {
                   type: "text",
-                  html: "北、西、南、西"
+                  html: "この先はライネルが多い。近づかれたらブーメランで止め、戦わずにすり抜ける。"
                 }
               ],
-              bg: "#e5f4ff",
-              border: "#1677a8",
+              bg: "#fff0f1",
+              border: "#b72d38",
               pad: 12
             }
           ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/68350",
           location: "G2"
         },
         {
@@ -3000,19 +3106,48 @@ var ROUTE = {
             "battle"
           ],
           title: "ハートの器(北西の墓場 C1)",
-          detail: "迷いの森を抜けたら、北に4画面進む。\n北西の墓場の画面で、中段の左から2番目の墓石を上へ押すと階段が出る。洞窟でハートの器を選ぶ。\nどの墓石か\n中段の左から2番目の墓石を上へ押す。",
+          detail: "行き方\n1 G1から北に4画面進む(C1 北西の墓場)\n2 中段の左から2番目の墓石を押すと階段が出る\n3 洞窟でハートの器を取る\nライネルの剣\nライネルの体当たりは1ダメージだが、飛ばしてくる剣は2ダメージ。ライネルと縦横の一直線に並ばないように動く。\n今取れるハートの器はここだけ\nハート4個でLEVEL-1に挑むことになる。ハートが5個に届かないので、ホワイトソードはLEVEL-1のあとで取る。",
           section: "q2-ch00-sec-1",
           blocks: [
             {
-              type: "text",
-              html: "迷いの森を抜けたら、北に4画面進む。\n北西の墓場の画面で、中段の左から2番目の墓石を上へ押すと階段が出る。洞窟でハートの器を選ぶ。"
+              type: "list",
+              heading: "行き方",
+              items: [
+                "G1から北に4画面進む(C1 北西の墓場)",
+                "中段の左から2番目の墓石を押すと階段が出る",
+                "洞窟でハートの器を取る"
+              ],
+              columns: 1,
+              numbered: true
             },
             {
               type: "container",
               children: [
                 {
                   type: "text",
-                  html: "<b>どの墓石か</b>",
+                  html: "<b>ライネルの剣</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "注意",
+                    color: "#b72d38",
+                    bg: "#fff0f1"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "ライネルの体当たりは1ダメージだが、飛ばしてくる剣は2ダメージ。ライネルと縦横の一直線に並ばないように動く。"
+                }
+              ],
+              bg: "#fff0f1",
+              border: "#b72d38",
+              pad: 12
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>今取れるハートの器はここだけ</b>",
                   icon: {
                     kind: "badge",
                     label: "メモ",
@@ -3022,7 +3157,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "中段の左から2番目の墓石を上へ押す。"
+                  html: "ハート4個でLEVEL-1に挑むことになる。ハートが5個に届かないので、ホワイトソードはLEVEL-1のあとで取る。"
                 }
               ],
               bg: "#f3eefe",
@@ -3034,9 +3169,9 @@ var ROUTE = {
             "b:0",
             "s:items",
             "s:enemies",
-            "b:1"
+            "b:1",
+            "b:2"
           ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
           location: "C1",
           items: [
             {
@@ -3052,15 +3187,43 @@ var ROUTE = {
           id: "q2-ch00-04",
           flag: "shop",
           title: "30ルピー(C3)",
-          detail: "東に1、南に1、東に1、北に1画面進む。\n表ゼルダのLEVEL-6の入口だった場所。",
+          detail: "行き方\n1 C1から東に1、南に1、東に1、北に1画面進む(C3)\n2 表のLEVEL-6の入口だった場所が、秘密のルピー部屋になっている\n3 入って30ルピーを受け取る\nあとでまた使う\nこの洞窟は、墓場のギーニを復活させるときにも出入りする。",
           section: "q2-ch00-sec-1",
           blocks: [
             {
-              type: "text",
-              html: "東に1、南に1、東に1、北に1画面進む。\n表ゼルダのLEVEL-6の入口だった場所。"
+              type: "list",
+              heading: "行き方",
+              items: [
+                "C1から東に1、南に1、東に1、北に1画面進む(C3)",
+                "表のLEVEL-6の入口だった場所が、秘密のルピー部屋になっている",
+                "入って30ルピーを受け取る"
+              ],
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>あとでまた使う</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "この洞窟は、墓場のギーニを復活させるときにも出入りする。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
             }
           ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
           location: "C3"
         },
         {
@@ -3072,33 +3235,41 @@ var ROUTE = {
             "battle"
           ],
           title: "パワーブレスレットを取る(C5)",
-          detail: "南に1、東に1、北に1、東に1画面進む。\n右上のアモスに触れて動かすと、下に部屋への階段がある。\n裏では必須級\n手紙(B2)、LEVEL-4の入口、マジカルソード(A10)に必要(PixelGuides/ZeldaCollection)。",
+          detail: "行き方\n1 C3から南に1、東に1、北に1画面進む(C4)\n2 C4のライネルは相手にせず、東のC5へ進む\n3 アモスには手を出さずに進み、右上のアモスに触れて動かす\n4 下に出た階段から入り、パワーブレスレットを取る\n裏では必須\n手紙、ワープの岩、LEVEL-4の入口、マジカルソードに必要になる。",
           section: "q2-ch00-sec-1",
           blocks: [
             {
-              type: "text",
-              html: "南に1、東に1、北に1、東に1画面進む。\n右上のアモスに触れて動かすと、下に部屋への階段がある。"
+              type: "list",
+              heading: "行き方",
+              items: [
+                "C3から南に1、東に1、北に1画面進む(C4)",
+                "C4のライネルは相手にせず、東のC5へ進む",
+                "アモスには手を出さずに進み、右上のアモスに触れて動かす",
+                "下に出た階段から入り、パワーブレスレットを取る"
+              ],
+              columns: 1,
+              numbered: true
             },
             {
               type: "container",
               children: [
                 {
                   type: "text",
-                  html: "<b>裏では必須級</b>",
+                  html: "<b>裏では必須</b>",
                   icon: {
                     kind: "badge",
-                    label: "TIPS",
-                    color: "#1677a8",
-                    bg: "#e5f4ff"
+                    label: "重要",
+                    color: "#b45309",
+                    bg: "#fff4e5"
                   }
                 },
                 {
                   type: "text",
-                  html: "手紙(B2)、LEVEL-4の入口、マジカルソード(A10)に必要(PixelGuides/ZeldaCollection)。"
+                  html: "手紙、ワープの岩、LEVEL-4の入口、マジカルソードに必要になる。"
                 }
               ],
-              bg: "#e5f4ff",
-              border: "#1677a8",
+              bg: "#fff4e5",
+              border: "#b45309",
               pad: 12
             }
           ],
@@ -3108,7 +3279,6 @@ var ROUTE = {
             "s:enemies",
             "b:1"
           ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
           location: "C5",
           items: [
             {
@@ -3121,16 +3291,1180 @@ var ROUTE = {
           ]
         },
         {
+          id: "q2-ch00-warp-c4",
+          flag: "story",
+          flags: [
+            "story",
+            "caution",
+            "battle"
+          ],
+          title: "ワープの岩を開けてセーブ(C4)",
+          detail: "手順\n1 C5から西に1画面戻る(C4)\n2 ライネル4体のうち3体を倒し、1体だけ残す。ブーメランを当てて止めてから2回斬る\n3 岩をパワーブレスレットで押して、ワープの階段を出す\n4 階段に入ってワープの部屋を確かめたら、セーブ&リセットする\nワープの使い方\nスタートから東に2画面のH10にも、岩の下にワープの階段がある。ワープの部屋では、真ん中の階段でC4へ、左の階段でB14へ出られる。\nライネルを1体残す理由\nこの画面は何度も通る。1体だけ残しておくと、来るたびに赤いライネル1体だけになって安全。",
+          section: "q2-ch00-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "手順",
+              items: [
+                "C5から西に1画面戻る(C4)",
+                "ライネル4体のうち3体を倒し、1体だけ残す。ブーメランを当てて止めてから2回斬る",
+                "岩をパワーブレスレットで押して、ワープの階段を出す",
+                "階段に入ってワープの部屋を確かめたら、セーブ&リセットする"
+              ],
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>ワープの使い方</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "スタートから東に2画面のH10にも、岩の下にワープの階段がある。ワープの部屋では、真ん中の階段でC4へ、左の階段でB14へ出られる。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>ライネルを1体残す理由</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "この画面は何度も通る。1体だけ残しておくと、来るたびに赤いライネル1体だけになって安全。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            }
+          ],
+          flow: [
+            "b:0",
+            "s:enemies",
+            "b:1",
+            "b:2"
+          ],
+          location: "C4",
+          enemies: [
+            "en-lynel"
+          ]
+        },
+        {
+          id: "q2-ch00-20",
+          flag: "shop",
+          flags: [
+            "shop",
+            "caution",
+            "battle"
+          ],
+          title: "30ルピー(B4)",
+          detail: "行き方\n1 スタートから東に2画面進む(H10)\n2 岩を押してワープの部屋に入り、真ん中の階段でC4へ出る\n3 C4から東に1、北に1、西に1画面進む(B4 デスマウンテン)\n4 ライネル4体のうち3体を倒す\n5 北の岩壁の左から3マス目あたりをバクダンで爆破し、30ルピーを受け取る\nデスマウンテン\nこの時点ではとても危険な場所。赤いライネルは4回、青いライネルは6回斬らないと倒せない。画面を出入りすると青に変わるので、赤のうちに倒す。斬るときは、ブーメランを投げた方向とは別の方向から斬る。\nここまでの所持金\nC3とB4の30ルピーに敵が落とした分を足すと、60ルピーを超える。",
+          section: "q2-ch00-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "行き方",
+              items: [
+                "スタートから東に2画面進む(H10)",
+                "岩を押してワープの部屋に入り、真ん中の階段でC4へ出る",
+                "C4から東に1、北に1、西に1画面進む(B4 デスマウンテン)",
+                "ライネル4体のうち3体を倒す",
+                "北の岩壁の左から3マス目あたりをバクダンで爆破し、30ルピーを受け取る"
+              ],
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>デスマウンテン</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "注意",
+                    color: "#b72d38",
+                    bg: "#fff0f1"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "この時点ではとても危険な場所。赤いライネルは4回、青いライネルは6回斬らないと倒せない。画面を出入りすると青に変わるので、赤のうちに倒す。斬るときは、ブーメランを投げた方向とは別の方向から斬る。"
+                }
+              ],
+              bg: "#fff0f1",
+              border: "#b72d38",
+              pad: 12
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>ここまでの所持金</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "C3とB4の30ルピーに敵が落とした分を足すと、60ルピーを超える。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            }
+          ],
+          flow: [
+            "b:0",
+            "s:enemies",
+            "b:1",
+            "b:2"
+          ],
+          location: "B4",
+          enemies: [
+            "en-lynel"
+          ]
+        },
+        {
+          id: "q2-ch00-07",
+          flag: "story",
+          flags: [
+            "story",
+            "item",
+            "battle"
+          ],
+          title: "手紙を受け取る(B2)",
+          detail: "行き方\n1 B4から北に1画面進む(A4)。落石をよけながら進む\n2 西に1画面進む(A3)。赤いライネルが多いので、こちらから近づかずに来るのを待つ\n3 ライネルが横に並んだらブーメランを当てて止め、2回斬る。これを繰り返して全部倒す\n4 西に1画面、南に1画面進む(B2)\n5 一番左の岩をパワーブレスレットで押すと階段が出る\n6 老人から手紙を受け取り、セーブ&リセットする\n回り道しない\nB4から西に回って北へ行く道もあるが、青いライネルが多い。北のA4を通るほうが安全。",
+          section: "q2-ch00-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "行き方",
+              items: [
+                "B4から北に1画面進む(A4)。落石をよけながら進む",
+                "西に1画面進む(A3)。赤いライネルが多いので、こちらから近づかずに来るのを待つ",
+                "ライネルが横に並んだらブーメランを当てて止め、2回斬る。これを繰り返して全部倒す",
+                "西に1画面、南に1画面進む(B2)",
+                "一番左の岩をパワーブレスレットで押すと階段が出る",
+                "老人から手紙を受け取り、セーブ&リセットする"
+              ],
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>回り道しない</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "B4から西に回って北へ行く道もあるが、青いライネルが多い。北のA4を通るほうが安全。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            }
+          ],
+          flow: [
+            "b:0",
+            "s:items",
+            "s:enemies",
+            "b:1"
+          ],
+          location: "B2",
+          items: [
+            {
+              id: "q2-letter",
+              qty: 1
+            }
+          ],
+          enemies: [
+            "en-lynel"
+          ]
+        },
+        {
+          id: "q2-ch00-11",
+          flag: "shop",
+          flags: [
+            "shop",
+            "item"
+          ],
+          title: "青いロウソクを買う(G7 60ルピー)",
+          detail: "行き方\n1 スタートから北に1、西に1画面進む(G7)\n2 ショップで青いロウソクを買う(60ルピー)\n命の水はまだ買わない\nこの先しばらくは死ぬ危険が少ないので、命の水はLEVEL-2の前に買う。",
+          section: "q2-ch00-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "行き方",
+              items: [
+                "スタートから北に1、西に1画面進む(G7)",
+                "ショップで青いロウソクを買う(60ルピー)"
+              ],
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>命の水はまだ買わない</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "この先しばらくは死ぬ危険が少ないので、命の水はLEVEL-2の前に買う。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            }
+          ],
+          flow: [
+            "b:0",
+            "s:items",
+            "b:1"
+          ],
+          location: "G7",
+          items: [
+            {
+              id: "q2-blue-candle",
+              qty: 1
+            }
+          ]
+        },
+        {
+          id: "q2-ch00-12",
+          flag: "shop",
+          flags: [
+            "shop",
+            "caution"
+          ],
+          title: "100ルピー(F4)",
+          detail: "行き方\n1 G7から西に2、北に1、西に1画面進む(F4)\n2 画面の敵をブーメランで止めながら倒す\n3 南西の木をロウソクで燃やし、出た階段から入って100ルピーを受け取る\n裏で唯一の100ルピー\n所持金が155ルピーを超えていると、余りがむだになる。",
+          section: "q2-ch00-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "行き方",
+              items: [
+                "G7から西に2、北に1、西に1画面進む(F4)",
+                "画面の敵をブーメランで止めながら倒す",
+                "南西の木をロウソクで燃やし、出た階段から入って100ルピーを受け取る"
+              ],
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>裏で唯一の100ルピー</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "注意",
+                    color: "#b72d38",
+                    bg: "#fff0f1"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "所持金が155ルピーを超えていると、余りがむだになる。"
+                }
+              ],
+              bg: "#fff0f1",
+              border: "#b72d38",
+              pad: 12
+            }
+          ],
+          location: "F4"
+        },
+        {
+          id: "q2-ch00-13",
+          flag: "shop",
+          title: "10ルピー(F7)",
+          detail: "行き方\n1 F4から海岸沿いに東へ3画面進む(F7)。オクタロックは減らしながら進む\n2 南西の木を燃やして10ルピーを受け取る",
+          section: "q2-ch00-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "行き方",
+              items: [
+                "F4から海岸沿いに東へ3画面進む(F7)。オクタロックは減らしながら進む",
+                "南西の木を燃やして10ルピーを受け取る"
+              ],
+              columns: 1,
+              numbered: true
+            }
+          ],
+          location: "F7"
+        },
+        {
+          id: "q2-ch00-14",
+          flag: "shop",
+          flags: [
+            "shop",
+            "item"
+          ],
+          title: "マジカルシールドを買う(E7 90ルピー)",
+          detail: "行き方\n1 F7から北に1画面進む(E7)\n2 一番端の角の木を燃やすと、ショップの階段が出る\n3 マジカルシールドを買う(90ルピー)\nLEVEL-1が楽になる\n石像の火の玉やゴーリアのブーメランを防げる。あるかないかでLEVEL-1の難しさが大きく変わる。",
+          section: "q2-ch00-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "行き方",
+              items: [
+                "F7から北に1画面進む(E7)",
+                "一番端の角の木を燃やすと、ショップの階段が出る",
+                "マジカルシールドを買う(90ルピー)"
+              ],
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>LEVEL-1が楽になる</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "重要",
+                    color: "#b45309",
+                    bg: "#fff4e5"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "石像の火の玉やゴーリアのブーメランを防げる。あるかないかでLEVEL-1の難しさが大きく変わる。"
+                }
+              ],
+              bg: "#fff4e5",
+              border: "#b45309",
+              pad: 12
+            }
+          ],
+          flow: [
+            "b:0",
+            "s:items",
+            "b:1"
+          ],
+          location: "E7",
+          items: [
+            {
+              id: "q2-magic-shield",
+              qty: 1
+            }
+          ]
+        },
+        {
+          id: "q2-ch00-15",
+          flag: "shop",
+          title: "30ルピー(E9)",
+          detail: "行き方\n1 E7から東に2画面進む(E9)\n2 右上の木を燃やして30ルピーを受け取る",
+          section: "q2-ch00-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "行き方",
+              items: [
+                "E7から東に2画面進む(E9)",
+                "右上の木を燃やして30ルピーを受け取る"
+              ],
+              columns: 1,
+              numbered: true
+            }
+          ],
+          location: "E9"
+        },
+        {
+          id: "q2-ch01-01",
+          flag: "dungeon",
+          flags: [
+            "dungeon",
+            "caution",
+            "battle"
+          ],
+          title: "LEVEL-1の入口(D8)",
+          detail: "行き方\n1 E9から北に1画面(D9)、西に1画面進む(D8)\n2 橋を渡ってLEVEL-1に入る\nブーメランは取ってある\n入口の東の部屋には最初に寄ったので、今回は入口からすぐ北へ進む。\n赤バブル\n触れると剣を使えなくなる。剣が戻るまでは敵に近づかないようにする。",
+          section: "q2-ch01-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "行き方",
+              items: [
+                "E9から北に1画面(D9)、西に1画面進む(D8)",
+                "橋を渡ってLEVEL-1に入る"
+              ],
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>ブーメランは取ってある</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "入口の東の部屋には最初に寄ったので、今回は入口からすぐ北へ進む。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>赤バブル</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "注意",
+                    color: "#b72d38",
+                    bg: "#fff0f1"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "触れると剣を使えなくなる。剣が戻るまでは敵に近づかないようにする。"
+                }
+              ],
+              bg: "#fff0f1",
+              border: "#b72d38",
+              pad: 12
+            }
+          ],
+          flow: [
+            "b:0",
+            "s:enemies",
+            "b:1",
+            "b:2"
+          ],
+          location: "D8",
+          enemies: [
+            "en-bubble"
+          ]
+        },
+        {
+          id: "q2-ch01-05",
+          flag: "dungeon",
+          flags: [
+            "dungeon",
+            "caution"
+          ],
+          title: "ボス部屋へ",
+          detail: "手順\n1 入口から北の部屋へ。ゴーリア3体を倒してカギを取る。落としたバクダンも拾う\n2 この部屋の東の壁をバクダンで爆破して、東の部屋へ\n3 キースを剣かブーメランで片づけ、ブロックを押して出た階段から地下通路へ\n4 地下通路を抜けた部屋で、敵を全滅させてカギを取る\n5 西の部屋へ。青いゴーリアとは戦わずに、北の壁をバクダンで爆破する\n6 北の部屋がボスのアクアメンタス\n青いゴーリア\nLEVEL-1で一番手ごわい敵。北の壁を爆破すれば戦わずに通れる。\nバブル\n地下通路の先の部屋はバブルが多い。剣を使えないあいだは逃げ回り、戻ってから斬る。",
+          section: "q2-ch01-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "手順",
+              items: [
+                "入口から北の部屋へ。ゴーリア3体を倒してカギを取る。落としたバクダンも拾う",
+                "この部屋の東の壁をバクダンで爆破して、東の部屋へ",
+                "キースを剣かブーメランで片づけ、ブロックを押して出た階段から地下通路へ",
+                "地下通路を抜けた部屋で、敵を全滅させてカギを取る",
+                "西の部屋へ。青いゴーリアとは戦わずに、北の壁をバクダンで爆破する",
+                "北の部屋がボスのアクアメンタス"
+              ],
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>青いゴーリア</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "注意",
+                    color: "#b72d38",
+                    bg: "#fff0f1"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "LEVEL-1で一番手ごわい敵。北の壁を爆破すれば戦わずに通れる。"
+                }
+              ],
+              bg: "#fff0f1",
+              border: "#b72d38",
+              pad: 12
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>バブル</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "注意",
+                    color: "#b72d38",
+                    bg: "#fff0f1"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "地下通路の先の部屋はバブルが多い。剣を使えないあいだは逃げ回り、戻ってから斬る。"
+                }
+              ],
+              bg: "#fff0f1",
+              border: "#b72d38",
+              pad: 12
+            }
+          ]
+        },
+        {
+          id: "q2-ch01-06",
+          flag: "battle",
+          flags: [
+            "battle",
+            "item"
+          ],
+          title: "ボス:アクアメンタス",
+          detail: "火の玉をかわしながら近づき、頭を斬る。これを繰り返す。木の剣なので何度も当てる必要がある。倒したらハートの器を取る。",
+          section: "q2-ch01-sec-1",
+          blocks: [
+            {
+              type: "text",
+              html: "火の玉をかわしながら近づき、頭を斬る。これを繰り返す。木の剣なので何度も当てる必要がある。倒したらハートの器を取る。"
+            }
+          ],
+          flow: [
+            "b:0",
+            "s:items",
+            "s:enemies"
+          ],
+          items: [
+            {
+              id: "q2-heart-l1",
+              qty: 1
+            }
+          ],
+          enemies: [
+            "en-aquamentus"
+          ]
+        },
+        {
+          id: "q2-ch01-07",
+          flag: "item",
+          title: "トライフォース1を取る",
+          detail: "東の部屋でトライフォースを取ってLEVEL-1クリア。\nカギは1本持ち越す\n裏ではカギの持ち越しが大事になる。LEVEL-1を出る時点でカギが1本残る。",
+          section: "q2-ch01-sec-1",
+          blocks: [
+            {
+              type: "text",
+              html: "東の部屋でトライフォースを取ってLEVEL-1クリア。"
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>カギは1本持ち越す</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "裏ではカギの持ち越しが大事になる。LEVEL-1を出る時点でカギが1本残る。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            }
+          ],
+          flow: [
+            "b:0",
+            "s:items",
+            "b:1"
+          ],
+          items: [
+            {
+              id: "q2-triforce-1",
+              qty: 1
+            }
+          ]
+        },
+        {
+          id: "q2-ch01-03",
+          flag: "dungeon",
+          flags: [
+            "dungeon",
+            "item"
+          ],
+          title: "コンパスを取る(寄り道)",
+          detail: "このルートでは寄らない\n動画のルートでは寄らずに進む。必要になったときの寄り道として残している。\n手順\n1 左へ戻り、北へ\n2 カギを取ってさらに北へ\n3 敵を倒してコンパスを取る",
+          section: "q2-ch01-sec-1",
+          blocks: [
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>このルートでは寄らない</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "動画のルートでは寄らずに進む。必要になったときの寄り道として残している。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            },
+            {
+              type: "list",
+              heading: "手順",
+              items: [
+                "1 左へ戻り、北へ",
+                "2 カギを取ってさらに北へ",
+                "3 敵を倒してコンパスを取る"
+              ],
+              columns: 1
+            }
+          ],
+          flow: [
+            "b:0",
+            "b:1",
+            "s:items"
+          ],
+          items: [
+            {
+              id: "q2-compass-1",
+              qty: 1
+            }
+          ]
+        },
+        {
+          id: "q2-ch01-04",
+          flag: "dungeon",
+          flags: [
+            "dungeon",
+            "item",
+            "battle"
+          ],
+          title: "地図を取る(寄り道)",
+          detail: "このルートでは寄らない\n動画のルートでは寄らずに進む。必要になったときの寄り道として残している。\n手順\n1 北へ2部屋進む\n2 右のカギ扉を開ける\n3 ドドンゴを倒して南へ進み、地図を取る",
+          section: "q2-ch01-sec-1",
+          blocks: [
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>このルートでは寄らない</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "動画のルートでは寄らずに進む。必要になったときの寄り道として残している。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            },
+            {
+              type: "list",
+              heading: "手順",
+              items: [
+                "1 北へ2部屋進む",
+                "2 右のカギ扉を開ける",
+                "3 ドドンゴを倒して南へ進み、地図を取る"
+              ],
+              columns: 1
+            }
+          ],
+          flow: [
+            "b:0",
+            "b:1",
+            "s:items",
+            "s:enemies"
+          ],
+          items: [
+            {
+              id: "q2-map-1",
+              qty: 1
+            }
+          ],
+          enemies: [
+            "en-dodongo"
+          ]
+        },
+        {
+          id: "q2-ch00-16",
+          flag: "shop",
+          title: "30ルピー(C9)",
+          detail: "行き方\n1 LEVEL-1を出て東に1画面(D9)、北に1画面進む(C9)\n2 右下の木を燃やして30ルピーを受け取る(左下の木ではない)",
+          section: "q2-ch02-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "行き方",
+              items: [
+                "LEVEL-1を出て東に1画面(D9)、北に1画面進む(C9)",
+                "右下の木を燃やして30ルピーを受け取る(左下の木ではない)"
+              ],
+              columns: 1,
+              numbered: true
+            }
+          ],
+          location: "C9"
+        },
+        {
+          id: "q2-ch02-01",
+          flag: "story",
+          flags: [
+            "story",
+            "item"
+          ],
+          title: "ホワイトソードを受け取る(A11)",
+          detail: "行き方\n1 C9から西に1画面(C8)、北に1画面進む(B8)\n2 東に3画面進む(B11)。岩とゾーラばかりの画面なので、相手にせず通り抜ける\n3 北に1画面進み(A11)、ゴーリアはブーメランで止めながら洞窟に入る\n4 ホワイトソードを受け取り、セーブ&リセットする\nハートの器5個\nスタートの3個とC1、LEVEL-1で5個になり、ここで受け取れる。所持金はおよそ100ルピーになっている。",
+          section: "q2-ch02-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "行き方",
+              items: [
+                "C9から西に1画面(C8)、北に1画面進む(B8)",
+                "東に3画面進む(B11)。岩とゾーラばかりの画面なので、相手にせず通り抜ける",
+                "北に1画面進み(A11)、ゴーリアはブーメランで止めながら洞窟に入る",
+                "ホワイトソードを受け取り、セーブ&リセットする"
+              ],
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>ハートの器5個</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "スタートの3個とC1、LEVEL-1で5個になり、ここで受け取れる。所持金はおよそ100ルピーになっている。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            }
+          ],
+          flow: [
+            "b:0",
+            "s:items",
+            "b:1"
+          ],
+          location: "A11",
+          items: [
+            {
+              id: "q2-white-sword",
+              qty: 1
+            }
+          ]
+        },
+        {
+          id: "q2-ch02-ghini",
+          flag: "shop",
+          flags: [
+            "shop",
+            "caution"
+          ],
+          title: "墓場のギーニでルピーを稼ぐ(D2ほか)",
+          detail: "行き方\n1 スタートから東に2画面(H10)。岩を押してワープの部屋に入り、真ん中の階段でC4へ出る\n2 C4から南に1画面(D4)、西に2画面進む(D2 墓場)。ホワイトソードなら青いライネルも3回で倒せる\n稼ぎ方\n1 最初から飛んでいるギーニにブーメランを当てて止め、4回斬る(あと1回で倒せる状態にしておく)\n2 墓石に次々と触れて、ギーニをたくさん出す。墓石から出たギーニは斬れず、ブーメランも効かない\n3 残しておいた最初のギーニを斬って倒すと、墓石から出たギーニもまとめて消えてアイテムを落とす\n4 まわりの墓場の画面(全部で6画面)を同じように回る\n繰り返し方\n1 ギーニは一度倒すと、画面を出入りしても復活しない\n2 ブルーリングを買うまでは、セーブ&リセットしてワープからやり直す\n3 ブルーリングを買ってからは、C3の洞窟(元のLEVEL-6)に出入りすると墓場のギーニが復活する\nギーニに触れない\nブルーリングがないと、ギーニに1回触れるだけでハート1個減る。\n目標は250ルピー\n1回でおよそ60ルピー増える。3回ほど回すと250ルピーを超える。",
+          section: "q2-ch02-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "行き方",
+              items: [
+                "スタートから東に2画面(H10)。岩を押してワープの部屋に入り、真ん中の階段でC4へ出る",
+                "C4から南に1画面(D4)、西に2画面進む(D2 墓場)。ホワイトソードなら青いライネルも3回で倒せる"
+              ],
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "list",
+              heading: "稼ぎ方",
+              items: [
+                "最初から飛んでいるギーニにブーメランを当てて止め、4回斬る(あと1回で倒せる状態にしておく)",
+                "墓石に次々と触れて、ギーニをたくさん出す。墓石から出たギーニは斬れず、ブーメランも効かない",
+                "残しておいた最初のギーニを斬って倒すと、墓石から出たギーニもまとめて消えてアイテムを落とす",
+                "まわりの墓場の画面(全部で6画面)を同じように回る"
+              ],
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "list",
+              heading: "繰り返し方",
+              items: [
+                "ギーニは一度倒すと、画面を出入りしても復活しない",
+                "ブルーリングを買うまでは、セーブ&リセットしてワープからやり直す",
+                "ブルーリングを買ってからは、C3の洞窟(元のLEVEL-6)に出入りすると墓場のギーニが復活する"
+              ],
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>ギーニに触れない</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "注意",
+                    color: "#b72d38",
+                    bg: "#fff0f1"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "ブルーリングがないと、ギーニに1回触れるだけでハート1個減る。"
+                }
+              ],
+              bg: "#fff0f1",
+              border: "#b72d38",
+              pad: 12
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>目標は250ルピー</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "1回でおよそ60ルピー増える。3回ほど回すと250ルピーを超える。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            }
+          ],
+          location: "D2"
+        },
+        {
+          id: "q2-ch00-18",
+          flag: "shop",
+          flags: [
+            "shop",
+            "item"
+          ],
+          title: "ブルーリングを買う(A16 250ルピー)",
+          detail: "行き方\n1 スタートから東に2画面(H10)。ワープの部屋で左の階段に入り、B14へ出る\n2 東に2画面進む(B16)\n3 木の右の枝のそばに立って北の岩壁へ歩くと、すり抜けられる\n4 抜けた先(A16)の隠しショップでブルーリングを買う(250ルピー)\n受けるダメージが半分\n裏のダンジョンは敵が強い。ブルーリングは最優先で買う。",
+          section: "q2-ch02-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "行き方",
+              items: [
+                "スタートから東に2画面(H10)。ワープの部屋で左の階段に入り、B14へ出る",
+                "東に2画面進む(B16)",
+                "木の右の枝のそばに立って北の岩壁へ歩くと、すり抜けられる",
+                "抜けた先(A16)の隠しショップでブルーリングを買う(250ルピー)"
+              ],
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>受けるダメージが半分</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "重要",
+                    color: "#b45309",
+                    bg: "#fff4e5"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "裏のダンジョンは敵が強い。ブルーリングは最優先で買う。"
+                }
+              ],
+              bg: "#fff4e5",
+              border: "#b45309",
+              pad: 12
+            }
+          ],
+          flow: [
+            "b:0",
+            "s:items",
+            "b:1"
+          ],
+          location: "A16",
+          items: [
+            {
+              id: "q2-blue-ring",
+              qty: 1
+            }
+          ]
+        },
+        {
+          id: "q2-ch00-09",
+          flag: "shop",
+          title: "30ルピー(C14)",
+          detail: "行き方\n1 A16から南に1画面(B16)、西に2画面(B14)、南に1画面進む(C14)\n2 北の壁の右から2マス目をバクダンで爆破し、30ルピーを受け取る",
+          section: "q2-ch02-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "行き方",
+              items: [
+                "A16から南に1画面(B16)、西に2画面(B14)、南に1画面進む(C14)",
+                "北の壁の右から2マス目をバクダンで爆破し、30ルピーを受け取る"
+              ],
+              columns: 1,
+              numbered: true
+            }
+          ],
+          location: "C14"
+        },
+        {
+          id: "q2-ch00-10",
+          flag: "shop",
+          flags: [
+            "shop",
+            "battle"
+          ],
+          title: "30ルピー(D14)",
+          detail: "行き方\n1 C14から南に1画面進む(D14)\n2 右のアモスに触れて動かすと階段が出る。30ルピーを受け取る",
+          section: "q2-ch02-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "行き方",
+              items: [
+                "C14から南に1画面進む(D14)",
+                "右のアモスに触れて動かすと階段が出る。30ルピーを受け取る"
+              ],
+              columns: 1,
+              numbered: true
+            }
+          ],
+          flow: [
+            "b:0",
+            "s:enemies"
+          ],
+          location: "D14",
+          enemies: [
+            "en-armos"
+          ]
+        },
+        {
+          id: "q2-ch00-17",
+          flag: "shop",
+          flags: [
+            "shop",
+            "battle"
+          ],
+          title: "10ルピー(E15)",
+          detail: "行き方\n1 D14から南に1画面(E14)、東に1画面進む(E15)\n2 アモスに触れて動かすと階段が出る。10ルピーを受け取る\n3 受け取ったらセーブ&リセットする",
+          section: "q2-ch02-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "行き方",
+              items: [
+                "D14から南に1画面(E14)、東に1画面進む(E15)",
+                "アモスに触れて動かすと階段が出る。10ルピーを受け取る",
+                "受け取ったらセーブ&リセットする"
+              ],
+              columns: 1,
+              numbered: true
+            }
+          ],
+          flow: [
+            "b:0",
+            "s:enemies"
+          ],
+          location: "E15",
+          enemies: [
+            "en-armos"
+          ]
+        },
+        {
+          id: "q2-ch00-08",
+          flag: "shop",
+          flags: [
+            "shop",
+            "item"
+          ],
+          title: "赤い命の水を買う(G5 68ルピー)",
+          detail: "行き方\n1 スタートから北に1画面(G8)、西に3画面進む(G5)\n2 G5の薬屋で手紙を見せる\n3 赤い命の水を買う(68ルピー)\nお金はちょうど足りる\nC14・D14・E15の秘密のルピーで70ルピーほどになり、赤い命の水を買える。",
+          section: "q2-ch02-sec-1",
+          blocks: [
+            {
+              type: "list",
+              heading: "行き方",
+              items: [
+                "スタートから北に1画面(G8)、西に3画面進む(G5)",
+                "G5の薬屋で手紙を見せる",
+                "赤い命の水を買う(68ルピー)"
+              ],
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>お金はちょうど足りる</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "C14・D14・E15の秘密のルピーで70ルピーほどになり、赤い命の水を買える。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            }
+          ],
+          flow: [
+            "b:0",
+            "s:items",
+            "b:1"
+          ],
+          location: "G5",
+          items: [
+            {
+              id: "q2-potion",
+              qty: 1
+            }
+          ]
+        },
+        {
           id: "q2-ch00-06",
           flag: "shop",
           flags: [
             "shop",
             "item"
           ],
-          title: "バクダンを買う(C6 20ルピー)",
-          detail: "東に1画面進む。\n表と同じく、早めにバクダンを買えるだけのルピーを用意する。\n品ぞろえ(C6)\nマジカルシールド130・バクダン20・矢80(ZeldaCollection)。",
-          section: "q2-ch00-sec-1",
+          title: "バクダンを買う(C6 20ルピー)(寄り道)",
+          detail: "このルートでは寄らない\n動画のルートでは寄らずに進む。必要になったときの寄り道として残している。\n東に1画面進む。\n表と同じく、早めにバクダンを買えるだけのルピーを用意する。\n品ぞろえ(C6)\nマジカルシールド130・バクダン20・矢80。",
+          section: "q2-ch02-sec-1",
           blocks: [
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>このルートでは寄らない</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "動画のルートでは寄らずに進む。必要になったときの寄り道として残している。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            },
             {
               type: "text",
               html: "東に1画面進む。\n表と同じく、早めにバクダンを買えるだけのルピーを用意する。"
@@ -3150,7 +4484,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "マジカルシールド130・バクダン20・矢80(ZeldaCollection)。"
+                  html: "マジカルシールド130・バクダン20・矢80。"
                 }
               ],
               bg: "#f3eefe",
@@ -3160,311 +4494,14 @@ var ROUTE = {
           ],
           flow: [
             "b:0",
-            "s:items",
-            "b:1"
+            "b:1",
+            "b:2",
+            "s:items"
           ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
           location: "C6",
           items: [
             {
               id: "q2-bombs",
-              qty: 1
-            }
-          ]
-        },
-        {
-          id: "q2-ch00-07",
-          flag: "story",
-          flags: [
-            "story",
-            "item"
-          ],
-          title: "手紙を受け取る(B2)",
-          detail: "北に1、西に3、北に1、西に1、南に1画面進む。\n一番左の岩をパワーブレスレットで押すと階段が出る。老人から手紙を受け取る。",
-          section: "q2-ch00-sec-1",
-          blocks: [
-            {
-              type: "text",
-              html: "北に1、西に3、北に1、西に1、南に1画面進む。\n一番左の岩をパワーブレスレットで押すと階段が出る。老人から手紙を受け取る。"
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "B2",
-          items: [
-            {
-              id: "q2-letter",
-              qty: 1
-            }
-          ]
-        },
-        {
-          id: "q2-ch00-08",
-          flag: "shop",
-          flags: [
-            "shop",
-            "item"
-          ],
-          title: "命の水を買えるようにする",
-          detail: "薬屋で手紙を見せると、青い命の水(40ルピー)と赤い命の水(68ルピー)を買える。裏のダンジョンでは常に持っておきたい。",
-          section: "q2-ch00-sec-1",
-          blocks: [
-            {
-              type: "text",
-              html: "薬屋で手紙を見せると、青い命の水(40ルピー)と赤い命の水(68ルピー)を買える。裏のダンジョンでは常に持っておきたい。"
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          items: [
-            {
-              id: "q2-potion",
-              qty: 1
-            }
-          ],
-          parent: "q2-ch00-07"
-        },
-        {
-          id: "q2-ch00-09",
-          flag: "shop",
-          title: "30ルピー(C14)",
-          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から北に1、東に1、北に4、東に5画面進む。\n北の壁の右から2マス目をバクダンで爆破する。",
-          section: "q2-ch00-sec-1",
-          blocks: [
-            {
-              type: "text",
-              html: "セーブ&amp;リセットし、スタート地点へ。\nスタート地点から北に1、東に1、北に4、東に5画面進む。\n北の壁の右から2マス目をバクダンで爆破する。"
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "C14"
-        },
-        {
-          id: "q2-ch00-10",
-          flag: "shop",
-          flags: [
-            "shop",
-            "battle"
-          ],
-          title: "30ルピー(D14)",
-          detail: "南に1画面進む。\n右のアモスを動かすと階段が出る。",
-          section: "q2-ch00-sec-1",
-          blocks: [
-            {
-              type: "text",
-              html: "南に1画面進む。\n右のアモスを動かすと階段が出る。"
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "D14",
-          enemies: [
-            "en-armos"
-          ]
-        },
-        {
-          id: "q2-ch00-11",
-          flag: "shop",
-          flags: [
-            "shop",
-            "item"
-          ],
-          title: "青いロウソクを買う(G7 60ルピー)",
-          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から北に1、西に1画面進む。\nG7のショップで青いロウソクを買う。",
-          section: "q2-ch00-sec-1",
-          blocks: [
-            {
-              type: "text",
-              html: "セーブ&amp;リセットし、スタート地点へ。\nスタート地点から北に1、西に1画面進む。\nG7のショップで青いロウソクを買う。"
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "G7",
-          items: [
-            {
-              id: "q2-blue-candle",
-              qty: 1
-            }
-          ]
-        },
-        {
-          id: "q2-ch00-12",
-          flag: "shop",
-          flags: [
-            "shop",
-            "caution"
-          ],
-          title: "100ルピー(F4)",
-          detail: "西に2、北に1、西に1画面進む。\n南西の緑の木を燃やす。裏で一番大きい秘密のルピー部屋。\n財布に注意\n所持金が155ルピーを超えていると余りがむだになる。",
-          section: "q2-ch00-sec-1",
-          blocks: [
-            {
-              type: "text",
-              html: "西に2、北に1、西に1画面進む。\n南西の緑の木を燃やす。裏で一番大きい秘密のルピー部屋。"
-            },
-            {
-              type: "container",
-              children: [
-                {
-                  type: "text",
-                  html: "<b>財布に注意</b>",
-                  icon: {
-                    kind: "badge",
-                    label: "注意",
-                    color: "#b72d38",
-                    bg: "#fff0f1"
-                  }
-                },
-                {
-                  type: "text",
-                  html: "所持金が155ルピーを超えていると余りがむだになる。"
-                }
-              ],
-              bg: "#fff0f1",
-              border: "#b72d38",
-              pad: 12
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "F4"
-        },
-        {
-          id: "q2-ch00-13",
-          flag: "shop",
-          title: "10ルピー(F7)",
-          detail: "東に1、南に1、東に1、北に1、東に1画面進む。\n南西の木を燃やす。",
-          section: "q2-ch00-sec-1",
-          blocks: [
-            {
-              type: "text",
-              html: "東に1、南に1、東に1、北に1、東に1画面進む。\n南西の木を燃やす。"
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "F7"
-        },
-        {
-          id: "q2-ch00-14",
-          flag: "shop",
-          flags: [
-            "shop",
-            "item"
-          ],
-          title: "マジカルシールドを買う(E7 90ルピー)",
-          detail: "北に1画面進む。\n一番端の角の木を燃やすとショップの階段が出る。",
-          section: "q2-ch00-sec-1",
-          blocks: [
-            {
-              type: "text",
-              html: "北に1画面進む。\n一番端の角の木を燃やすとショップの階段が出る。"
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "E7",
-          items: [
-            {
-              id: "q2-magic-shield",
-              qty: 1
-            }
-          ]
-        },
-        {
-          id: "q2-ch00-15",
-          flag: "shop",
-          title: "30ルピー(E9)",
-          detail: "東に2画面進む。\n右上の木を燃やす。",
-          section: "q2-ch00-sec-1",
-          blocks: [
-            {
-              type: "text",
-              html: "東に2画面進む。\n右上の木を燃やす。"
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "E9"
-        },
-        {
-          id: "q2-ch00-16",
-          flag: "shop",
-          title: "30ルピー(D9)",
-          detail: "北に1画面進む。\n南東の木を燃やす。",
-          section: "q2-ch00-sec-1",
-          blocks: [
-            {
-              type: "text",
-              html: "北に1画面進む。\n南東の木を燃やす。"
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "D9"
-        },
-        {
-          id: "q2-ch00-17",
-          flag: "shop",
-          flags: [
-            "shop",
-            "battle"
-          ],
-          title: "10ルピー(F15)",
-          detail: "北に1、東に5、南に3、東に1画面進む。\n右のアモスに触れると階段が出る。",
-          section: "q2-ch00-sec-1",
-          blocks: [
-            {
-              type: "text",
-              html: "北に1、東に5、南に3、東に1画面進む。\n右のアモスに触れると階段が出る。"
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "F15",
-          enemies: [
-            "en-armos"
-          ]
-        },
-        {
-          id: "q2-ch00-18",
-          flag: "shop",
-          flags: [
-            "shop",
-            "item"
-          ],
-          title: "ブルーリングを買う(A16 250ルピー)",
-          detail: "西に1、北に4、東に2画面進み、岩壁の見えない通り道を北へ抜ける。\n見えない通り道は、B16の木の右の枝のそばに立って北へ歩く。抜けた先のショップでブルーリングを買う。\n裏では早めに\n裏のダンジョンは敵が強い。ブルーリングの防御は特に重要。",
-          section: "q2-ch00-sec-1",
-          blocks: [
-            {
-              type: "text",
-              html: "西に1、北に4、東に2画面進み、岩壁の見えない通り道を北へ抜ける。\n見えない通り道は、B16の木の右の枝のそばに立って北へ歩く。抜けた先のショップでブルーリングを買う。"
-            },
-            {
-              type: "container",
-              children: [
-                {
-                  type: "text",
-                  html: "<b>裏では早めに</b>",
-                  icon: {
-                    kind: "badge",
-                    label: "TIPS",
-                    color: "#1677a8",
-                    bg: "#e5f4ff"
-                  }
-                },
-                {
-                  type: "text",
-                  html: "裏のダンジョンは敵が強い。ブルーリングの防御は特に重要。"
-                }
-              ],
-              bg: "#e5f4ff",
-              border: "#1677a8",
-              pad: 12
-            }
-          ],
-          flow: [
-            "b:0",
-            "s:items",
-            "b:1"
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "A16",
-          items: [
-            {
-              id: "q2-blue-ring",
               qty: 1
             }
           ]
@@ -3477,10 +4514,32 @@ var ROUTE = {
             "caution",
             "item"
           ],
-          title: "エサを買う(A16 60ルピー)",
-          detail: "同じショップでエサも買う。LEVEL-3とLEVEL-8のグランブルで1個ずつ使う。\nエサは2回必要\nLEVEL-3で使ったら、LEVEL-8の前にもう一度買い足す。",
-          section: "q2-ch00-sec-1",
+          title: "エサを買う(A16 60ルピー)(寄り道)",
+          detail: "このルートでは寄らない\n動画のルートでは寄らずに進む。必要になったときの寄り道として残している。\n同じショップでエサも買う。LEVEL-3とLEVEL-8のグランブルで1個ずつ使う。\nエサは2回必要\nLEVEL-3で使ったら、LEVEL-8の前にもう一度買い足す。",
+          section: "q2-ch02-sec-1",
           blocks: [
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>このルートでは寄らない</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "動画のルートでは寄らずに進む。必要になったときの寄り道として残している。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            },
             {
               type: "text",
               html: "同じショップでエサも買う。LEVEL-3とLEVEL-8のグランブルで1個ずつ使う。"
@@ -3510,10 +4569,10 @@ var ROUTE = {
           ],
           flow: [
             "b:0",
-            "s:items",
-            "b:1"
+            "b:1",
+            "b:2",
+            "s:items"
           ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
           location: "A16",
           items: [
             {
@@ -3523,63 +4582,111 @@ var ROUTE = {
           ]
         },
         {
-          id: "q2-ch00-20",
-          flag: "shop",
-          title: "30ルピー(B4)",
-          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から西に1、北に1、西に3、北に1、西に1、南に1、西に1画面進み、迷いの森(G2)を北、西、南、西の順に抜け、北に2、東に1、北に1、東に2、北に1、東に1、北に1、西に1画面進む。\n北の壁の右端の角をバクダンで爆破する。",
-          section: "q2-ch00-sec-1",
-          blocks: [
-            {
-              type: "text",
-              html: "セーブ&amp;リセットし、スタート地点へ。\nスタート地点から西に1、北に1、西に3、北に1、西に1、南に1、西に1画面進み、迷いの森(G2)を北、西、南、西の順に抜け、北に2、東に1、北に1、東に2、北に1、東に1、北に1、西に1画面進む。\n北の壁の右端の角をバクダンで爆破する。"
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
-          location: "B4"
-        },
-        {
           id: "q2-ch00-21",
           flag: "shop",
-          title: "10ルピー(F2)",
-          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から西に1、北に1、西に3、北に1、西に2画面進む。\n南東の木を燃やす。",
-          section: "q2-ch00-sec-1",
+          title: "10ルピー(F2)(寄り道)",
+          detail: "このルートでは寄らない\n動画のルートでは寄らずに進む。必要になったときの寄り道として残している。\nセーブ&amp;リセットし、スタート地点へ。\nスタート地点から西に1、北に1、西に3、北に1、西に2画面進む。\n南東の木を燃やす。",
+          section: "q2-ch02-sec-1",
           blocks: [
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>このルートでは寄らない</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "動画のルートでは寄らずに進む。必要になったときの寄り道として残している。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            },
             {
               type: "text",
               html: "セーブ&amp;リセットし、スタート地点へ。\nスタート地点から西に1、北に1、西に3、北に1、西に2画面進む。\n南東の木を燃やす。"
             }
           ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
           location: "F2"
         },
         {
           id: "q2-ch00-22",
           flag: "shop",
-          title: "30ルピー(F9)",
-          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から北に1、東に1、北に1画面進む。\n中段の左の木を燃やす。",
-          section: "q2-ch00-sec-1",
+          title: "30ルピー(F9)(寄り道)",
+          detail: "このルートでは寄らない\n動画のルートでは寄らずに進む。必要になったときの寄り道として残している。\nセーブ&amp;リセットし、スタート地点へ。\nスタート地点から北に1、東に1、北に1画面進む。\n中段の左の木を燃やす。",
+          section: "q2-ch02-sec-1",
           blocks: [
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>このルートでは寄らない</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "動画のルートでは寄らずに進む。必要になったときの寄り道として残している。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            },
             {
               type: "text",
               html: "セーブ&amp;リセットし、スタート地点へ。\nスタート地点から北に1、東に1、北に1画面進む。\n中段の左の木を燃やす。"
             }
           ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
           location: "F9"
         },
         {
           id: "q2-ch00-23",
           flag: "shop",
-          title: "10ルピー(F12)",
-          detail: "東に3画面進む。\n南西の木を燃やす。",
-          section: "q2-ch00-sec-1",
+          title: "10ルピー(F12)(寄り道)",
+          detail: "このルートでは寄らない\n動画のルートでは寄らずに進む。必要になったときの寄り道として残している。\n東に3画面進む。\n南西の木を燃やす。",
+          section: "q2-ch02-sec-1",
           blocks: [
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>このルートでは寄らない</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "動画のルートでは寄らずに進む。必要になったときの寄り道として残している。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            },
             {
               type: "text",
               html: "東に3画面進む。\n南西の木を燃やす。"
             }
           ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
           location: "F12"
         },
         {
@@ -3589,280 +4696,46 @@ var ROUTE = {
             "shop",
             "item"
           ],
-          title: "矢を買う(C6 80ルピー)",
-          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から西に1、北に1、西に3、北に1、西に1、南に1、西に1画面進み、迷いの森(G2)を北、西、南、西の順に抜け、北に2、東に1、北に1、東に2、北に1、東に2画面進む。\n弓はLEVEL-5までないが、先に買っておく。",
-          section: "q2-ch00-sec-1",
+          title: "矢を買う(C6 80ルピー)(寄り道)",
+          detail: "このルートでは寄らない\n動画のルートでは寄らずに進む。必要になったときの寄り道として残している。\nセーブ&amp;リセットし、スタート地点へ。\nスタート地点から西に1、北に1、西に3、北に1、西に1、南に1、西に1画面進み、迷いの森(G2)を北、西、南、西の順に抜け、北に2、東に1、北に1、東に2、北に1、東に2画面進む。\n弓はLEVEL-5までないが、先に買っておく。",
+          section: "q2-ch02-sec-1",
           blocks: [
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>このルートでは寄らない</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "動画のルートでは寄らずに進む。必要になったときの寄り道として残している。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            },
             {
               type: "text",
               html: "セーブ&amp;リセットし、スタート地点へ。\nスタート地点から西に1、北に1、西に3、北に1、西に1、南に1、西に1画面進み、迷いの森(G2)を北、西、南、西の順に抜け、北に2、東に1、北に1、東に2、北に1、東に2画面進む。\n弓はLEVEL-5までないが、先に買っておく。"
             }
           ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0201",
+          flow: [
+            "b:0",
+            "b:1",
+            "s:items"
+          ],
           location: "C6",
           items: [
             {
               id: "q2-arrows",
-              qty: 1
-            }
-          ]
-        },
-        {
-          id: "q2-ch01-01",
-          flag: "dungeon",
-          flags: [
-            "dungeon",
-            "caution",
-            "battle"
-          ],
-          title: "LEVEL-1の入口(D8)",
-          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から北に1、東に1、北に3、西に1画面進む。\n表と同じ湖の島。橋を渡って入る。中身は表とまったく違う。\n木の剣のまま\nホワイトソードはまだ取れない(ハートの器が足りない)。表のLEVEL-1より手ごわい。\n赤バブル\n剣を封じられたら青バブルで戻す。見かけたら避ける。",
-          section: "q2-ch01-sec-1",
-          blocks: [
-            {
-              type: "text",
-              html: "セーブ&amp;リセットし、スタート地点へ。\nスタート地点から北に1、東に1、北に3、西に1画面進む。\n表と同じ湖の島。橋を渡って入る。中身は表とまったく違う。"
-            },
-            {
-              type: "container",
-              children: [
-                {
-                  type: "text",
-                  html: "<b>木の剣のまま</b>",
-                  icon: {
-                    kind: "badge",
-                    label: "注意",
-                    color: "#b72d38",
-                    bg: "#fff0f1"
-                  }
-                },
-                {
-                  type: "text",
-                  html: "ホワイトソードはまだ取れない(ハートの器が足りない)。表のLEVEL-1より手ごわい。"
-                }
-              ],
-              bg: "#fff0f1",
-              border: "#b72d38",
-              pad: 12
-            },
-            {
-              type: "container",
-              children: [
-                {
-                  type: "text",
-                  html: "<b>赤バブル</b>",
-                  icon: {
-                    kind: "badge",
-                    label: "注意",
-                    color: "#b72d38",
-                    bg: "#fff0f1"
-                  }
-                },
-                {
-                  type: "text",
-                  html: "剣を封じられたら青バブルで戻す。見かけたら避ける。"
-                }
-              ],
-              bg: "#fff0f1",
-              border: "#b72d38",
-              pad: 12
-            }
-          ],
-          flow: [
-            "b:0",
-            "s:enemies",
-            "b:1",
-            "b:2"
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0202",
-          location: "D8",
-          enemies: [
-            "en-bubble"
-          ]
-        },
-        {
-          id: "q2-ch01-02",
-          flag: "dungeon",
-          flags: [
-            "dungeon",
-            "item"
-          ],
-          title: "ブーメランを取る(秘宝)",
-          detail: "手順\n1 入口から右(東)の部屋でブーメランを取る",
-          section: "q2-ch01-sec-1",
-          blocks: [
-            {
-              type: "list",
-              heading: "手順",
-              items: [
-                "1 入口から右(東)の部屋でブーメランを取る"
-              ],
-              columns: 1
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0202",
-          items: [
-            {
-              id: "q2-boomerang",
-              qty: 1
-            }
-          ]
-        },
-        {
-          id: "q2-ch01-03",
-          flag: "dungeon",
-          flags: [
-            "dungeon",
-            "item"
-          ],
-          title: "コンパスを取る",
-          detail: "手順\n1 左へ戻り、北へ\n2 カギを取ってさらに北へ\n3 敵を倒してコンパスを取る",
-          section: "q2-ch01-sec-1",
-          blocks: [
-            {
-              type: "list",
-              heading: "手順",
-              items: [
-                "1 左へ戻り、北へ",
-                "2 カギを取ってさらに北へ",
-                "3 敵を倒してコンパスを取る"
-              ],
-              columns: 1
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0202",
-          items: [
-            {
-              id: "q2-compass-1",
-              qty: 1
-            }
-          ]
-        },
-        {
-          id: "q2-ch01-04",
-          flag: "dungeon",
-          flags: [
-            "dungeon",
-            "item",
-            "battle"
-          ],
-          title: "地図を取る",
-          detail: "手順\n1 北へ2部屋進む\n2 右のカギ扉を開ける\n3 ドドンゴを倒して南へ進み、地図を取る",
-          section: "q2-ch01-sec-1",
-          blocks: [
-            {
-              type: "list",
-              heading: "手順",
-              items: [
-                "1 北へ2部屋進む",
-                "2 右のカギ扉を開ける",
-                "3 ドドンゴを倒して南へ進み、地図を取る"
-              ],
-              columns: 1
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0202",
-          items: [
-            {
-              id: "q2-map-1",
-              qty: 1
-            }
-          ],
-          enemies: [
-            "en-dodongo"
-          ]
-        },
-        {
-          id: "q2-ch01-05",
-          flag: "dungeon",
-          title: "ボス部屋へ",
-          detail: "手順\n1 北へ戻り、左へ\n2 南へ3部屋進む\n3 右の壁をバクダンで爆破して進む\n4 ブロックを押して地下通路を通る\n5 カギを取り、左のカギ扉を開ける\n6 北の壁を爆破するとボス部屋",
-          section: "q2-ch01-sec-1",
-          blocks: [
-            {
-              type: "list",
-              heading: "手順",
-              items: [
-                "1 北へ戻り、左へ",
-                "2 南へ3部屋進む",
-                "3 右の壁をバクダンで爆破して進む",
-                "4 ブロックを押して地下通路を通る",
-                "5 カギを取り、左のカギ扉を開ける",
-                "6 北の壁を爆破するとボス部屋"
-              ],
-              columns: 1
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0202"
-        },
-        {
-          id: "q2-ch01-06",
-          flag: "battle",
-          flags: [
-            "battle",
-            "item"
-          ],
-          title: "ボス:アクアメンタス",
-          detail: "木の剣なので6回当てる必要がある。火の玉の間をすり抜けて頭を斬る。",
-          section: "q2-ch01-sec-1",
-          blocks: [
-            {
-              type: "text",
-              html: "木の剣なので6回当てる必要がある。火の玉の間をすり抜けて頭を斬る。"
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0202",
-          items: [
-            {
-              id: "q2-heart-l1",
-              qty: 1
-            }
-          ],
-          enemies: [
-            "en-aquamentus"
-          ]
-        },
-        {
-          id: "q2-ch01-07",
-          flag: "item",
-          title: "トライフォース1を取る",
-          detail: "ハートの器を取ってからトライフォースを取る。",
-          section: "q2-ch01-sec-1",
-          blocks: [
-            {
-              type: "text",
-              html: "ハートの器を取ってからトライフォースを取る。"
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0202",
-          items: [
-            {
-              id: "q2-triforce-1",
-              qty: 1
-            }
-          ]
-        },
-        {
-          id: "q2-ch02-01",
-          flag: "story",
-          flags: [
-            "story",
-            "item"
-          ],
-          title: "ホワイトソードを受け取る(A11)",
-          detail: "LEVEL-1の入口から東に1、北に1、西に1、北に1、東に3、北に1画面進む。\n表と同じ滝の上の洞窟。スタート3+C1+LEVEL-1で、ハートの器がちょうど5個になる。",
-          section: "q2-ch02-sec-1",
-          blocks: [
-            {
-              type: "text",
-              html: "LEVEL-1の入口から東に1、北に1、西に1、北に1、東に3、北に1画面進む。\n表と同じ滝の上の洞窟。スタート3+C1+LEVEL-1で、ハートの器がちょうど5個になる。"
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0203",
-          location: "A11",
-          items: [
-            {
-              id: "q2-white-sword",
               qty: 1
             }
           ]
@@ -3876,19 +4749,27 @@ var ROUTE = {
             "battle"
           ],
           title: "LEVEL-2の入口(D5)",
-          detail: "セーブ&リセットし、スタート地点へ。\nスタート地点から西に1、北に1、西に1、北に1、西に1、北に2画面進む。\n表でブルーリングのショップがあった広場。上段中央のアモスの下に入口がある。\n偽の壁が本格的に\n両方向に通れる壁と、一方通行の壁がある。迷いやすい。\n地図にはカギが1本余計に要る\n地図を取るにはカギを1本使う。必要か決めてから進む。",
+          detail: "行き方\n1 G5から北に1画面(F5)、西に1画面(F4)、北に1画面進む(E4)\n2 E4の泉の妖精でハートを回復する\n3 南に1画面(F4)、東に1画面(F5)、北に2画面進む(D5)\n4 上段中央のアモスの下にある入口から入る\nすり抜けられる壁\n両方向に通れる壁と、片側からしか通れない壁がある。\nカギを多めに集める\n裏は後半でカギが足りなくなる。LEVEL-2ではカギをたくさん拾い、6本持ち越す。",
           section: "q2-ch03-sec-1",
           blocks: [
             {
-              type: "text",
-              html: "セーブ&amp;リセットし、スタート地点へ。\nスタート地点から西に1、北に1、西に1、北に1、西に1、北に2画面進む。\n表でブルーリングのショップがあった広場。上段中央のアモスの下に入口がある。"
+              type: "list",
+              heading: "行き方",
+              items: [
+                "G5から北に1画面(F5)、西に1画面(F4)、北に1画面進む(E4)",
+                "E4の泉の妖精でハートを回復する",
+                "南に1画面(F4)、東に1画面(F5)、北に2画面進む(D5)",
+                "上段中央のアモスの下にある入口から入る"
+              ],
+              columns: 1,
+              numbered: true
             },
             {
               type: "container",
               children: [
                 {
                   type: "text",
-                  html: "<b>偽の壁が本格的に</b>",
+                  html: "<b>すり抜けられる壁</b>",
                   icon: {
                     kind: "badge",
                     label: "注意",
@@ -3898,7 +4779,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "両方向に通れる壁と、一方通行の壁がある。迷いやすい。"
+                  html: "両方向に通れる壁と、片側からしか通れない壁がある。"
                 }
               ],
               bg: "#fff0f1",
@@ -3910,7 +4791,7 @@ var ROUTE = {
               children: [
                 {
                   type: "text",
-                  html: "<b>地図にはカギが1本余計に要る</b>",
+                  html: "<b>カギを多めに集める</b>",
                   icon: {
                     kind: "badge",
                     label: "メモ",
@@ -3920,7 +4801,7 @@ var ROUTE = {
                 },
                 {
                   type: "text",
-                  html: "地図を取るにはカギを1本使う。必要か決めてから進む。"
+                  html: "裏は後半でカギが足りなくなる。LEVEL-2ではカギをたくさん拾い、6本持ち越す。"
                 }
               ],
               bg: "#f3eefe",
@@ -3934,72 +4815,9 @@ var ROUTE = {
             "b:1",
             "b:2"
           ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0204",
           location: "D5",
           enemies: [
             "en-armos"
-          ]
-        },
-        {
-          id: "q2-ch03-02",
-          flag: "dungeon",
-          flags: [
-            "dungeon",
-            "item"
-          ],
-          title: "コンパスを取る",
-          detail: "手順\n1 北へ進んでカギを取り、さらに北へ\n2 右のカギ扉の先でコンパスを取る",
-          section: "q2-ch03-sec-1",
-          blocks: [
-            {
-              type: "list",
-              heading: "手順",
-              items: [
-                "1 北へ進んでカギを取り、さらに北へ",
-                "2 右のカギ扉の先でコンパスを取る"
-              ],
-              columns: 1
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0204",
-          items: [
-            {
-              id: "q2-compass-2",
-              qty: 1
-            }
-          ]
-        },
-        {
-          id: "q2-ch03-03",
-          flag: "dungeon",
-          flags: [
-            "dungeon",
-            "item"
-          ],
-          title: "地図を取る",
-          detail: "手順\n1 左へ戻り、北へ\n2 カギを取って北へ2部屋\n3 右の壁をバクダンで爆破して進む\n4 カギを取って左へ戻り、北へ\n5 カギを取って右へ\n6 北のカギ扉の先で地図を取る",
-          section: "q2-ch03-sec-1",
-          blocks: [
-            {
-              type: "list",
-              heading: "手順",
-              items: [
-                "1 左へ戻り、北へ",
-                "2 カギを取って北へ2部屋",
-                "3 右の壁をバクダンで爆破して進む",
-                "4 カギを取って左へ戻り、北へ",
-                "5 カギを取って右へ",
-                "6 北のカギ扉の先で地図を取る"
-              ],
-              columns: 1
-            }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0204",
-          items: [
-            {
-              id: "q2-map-2",
-              qty: 1
-            }
           ]
         },
         {
@@ -4010,48 +4828,75 @@ var ROUTE = {
             "item"
           ],
           title: "笛を取る(秘宝)",
-          detail: "手順\n1 南へ2部屋戻る\n2 さらに南の偽の壁へ歩いて通り抜ける\n3 地下室で笛を取る\n通路の行き止まり\n通路の端で南の壁に向かって歩き続けると通り抜けられる。バクダンは要らない(PixelGuides)。",
+          detail: "手順\n1 入口から北の部屋へ。敵を倒してカギを取る\n2 さらに北の部屋のスライムを全滅させて、カギを取る\n3 北へ2部屋進む。ギブドとキースは後でまた通るので、ここで倒してもよい\n4 キースと石像の部屋で、東の壁をバクダンで爆破して東の部屋へ。この部屋のカギはブーメランを投げて取る\n5 西の部屋に戻り、北の壁をバクダンで爆破して北の部屋へ。敵を倒してカギを取る\n6 東の部屋へ進み、南へ2部屋進む\n7 ブロックの部屋でブロックを押すと階段が出る。地下で笛を取る\n石像の火の玉\n石像と石像のあいだに立っていれば、火の玉は飛んでこない。部屋の真ん中に立ってブーメランでキースを倒すと楽。\n笛は裏のキーアイテム\n隠し階段やダンジョンの入口を探すのに欠かせない。いろいろな画面で吹いてみる。",
           section: "q2-ch03-sec-1",
           blocks: [
             {
               type: "list",
               heading: "手順",
               items: [
-                "1 南へ2部屋戻る",
-                "2 さらに南の偽の壁へ歩いて通り抜ける",
-                "3 地下室で笛を取る"
+                "入口から北の部屋へ。敵を倒してカギを取る",
+                "さらに北の部屋のスライムを全滅させて、カギを取る",
+                "北へ2部屋進む。ギブドとキースは後でまた通るので、ここで倒してもよい",
+                "キースと石像の部屋で、東の壁をバクダンで爆破して東の部屋へ。この部屋のカギはブーメランを投げて取る",
+                "西の部屋に戻り、北の壁をバクダンで爆破して北の部屋へ。敵を倒してカギを取る",
+                "東の部屋へ進み、南へ2部屋進む",
+                "ブロックの部屋でブロックを押すと階段が出る。地下で笛を取る"
               ],
-              columns: 1
+              columns: 1,
+              numbered: true
             },
             {
               type: "container",
               children: [
                 {
                   type: "text",
-                  html: "<b>通路の行き止まり</b>",
+                  html: "<b>石像の火の玉</b>",
                   icon: {
                     kind: "badge",
-                    label: "TIPS",
-                    color: "#1677a8",
-                    bg: "#e5f4ff"
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
                   }
                 },
                 {
                   type: "text",
-                  html: "通路の端で南の壁に向かって歩き続けると通り抜けられる。バクダンは要らない(PixelGuides)。"
+                  html: "石像と石像のあいだに立っていれば、火の玉は飛んでこない。部屋の真ん中に立ってブーメランでキースを倒すと楽。"
                 }
               ],
-              bg: "#e5f4ff",
-              border: "#1677a8",
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>笛は裏のキーアイテム</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "重要",
+                    color: "#b45309",
+                    bg: "#fff4e5"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "隠し階段やダンジョンの入口を探すのに欠かせない。いろいろな画面で吹いてみる。"
+                }
+              ],
+              bg: "#fff4e5",
+              border: "#b45309",
               pad: 12
             }
           ],
           flow: [
             "b:0",
             "s:items",
-            "b:1"
+            "b:1",
+            "b:2"
           ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0204",
           items: [
             {
               id: "q2-recorder",
@@ -4062,26 +4907,52 @@ var ROUTE = {
         {
           id: "q2-ch03-05",
           flag: "dungeon",
+          flags: [
+            "dungeon",
+            "caution"
+          ],
           title: "ボス部屋へ",
-          detail: "手順\n1 左の一方通行の偽の壁を抜けて、コンパスの部屋へ戻る\n2 北の壁をバクダンで爆破して進む\n3 カギを取って右へ\n4 南へ進んでカギを取る\n5 さらに南へ進んでカギを取る\n6 南へ進み、地下通路を通る\n7 北のカギ扉の先がボス部屋",
+          detail: "手順\n1 笛の部屋から西の壁へ歩いてすり抜け、西の部屋へ(一方通行で戻れない)\n2 ギブドを全滅させ、南の部屋へ進む\n3 東のカギ扉を開けて東の部屋へ。敵を倒し、落ちているバクダンを拾う\n4 さらに東の部屋へ。タートナックは相手にせず、南へ進む\n5 南の部屋の敵を倒してさらに南へ。スライム3匹を倒すとカギが出る\n6 さらに南の部屋は敵をスルーして、階段から地下通路へ\n7 地下通路を出たら北へ。カギ扉の先がボス部屋\n一方通行の壁\n裏では片側からしか通れない壁が多い。地図を見て、どの壁を通れるか確かめながら進む。",
           section: "q2-ch03-sec-1",
           blocks: [
             {
               type: "list",
               heading: "手順",
               items: [
-                "1 左の一方通行の偽の壁を抜けて、コンパスの部屋へ戻る",
-                "2 北の壁をバクダンで爆破して進む",
-                "3 カギを取って右へ",
-                "4 南へ進んでカギを取る",
-                "5 さらに南へ進んでカギを取る",
-                "6 南へ進み、地下通路を通る",
-                "7 北のカギ扉の先がボス部屋"
+                "笛の部屋から西の壁へ歩いてすり抜け、西の部屋へ(一方通行で戻れない)",
+                "ギブドを全滅させ、南の部屋へ進む",
+                "東のカギ扉を開けて東の部屋へ。敵を倒し、落ちているバクダンを拾う",
+                "さらに東の部屋へ。タートナックは相手にせず、南へ進む",
+                "南の部屋の敵を倒してさらに南へ。スライム3匹を倒すとカギが出る",
+                "さらに南の部屋は敵をスルーして、階段から地下通路へ",
+                "地下通路を出たら北へ。カギ扉の先がボス部屋"
               ],
-              columns: 1
+              columns: 1,
+              numbered: true
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>一方通行の壁</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "注意",
+                    color: "#b72d38",
+                    bg: "#fff0f1"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "裏では片側からしか通れない壁が多い。地図を見て、どの壁を通れるか確かめながら進む。"
+                }
+              ],
+              bg: "#fff0f1",
+              border: "#b72d38",
+              pad: 12
             }
-          ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0204"
+          ]
         },
         {
           id: "q2-ch03-06",
@@ -4091,15 +4962,19 @@ var ROUTE = {
             "item"
           ],
           title: "ボス:グリオーク(2頭)",
-          detail: "ホワイトソードで首につながった頭を斬り続ける。",
+          detail: "横や下から近づき、首につながった頭を斬り続ける。倒したらハートの器を取る。",
           section: "q2-ch03-sec-1",
           blocks: [
             {
               type: "text",
-              html: "ホワイトソードで首につながった頭を斬り続ける。"
+              html: "横や下から近づき、首につながった頭を斬り続ける。倒したらハートの器を取る。"
             }
           ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0204",
+          flow: [
+            "b:0",
+            "s:items",
+            "s:enemies"
+          ],
           items: [
             {
               id: "q2-heart-l2",
@@ -4114,18 +4989,158 @@ var ROUTE = {
           id: "q2-ch03-07",
           flag: "item",
           title: "トライフォース2を取る",
-          detail: "ハートの器を取ってからトライフォースを取る。",
+          detail: "北の部屋でトライフォースを取ってLEVEL-2クリア。カギは6本持ち越せる。\nカギは後で足りなくなる\nLEVEL-3以降はカギが足りなくなるように作られている。LEVEL-2で稼いだカギを大事に使う。",
           section: "q2-ch03-sec-1",
           blocks: [
             {
               type: "text",
-              html: "ハートの器を取ってからトライフォースを取る。"
+              html: "北の部屋でトライフォースを取ってLEVEL-2クリア。カギは6本持ち越せる。"
+            },
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>カギは後で足りなくなる</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "LEVEL-3以降はカギが足りなくなるように作られている。LEVEL-2で稼いだカギを大事に使う。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
             }
           ],
-          source: "https://gamefaqs.gamespot.com/nes/563433-the-legend-of-zelda/faqs/48203#0204",
+          flow: [
+            "b:0",
+            "s:items",
+            "b:1"
+          ],
           items: [
             {
               id: "q2-triforce-2",
+              qty: 1
+            }
+          ]
+        },
+        {
+          id: "q2-ch03-02",
+          flag: "dungeon",
+          flags: [
+            "dungeon",
+            "item"
+          ],
+          title: "コンパスを取る(寄り道)",
+          detail: "このルートでは寄らない\n動画のルートでは寄らずに進む。必要になったときの寄り道として残している。\n手順\n1 北へ進んでカギを取り、さらに北へ\n2 右のカギ扉の先でコンパスを取る",
+          section: "q2-ch03-sec-1",
+          blocks: [
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>このルートでは寄らない</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "動画のルートでは寄らずに進む。必要になったときの寄り道として残している。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            },
+            {
+              type: "list",
+              heading: "手順",
+              items: [
+                "1 北へ進んでカギを取り、さらに北へ",
+                "2 右のカギ扉の先でコンパスを取る"
+              ],
+              columns: 1
+            }
+          ],
+          flow: [
+            "b:0",
+            "b:1",
+            "s:items"
+          ],
+          items: [
+            {
+              id: "q2-compass-2",
+              qty: 1
+            }
+          ]
+        },
+        {
+          id: "q2-ch03-03",
+          flag: "dungeon",
+          flags: [
+            "dungeon",
+            "item"
+          ],
+          title: "地図を取る(寄り道)",
+          detail: "このルートでは寄らない\n動画のルートでは寄らずに進む。必要になったときの寄り道として残している。\n手順\n1 左へ戻り、北へ\n2 カギを取って北へ2部屋\n3 右の壁をバクダンで爆破して進む\n4 カギを取って左へ戻り、北へ\n5 カギを取って右へ\n6 北のカギ扉の先で地図を取る",
+          section: "q2-ch03-sec-1",
+          blocks: [
+            {
+              type: "container",
+              children: [
+                {
+                  type: "text",
+                  html: "<b>このルートでは寄らない</b>",
+                  icon: {
+                    kind: "badge",
+                    label: "メモ",
+                    color: "#5b4b8a",
+                    bg: "#f3eefe"
+                  }
+                },
+                {
+                  type: "text",
+                  html: "動画のルートでは寄らずに進む。必要になったときの寄り道として残している。"
+                }
+              ],
+              bg: "#f3eefe",
+              border: "#5b4b8a",
+              pad: 12
+            },
+            {
+              type: "list",
+              heading: "手順",
+              items: [
+                "1 左へ戻り、北へ",
+                "2 カギを取って北へ2部屋",
+                "3 右の壁をバクダンで爆破して進む",
+                "4 カギを取って左へ戻り、北へ",
+                "5 カギを取って右へ",
+                "6 北のカギ扉の先で地図を取る"
+              ],
+              columns: 1
+            }
+          ],
+          flow: [
+            "b:0",
+            "b:1",
+            "s:items"
+          ],
+          items: [
+            {
+              id: "q2-map-2",
               qty: 1
             }
           ]
