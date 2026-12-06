@@ -1,5 +1,5 @@
 /* 版は data/game.js の GAME.cache と同じ文字列にする。importScripts は使わない。 */
-const CACHE = "game-guide-studio-v17";
+const CACHE = "game-guide-studio-v18";
 const CORE = [
   "./",
   "./index.html",

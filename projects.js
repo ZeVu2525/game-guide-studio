@@ -73,7 +73,7 @@
     const next = clone(pack);
     next.game.id = id;
     next.game.storage = storageFor(id);
-    next.game.cache = "game-guide-studio-v17";
+    next.game.cache = "game-guide-studio-v18";
     if (root.GAME && root.GAME.cacheFiles) next.game.cacheFiles = root.GAME.cacheFiles;
     store().setItem(PACK_PREFIX + id, JSON.stringify(next));
     return next;
@@ -97,7 +97,7 @@
   function applyPack(pack) {
     const game = clone(pack.game);
     game.storage = storageFor(game.id);
-    game.cache = "game-guide-studio-v17";
+    game.cache = "game-guide-studio-v18";
     if (root.GAME && root.GAME.cacheFiles) game.cacheFiles = root.GAME.cacheFiles;
     root.GAME = game;
     root.ROUTE = clone(pack.route || {});
@@ -197,7 +197,9 @@
     "sample": [
       "a024f3d022eb4de3d3d0b74a",
       "c316a2da3bf585816cf17688",
-      "18b895a4864bca139dd349ba"
+      "18b895a4864bca139dd349ba",
+      "f1cf00e239498b19c4fe6d4c",
+      "3205c4c5ed4272ba849f6a8b"
     ]
   };
   let sampleSource = null;
