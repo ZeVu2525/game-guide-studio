@@ -13,7 +13,7 @@ assert.strictEqual(guide.GAME.storage.state, "ggs-sample-state");
 assert.strictEqual(guide.GAME.storage.textEdits, "ggs-sample-text");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ggs-sample-cards");
 assert.ok(!JSON.stringify(guide.GAME.storage).includes("ff7r"));
-assert.strictEqual(guide.GAME.cache, "game-guide-studio-v14");
+assert.strictEqual(guide.GAME.cache, "game-guide-studio-v15");
 assert.strictEqual(progress.APP, "game-guide-studio");
 
 const fresh = progress.emptyState();
@@ -385,6 +385,11 @@ assert.ok(appMap.includes("この地図を差し替える"));
 assert.ok(appMap.includes("同梱の地図に戻す"));
 const mapCss = require("fs").readFileSync(require("path").join(__dirname, "index.html"), "utf8");
 assert.ok(mapCss.includes("#map-pop img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;"));
+assert.ok(mapCss.includes("このチャートの新しい版があります"));
+assert.ok(mapCss.includes("更新する（編集は書き出してから置き換え）"));
+assert.ok(mapCss.includes("このまま使う"));
+assert.ok(mapCss.includes("ブラウザのデータを消す必要はありません"));
+assert.ok(require("fs").readFileSync(require("path").join(__dirname, "studio.js"), "utf8").includes("前の版に戻す"));
 assert.ok(mapCss.includes("object-fit:contain"));
 assert.ok(!mapCss.includes("object-fit:fill"));
 assert.ok(mapCss.includes(".map-pop-stage{position:relative;width:100%;flex:1;min-height:0;overflow:auto;background:#111;border-radius:8px;display:flex;align-items:center;justify-content:center"));
@@ -1751,6 +1756,80 @@ delete globalThis.__ggsStorage;
   assert.ok(!projects.listGames().some(game => game.id === "zelda2"));
   assert.ok(projects.listGames().some(game => game.title === "初代ゼルダの伝説"));
   delete globalThis.__ggsStorage;
+}
+
+{
+  const store = memoryStorage();
+  const previousStorage = globalThis.__ggsStorage;
+  const previousBundled = globalThis.BUNDLED_GAMES;
+  const previousGame = globalThis.GAME;
+  const previousRoute = globalThis.ROUTE;
+  globalThis.__ggsStorage = store;
+  globalThis.BUNDLED_GAMES = guide.BUNDLED_GAMES;
+  globalThis.GAME = guide.GAME;
+  globalThis.ROUTE = guide.ROUTE;
+  const video = guide.BUNDLED_GAMES.find(pack => pack.game && pack.game.id === "zelda2-video");
+  const oldVideo = JSON.parse(JSON.stringify(video));
+  oldVideo.route.main[0].items[0].title = "番号リストのない古い版";
+  const oldFp = projects.packFingerprint(oldVideo);
+  projects.knownBundles["zelda2-video"].push(oldFp);
+  try {
+    store.setItem(projects.INDEX_KEY, JSON.stringify({
+      version: 1,
+      activeId: "zelda2-video",
+      games: [{ id: "zelda2-video", title: oldVideo.game.title, preset: "zelda2-video" }]
+    }));
+    store.setItem("ggs-pack-zelda2-video", JSON.stringify(oldVideo));
+    store.setItem("ggs-zelda2-video-state", JSON.stringify({ version: 1, checks: { "z2v-02-candle": true } }));
+    store.setItem("ggs-zelda2-video-cards", JSON.stringify({ version: 1, patches: { "keep-edit": { title: "残す編集" } }, deleted: {} }));
+    projects.boot();
+    const updated = projects.loadPack("zelda2-video");
+    assert.strictEqual(updated.route.main[0].items[0].title, video.route.main[0].items[0].title);
+    const candle = updated.route.main.flatMap(row => row.items || []).find(item => item.id === "z2v-02-candle");
+    assert.ok(candle && (candle.blocks || []).some(block => block.type === "list" && block.numbered === true));
+    assert.strictEqual(JSON.parse(store.getItem("ggs-zelda2-video-state")).checks["z2v-02-candle"], true);
+    assert.strictEqual(JSON.parse(store.getItem("ggs-zelda2-video-cards")).patches["keep-edit"].title, "残す編集");
+    assert.strictEqual(projects.loadBackup("zelda2-video").route.main[0].items[0].title, "番号リストのない古い版");
+    assert.strictEqual(projects.bundleNotice("zelda2-video"), null);
+
+    const edited = JSON.parse(JSON.stringify(oldVideo));
+    edited.route.main[0].items[0].title = "手元で直した手順";
+    delete edited.bundle;
+    store.setItem("ggs-pack-zelda2-video", JSON.stringify(edited));
+    projects.boot();
+    assert.strictEqual(projects.loadPack("zelda2-video").route.main[0].items[0].title, "手元で直した手順");
+    const notice = projects.bundleNotice();
+    assert.ok(notice && notice.id === "zelda2-video");
+    assert.strictEqual(JSON.parse(store.getItem("ggs-zelda2-video-state")).checks["z2v-02-candle"], true);
+
+    projects.dismissBundleUpdate("zelda2-video");
+    assert.strictEqual(projects.bundleNotice("zelda2-video"), null);
+    projects.boot();
+    assert.strictEqual(projects.loadPack("zelda2-video").route.main[0].items[0].title, "手元で直した手順");
+
+    store.setItem("ggs-pack-zelda2-video", JSON.stringify(edited));
+    projects.boot();
+    const applied = projects.applyBundledUpdate("zelda2-video");
+    assert.strictEqual(applied.ok, true);
+    assert.strictEqual(applied.exported.route.main[0].items[0].title, "手元で直した手順");
+    assert.strictEqual(applied.exported.state.checks["z2v-02-candle"], true);
+    assert.strictEqual(applied.exported.cards.patches["keep-edit"].title, "残す編集");
+    assert.strictEqual(projects.loadPack("zelda2-video").route.main[0].items[0].title, video.route.main[0].items[0].title);
+    assert.strictEqual(projects.loadBackup("zelda2-video").route.main[0].items[0].title, "手元で直した手順");
+    assert.strictEqual(JSON.parse(store.getItem("ggs-zelda2-video-state")).checks["z2v-02-candle"], true);
+    assert.strictEqual(projects.restorePackBackup("zelda2-video"), true);
+    assert.strictEqual(projects.loadPack("zelda2-video").route.main[0].items[0].title, "手元で直した手順");
+    projects.boot();
+    assert.strictEqual(projects.loadPack("zelda2-video").route.main[0].items[0].title, "手元で直した手順");
+    assert.strictEqual(projects.bundleNotice("zelda2-video"), null);
+    assert.strictEqual(JSON.parse(store.getItem("ggs-zelda2-video-state")).checks["z2v-02-candle"], true);
+  } finally {
+    projects.knownBundles["zelda2-video"].pop();
+    globalThis.__ggsStorage = previousStorage;
+    globalThis.BUNDLED_GAMES = previousBundled;
+    globalThis.GAME = previousGame;
+    globalThis.ROUTE = previousRoute;
+  }
 }
 
 function bootGuideDom() {

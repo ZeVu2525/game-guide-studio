@@ -27,6 +27,7 @@
   }
   function persist() {
     localStorage.setItem(KEY, JSON.stringify(edits));
+    if (globalThis.GuideProjects && GuideProjects.markEdited && globalThis.GAME && GAME.id) GuideProjects.markEdited(GAME.id);
   }
   function shownForm(value) {
     return String(value);
