@@ -1,10 +1,21 @@
 /* 版は data/game.js の GAME.cache と同じ文字列にする。importScripts は使わない。 */
-const CACHE = "game-guide-studio-v25";
+const CACHE = "game-guide-studio-v26";
 const CORE = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./favicon.svg",
+  "./theme/zelda/parchment.svg",
+  "./theme/zelda/emblem.svg",
+  "./theme/zelda/vine.svg",
+  "./theme/zelda/flourish.svg",
+  "./theme/zelda/hills.svg",
+  "./theme/zelda/heart.svg",
+  "./theme/zelda/icon-scroll.svg",
+  "./theme/zelda/icon-medal.svg",
+  "./theme/zelda/icon-pouch.svg",
+  "./theme/zelda/icon-arms.svg",
+  "./theme/zelda/icon-path.svg",
   "./app.js",
   "./edit-mode.js",
   "./progress.js",

@@ -2869,7 +2869,7 @@
     document.documentElement.dataset.theme = theme;
     const select = document.getElementById("theme-select");
     if (select) select.value = theme;
-    const chrome = { light: "#0b2438", dark: "#090f14", accent: "#232e24" };
+    const chrome = { light: "#0b2438", dark: "#090f14", accent: "#f6f1e4" };
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", chrome[theme] || chrome.light);
     if (persist) {
