@@ -73,7 +73,7 @@
     const next = clone(pack);
     next.game.id = id;
     next.game.storage = storageFor(id);
-    next.game.cache = "game-guide-studio-v24";
+    next.game.cache = "game-guide-studio-v25";
     if (root.GAME && root.GAME.cacheFiles) next.game.cacheFiles = root.GAME.cacheFiles;
     store().setItem(PACK_PREFIX + id, JSON.stringify(next));
     return next;
@@ -97,7 +97,7 @@
   function applyPack(pack) {
     const game = clone(pack.game);
     game.storage = storageFor(game.id);
-    game.cache = "game-guide-studio-v24";
+    game.cache = "game-guide-studio-v25";
     if (root.GAME && root.GAME.cacheFiles) game.cacheFiles = root.GAME.cacheFiles;
     root.GAME = game;
     root.ROUTE = clone(pack.route || {});
@@ -191,7 +191,8 @@
       "31b2a25e23277c8fb5e7deb0",
       "d20b3efb1a0e02e4608921a9",
       "1d9ca48b3ef4a4ac45450449",
-      "31247d65c3cad30c13f4db07"
+      "31247d65c3cad30c13f4db07",
+      "11b0a3f88579f63b2b6b8c1e"
     ],
     "zelda2-video": [
       "e0e5904210416add8bd0af68",
@@ -200,14 +201,16 @@
       "e60dbc468c54f18fc5e50f20",
       "fa7a8a326c4940cd8bffe620",
       "ed76e3264c1d45df042b7344",
-      "a113fe5041e62ccddfc7ff56"
+      "a113fe5041e62ccddfc7ff56",
+      "1e002404796d05e93d526146"
     ],
     "sample": [
       "a024f3d022eb4de3d3d0b74a",
       "c316a2da3bf585816cf17688",
       "18b895a4864bca139dd349ba",
       "f1cf00e239498b19c4fe6d4c",
-      "3205c4c5ed4272ba849f6a8b"
+      "3205c4c5ed4272ba849f6a8b",
+      "7da4d2c820a30a2ff65c59e2"
     ]
   };
   let sampleSource = null;
