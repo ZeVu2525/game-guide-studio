@@ -38,17 +38,19 @@ html[data-theme="dark"]{
   --cyan:#78d0e5; --cyanbg:#18343c;
 }
 html[data-theme="accent"]{
-  color-scheme:dark;
-  --bg:#071018; --bg2:#0c1c2b; --bg3:#123044; --line:#2d6484;
-  --fg:#f4f8fb; --fg2:#c5d7e4; --fg3:#8eacbf;
-  --nav:#061018; --nav2:#0c2940; --navline:#2aa3cc;
-  --accent:#3ad2ff; --accent2:#1490c4; --focus:#9ae8ff;
-  --red:#ff7d88; --redbg:#3a1820; --redline:#c45a66;
-  --amber:#ffc86a; --amberbg:#3a2e14;
-  --pink:#ff8ec8; --pinkbg:#3a1830;
-  --green:#7ee0aa; --greenbg:#143528;
-  --purple:#d2b4ff; --purplebg:#2a2040;
-  --cyan:#7adfff; --cyanbg:#0d3344;
+  color-scheme:light;
+  --bg:#f6f1e4; --bg2:#fffaf0; --bg3:#e7dcc4; --line:#c4b48a;
+  --fg:#1e2a22; --fg2:#4a4032; --fg3:#5c5344;
+  --nav:#fbf6ea; --nav2:#fffaf0; --navline:#c9a227;
+  --accent:#6d5314; --accent2:#2f6a45; --focus:#8a6a1d;
+  --ink:#1e2a22; --paper:#f7f1e2; --stone:#e7dcc4; --gold:#c9a227; --honey:#e9c783;
+  --red:#9d1c28; --redbg:#f8e4e0; --redline:#e0a8a4;
+  --amber:#6a4a10; --amberbg:#f7e7c0;
+  --pink:#8a3a58; --pinkbg:#f8eef2;
+  --green:#1d6b3e; --greenbg:#e7f3ea;
+  --purple:#5a3f86; --purplebg:#f3eef8;
+  --cyan:#3d5344; --cyanbg:#e7f0df;
+  --serif:"Iowan Old Style",Palatino,"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -165,7 +167,8 @@ section.ch.closed .chb{display:none}
 .it{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px;border-bottom:1px solid var(--line)}
 body:not(.is-card-edit) .it{content-visibility:auto;contain-intrinsic-size:auto 148px}
 .it.flag-tips{background:#e5f4ff}
-html[data-theme="dark"] .it.flag-tips,html[data-theme="accent"] .it.flag-tips{background:#14384a}
+html[data-theme="dark"] .it.flag-tips{background:#14384a}
+html[data-theme="accent"] .it.flag-tips{background:#e7f0df;color:#232e24}
 .hint-mark{display:inline-flex;align-items:center;margin-right:4px;padding:1px 6px;border-radius:99px;background:#1677a8;color:#fff;font-size:12px;font-weight:700}
 .subch{border-top:1px solid var(--line)}
 .subch-kids{margin:0 0 8px 22px;padding-left:10px;border-left:3px solid var(--line)}
@@ -181,7 +184,8 @@ html[data-theme="dark"] .it.flag-tips,html[data-theme="accent"] .it.flag-tips{ba
 .subch-num>span{display:block;transform:rotate(-45deg);font-size:13px;font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .subch-num.is-wide{width:30px;height:30px}
 .subch-num.is-wide>span{font-size:12px;letter-spacing:-.06em}
-html[data-theme="dark"] .subch-num,html[data-theme="accent"] .subch-num{background:#07182c}
+html[data-theme="dark"] .subch-num{background:#07182c}
+html[data-theme="accent"] .subch-num{background:#232e24;color:#e9c783;box-shadow:inset 0 0 0 1px #c9a227}
 .subch.closed .caret{display:inline-block;transform:rotate(-90deg)}
 .subch-name{min-width:0;font-weight:750}
 .subhead-callout{margin:8px 12px;padding:10px 14px;border:1px solid #5b9bd5;border-radius:10px;background:#e8f4ff;color:#16324a;font-weight:700}
@@ -404,7 +408,8 @@ tr.is-target,article.it.is-target{scroll-margin:88px 0 24px}
   table.sheet.blk-sheet.is-cardwide{min-width:42rem}
 }
 .blk-callout{margin:8px 0;padding:10px 12px;background:#fff6d8;border-left:4px solid #e0b000;color:#3a2e00}
-html[data-theme="dark"] .blk-callout,html[data-theme="accent"] .blk-callout{background:#3a3420;color:#fff6d8}
+html[data-theme="dark"] .blk-callout{background:#3a3420;color:#fff6d8}
+html[data-theme="accent"] .blk-callout{background:#f7e7c0;color:#3a2a10;border-left-color:#c9a227}
 .blk-cols{display:grid;gap:12px;align-items:start;margin:8px 0}
 .blk-cols.c2{grid-template-columns:1fr 1fr}
 .blk-cols.c3{grid-template-columns:1fr 1fr 1fr}
@@ -518,9 +523,89 @@ button.linkish.is-missing-item,.is-missing-item{color:var(--red)}
 .howto-card li{margin:6px 0}
 footer{padding:4px 16px 36px;color:var(--fg3);font-size:14px}
 #text-edit-toggle{min-height:44px;margin-top:8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--fg);cursor:pointer}
-html[data-theme="accent"] header,html[data-theme="accent"] .tabs-shell{background:linear-gradient(180deg,#061826,#0a2c44);border-bottom-color:#2aaede}
-html[data-theme="accent"] .tabs button.on{color:#fff;background:#0c4f73}
-html[data-theme="accent"] section.ch{border-color:#3a7da3;box-shadow:inset 3px 0 0 var(--accent)}
+html[data-theme="accent"] body{background-color:#f6f1e4;background-image:linear-gradient(180deg,#d7eadc 0,rgba(246,241,228,0) 240px),url("theme/zelda/parchment.svg");background-repeat:no-repeat,repeat;background-size:100% 240px,140px 140px;color:#1e2a22}
+html[data-theme="accent"] header{background:#fbf6ea;color:#1e2a22;border-bottom:0;box-shadow:inset 0 -3px 0 #c9a227}
+html[data-theme="accent"] .tabs-shell{background-color:#e7f3df;background-image:url("theme/zelda/grass.svg");background-repeat:repeat-x;background-position:left bottom;background-size:32px 16px;image-rendering:pixelated;border-bottom:3px solid #c9a227}
+html[data-theme="accent"] h1{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;font-family:var(--serif);letter-spacing:.02em}
+html[data-theme="accent"] h1 span{flex-basis:100%;color:#6d5314}
+html[data-theme="accent"] h1::before{content:"";order:-1;display:inline-block;width:32px;height:32px;background:url("theme/zelda/triforce.svg") center / 32px 32px no-repeat;image-rendering:pixelated}
+html[data-theme="accent"] h1::after{content:"";order:1;display:inline-block;width:32px;height:32px;background:url("theme/zelda/link.svg") center / 32px 32px no-repeat;image-rendering:pixelated;animation:zelda-link .8s steps(1) infinite}
+html[data-theme="accent"] h1 span{order:2}
+@keyframes zelda-link{0%,49%{background-image:url("theme/zelda/link.svg")}50%,100%{background-image:url("theme/zelda/link-walk.svg")}}
+html[data-theme="accent"] .header-status::before{content:"";flex:0 0 auto;width:138px;height:21px;background:url("theme/zelda/hud.svg") left center / 138px 21px no-repeat;image-rendering:pixelated}
+html[data-theme="accent"] .tabs button{color:#3d5344}
+html[data-theme="accent"] .tabs button:hover{color:#1e2a22;background:#fffaf0}
+html[data-theme="accent"] .tabs button.on{color:#1e2a22;background:#f7e7c0;border-bottom-color:#c9a227}
+html[data-theme="accent"] .tabs button:is([data-hub="route"],[data-hub="quests"],[data-hub="trophies"],[data-hub="items"],[data-hub="enemies"])::before{content:"";display:inline-block;width:16px;height:16px;margin:0 6px 0 0;vertical-align:-3px;background:center / contain no-repeat}
+html[data-theme="accent"] .tabs button:is([data-hub="route"],[data-hub="quests"],[data-hub="trophies"],[data-hub="items"],[data-hub="enemies"])::before{image-rendering:pixelated}
+html[data-theme="accent"] .tabs button[data-hub="route"]::before{background-image:url("theme/zelda/compass.svg")}
+html[data-theme="accent"] .tabs button[data-hub="quests"]::before{background-image:url("theme/zelda/bottle.svg")}
+html[data-theme="accent"] .tabs button[data-hub="trophies"]::before{background-image:url("theme/zelda/big-key.svg")}
+html[data-theme="accent"] .tabs button[data-hub="items"]::before{background-image:url("theme/zelda/lamp.svg")}
+html[data-theme="accent"] .tabs button[data-hub="enemies"]::before{background-image:url("theme/zelda/sword.svg")}
+html[data-theme="accent"] .theme-control,html[data-theme="accent"] .edit-switch,html[data-theme="accent"] .pct,html[data-theme="accent"] #guide-search-count,html[data-theme="accent"] .global-search input::placeholder{color:#5c5344}
+html[data-theme="accent"] .howto-open,html[data-theme="accent"] .theme-control select,html[data-theme="accent"] .global-search input{border-color:#c9a227;background:#fffaf0;color:#1e2a22}
+html[data-theme="accent"] .bar{background:#e7dcc4}
+html[data-theme="accent"] .dash{background:#f7f1e2;color:#1e2a22;border-bottom-color:#c9a227}
+html[data-theme="accent"] .dash .big2{display:inline-flex;align-items:center;gap:4px}
+html[data-theme="accent"] .dash.ok .big2::before,html[data-theme="accent"] .dash.danger .big2::before{content:"";width:24px;height:16px;background:url("theme/zelda/heart-container.svg") center / 24px 16px no-repeat;image-rendering:pixelated}
+html[data-theme="accent"] .dash.ok{background:#e7f3ea;border-bottom-color:#2f6a45}
+html[data-theme="accent"] .dash.danger{background:#f8e4e0;border-bottom-color:#9d1c28}
+html[data-theme="accent"] .lookup-count::before{content:"";display:inline-block;width:16px;height:16px;margin-right:4px;vertical-align:-3px;background:url("theme/zelda/rupee-green.svg") center / 16px 16px no-repeat;image-rendering:pixelated}
+html[data-theme="accent"] #p-items::before{content:"";display:block;height:32px;margin:0 0 10px;background:url("theme/zelda/bow.svg") 0 center / 32px 32px no-repeat,url("theme/zelda/bomb.svg") 40px center / 32px 32px no-repeat,url("theme/zelda/shield.svg") 80px center / 32px 32px no-repeat,url("theme/zelda/key.svg") 120px center / 32px 32px no-repeat,url("theme/zelda/rupee-red.svg") 160px center / 32px 32px no-repeat;image-rendering:pixelated}
+html[data-theme="accent"] .tag.tone-optional::before{content:"";display:inline-block;width:16px;height:16px;margin-right:4px;vertical-align:-3px;background:url("theme/zelda/key.svg") center / 16px 16px no-repeat;image-rendering:pixelated}
+html[data-theme="accent"] .panel{margin:0 auto;padding:14px 14px 18px;border:1px solid #c9a227;border-radius:4px;background:#fffaf0;color:#1e2a22;box-shadow:0 10px 28px rgba(90,70,30,.08)}
+html[data-theme="accent"] :is(h2,h3,.cht,.it-title,.subch-name,.blk-list-head){font-family:var(--serif);letter-spacing:.01em}
+html[data-theme="accent"] .chh{background:linear-gradient(90deg,rgba(201,162,39,.28),transparent 62%)}
+html[data-theme="accent"] section.ch{position:relative;border-color:#c9a227;border-radius:2px;box-shadow:inset 4px 0 0 #c9a227;background:#fffaf0}
+html[data-theme="accent"] section.ch::before,html[data-theme="accent"] section.ch::after{content:"";position:absolute;top:6px;width:22px;height:22px;background:url("theme/zelda/flourish.svg") center / contain no-repeat;pointer-events:none}
+html[data-theme="accent"] section.ch::before{left:6px}
+html[data-theme="accent"] section.ch::after{right:6px;transform:scaleX(-1)}
+html[data-theme="accent"] .chip{background:#fffaf0;color:#1e2a22;border-color:#c4b48a}
+html[data-theme="accent"] .chip.on{background:#2f6a45;border-color:#24563a;color:#f7f1e2}
+html[data-theme="accent"] .chip.on.tone-story{background:#24563a;border-color:#1c4630;color:#f7f1e2}
+html[data-theme="accent"] .chip.on.tone-trophy{background:#e9c783;border-color:#c9a227;color:#1e2a22}
+html[data-theme="accent"] .chip.on.tone-deadline,html[data-theme="accent"] .chip.on.tone-missable{background:#9d1c28;border-color:#7c1420;color:#fff}
+html[data-theme="accent"] .chip.on.tone-battle{background:#3d5344;border-color:#1e2a22;color:#f7f1e2}
+html[data-theme="accent"] .ghost{border-color:#5e6f4e;color:#24563a}
+html[data-theme="accent"] .map-open{border-color:#5e6f4e;background:#e7f0df url("theme/zelda/map.svg") 6px center / 16px 16px no-repeat;color:#1c4630;padding-left:24px;image-rendering:pixelated}
+html[data-theme="accent"] .route-item-toggle{border-color:#5e6f4e;background:#e7f0df;color:#1c4630}
+html[data-theme="accent"] .blk-list-head{border-bottom:2px solid #c9a227;color:#3a2e14}
+html[data-theme="accent"] .blk-list-head i{width:12px;height:14px;border-radius:0;background:url("theme/zelda/rupee-green.svg") center / contain no-repeat;image-rendering:pixelated}
+html[data-theme="accent"] .blk-list:not(.is-numbered) .blk-list-col li{padding-left:16px;background:url("theme/zelda/rupee-blue.svg") left center / 12px 14px no-repeat;image-rendering:pixelated}
+html[data-theme="accent"] .tag{border:1px solid #c4b48a}
+html[data-theme="accent"] .tag:is(.tone-story,.tone-request,.tone-trophy,.tone-item,.tone-battle)::before{content:"";display:inline-block;width:14px;height:14px;margin-right:4px;vertical-align:-2px;background:center / contain no-repeat}
+html[data-theme="accent"] .tag:is(.tone-story,.tone-request,.tone-trophy,.tone-item,.tone-battle)::before{image-rendering:pixelated}
+html[data-theme="accent"] .tag.tone-story::before{background-image:url("theme/zelda/compass.svg")}
+html[data-theme="accent"] .tag.tone-request::before{background-image:url("theme/zelda/bottle.svg")}
+html[data-theme="accent"] .tag.tone-trophy::before{background-image:url("theme/zelda/big-key.svg")}
+html[data-theme="accent"] .tag.tone-item::before{background-image:url("theme/zelda/rupee-green.svg")}
+html[data-theme="accent"] .tag.tone-battle::before{background-image:url("theme/zelda/sword.svg")}
+html[data-theme="accent"] .tag.tone-deadline::before,html[data-theme="accent"] .tag.tone-missable::before,html[data-theme="accent"] .route-safety-key .red::before,html[data-theme="accent"] .deadline-note::before{content:"";display:inline-block;width:16px;height:16px;margin-right:4px;vertical-align:-3px;background:url("theme/zelda/heart.svg") center / 16px 16px no-repeat;image-rendering:pixelated}
+html[data-theme="accent"] :is(#guide-search-results,.search-hit,#card-edit-dialog form,#text-edit-dialog,#tag-manager form,#template-list,#icon-picker){background:#fffaf0;color:#1e2a22;border-color:#c9a227}
+html[data-theme="accent"] :is(.howto-card,.confirm-card,.game-card){background:#102058;color:#f4f7ff;border:4px solid #f4f7ff;border-radius:0;box-shadow:inset 0 0 0 3px #081028,0 0 0 3px #081028;--fg:#f4f7ff;--fg2:#d5dcf0;--fg3:#b7c2de;--accent:#f8d848;--bg:#f7f1e2;--bg2:#f7f1e2;--bg3:#e7dcc4;--line:#c4b48a}
+html[data-theme="accent"] :is(.howto-card,.confirm-card,.game-card) :is(a,button.linkish){color:#f8d848}
+html[data-theme="accent"] :is(.howto-card,.confirm-card,.game-card) .ghost{color:#f7e7c0;border-color:#f7e7c0;background:transparent}
+html[data-theme="accent"] :is(.howto-card,.confirm-card,.game-card) :is(input,select,textarea){background:#f7f1e2;color:#1e2a22}
+html[data-theme="accent"] .subhead-callout,html[data-theme="accent"] .blk-callout{background:#102058!important;color:#f4f7ff!important;border:3px solid #f4f7ff!important;box-shadow:inset 0 0 0 2px #081028}
+html[data-theme="accent"] #map-pop{background:#102058;color:#f4f7ff;border:4px solid #f4f7ff;box-shadow:inset 0 0 0 3px #081028}
+html[data-theme="accent"] #map-pop-close{color:#f4f7ff}
+html[data-theme="accent"] .map-seg-tabs{background:#f3ead4}
+html[data-theme="accent"] .map-seg-tabs button{background:#fffaf0;color:#1e2a22;border:1px solid #c4b48a}
+html[data-theme="accent"] .map-seg-tabs button.on{background:#2f6a45;color:#f7f1e2;border-color:#24563a}
+html[data-theme="accent"] #map-seg-prev,html[data-theme="accent"] #map-seg-next,html[data-theme="accent"] #map-expand,html[data-theme="accent"] #map-replace,html[data-theme="accent"] #map-revert{background:#2f6a45;color:#f7f1e2}
+html[data-theme="accent"] #card-edit-bar,#text-edit-bar{background:#fbf6ea;color:#1e2a22;border-top:3px solid #c9a227}
+html[data-theme="accent"] #card-edit-bar button,#text-edit-bar button{background:#2f6a45;color:#f7f1e2;border-color:#24563a}
+html[data-theme="accent"] .sw-update,html[data-theme="accent"] .bundle-update{background:#fffaf0;color:#1e2a22;border:1px solid #c9a227}
+html[data-theme="accent"] .sw-update button,html[data-theme="accent"] .bundle-update button{background:#e9c783;color:#1e2a22}
+html[data-theme="accent"] .bundle-update button.ghost{background:transparent;color:#24563a;border-color:#5e6f4e}
+html[data-theme="accent"] footer{position:relative;min-height:96px;padding-bottom:78px;color:#24563a;background:url("theme/zelda/hills.svg") center bottom / 100% 78px no-repeat}
+@media(max-width:720px){
+  html[data-theme="accent"] .panel{padding:10px 10px 16px}
+  html[data-theme="accent"] h1::before,html[data-theme="accent"] h1::after{width:24px;height:24px;background-size:24px 24px}
+  html[data-theme="accent"] .header-status::before{display:none}
+  html[data-theme="accent"] .tabs button::before{content:none!important}
+}
 @media(min-width:800px){
   .howto,.confirm{align-items:center}
   .ihead{flex-wrap:nowrap}
@@ -545,6 +630,7 @@ html[data-theme="accent"] section.ch{border-color:#3a7da3;box-shadow:inset 3px 0
 body:has(#sw-update:not([hidden])) .bundle-update{top:76px}
 @media(prefers-reduced-motion:reduce){
   *{scroll-behavior:auto!important}
+  html[data-theme="accent"] h1::after{animation:none}
 }
 </style>
 </head>
@@ -675,29 +761,29 @@ body:has(#sw-update:not([hidden])) .bundle-update{top:76px}
 <footer>
   <p>進行はこのブラウザだけに残ります。別の端末へは「進行を書き出す」で移します。GitHub には送られません。</p>
 </footer>
-<script src="data/game.js?v=game-guide-studio-v24"></script>
-<script src="data/route.js?v=game-guide-studio-v24"></script>
-<script src="data/catalogs.js?v=game-guide-studio-v24"></script>
-<script src="data/maps.js?v=game-guide-studio-v24"></script>
-<script src="data/templates.js?v=game-guide-studio-v24"></script>
-<script src="data/settings.js?v=game-guide-studio-v24"></script>
-<script src="data/images.js?v=game-guide-studio-v24"></script>
-<script src="data/enemies.js?v=game-guide-studio-v24"></script>
-<script src="data/presets.js?v=game-guide-studio-v24"></script>
-<script src="data/zelda2.js?v=game-guide-studio-v24"></script>
-<script src="data/zelda2video.js?v=game-guide-studio-v24"></script>
-<script src="projects.js?v=game-guide-studio-v24"></script>
+<script src="data/game.js?v=game-guide-studio-v27"></script>
+<script src="data/route.js?v=game-guide-studio-v27"></script>
+<script src="data/catalogs.js?v=game-guide-studio-v27"></script>
+<script src="data/maps.js?v=game-guide-studio-v27"></script>
+<script src="data/templates.js?v=game-guide-studio-v27"></script>
+<script src="data/settings.js?v=game-guide-studio-v27"></script>
+<script src="data/images.js?v=game-guide-studio-v27"></script>
+<script src="data/enemies.js?v=game-guide-studio-v27"></script>
+<script src="data/presets.js?v=game-guide-studio-v27"></script>
+<script src="data/zelda2.js?v=game-guide-studio-v27"></script>
+<script src="data/zelda2video.js?v=game-guide-studio-v27"></script>
+<script src="projects.js?v=game-guide-studio-v27"></script>
 <script>GuideProjects.boot();</script>
-<script src="zip-store.js?v=game-guide-studio-v24"></script>
-<script src="progress.js?v=game-guide-studio-v24"></script>
-<script src="image-library.js?v=game-guide-studio-v24"></script>
+<script src="zip-store.js?v=game-guide-studio-v27"></script>
+<script src="progress.js?v=game-guide-studio-v27"></script>
+<script src="image-library.js?v=game-guide-studio-v27"></script>
 <script>
 window.GGS_LAZY = {
-  edit: "edit-mode.js?v=game-guide-studio-v24",
-  cards: "card-edit.js?v=game-guide-studio-v24"
+  edit: "edit-mode.js?v=game-guide-studio-v27",
+  cards: "card-edit.js?v=game-guide-studio-v27"
 };
 </script>
-<script src="app.js?v=game-guide-studio-v24"></script>
-<script src="studio.js?v=game-guide-studio-v24"></script>
+<script src="app.js?v=game-guide-studio-v27"></script>
+<script src="studio.js?v=game-guide-studio-v27"></script>
 </body>
 </html>

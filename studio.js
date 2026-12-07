@@ -83,7 +83,7 @@
 
   function openModal() {
     note.textContent = "";
-    const version = (globalThis.GAME && GAME.cache) || "game-guide-studio-v24";
+    const version = (globalThis.GAME && GAME.cache) || "game-guide-studio-v27";
     const needed = [
       ["zelda2", "data/zelda2.js"],
       ["zelda2-video", "data/zelda2video.js"]

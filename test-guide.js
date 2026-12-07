@@ -13,7 +13,9 @@ assert.strictEqual(guide.GAME.storage.state, "ggs-sample-state");
 assert.strictEqual(guide.GAME.storage.textEdits, "ggs-sample-text");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ggs-sample-cards");
 assert.ok(!JSON.stringify(guide.GAME.storage).includes("ff7r"));
-assert.strictEqual(guide.GAME.cache, "game-guide-studio-v24");
+assert.strictEqual(guide.GAME.cache, "game-guide-studio-v27");
+assert.strictEqual(guide.GAME.themes.find(theme => theme.id === "accent").label, "ゼルダの伝説ver");
+assert.ok(!guide.GAME.themes.some(theme => theme.label === "ハイコントラスト"));
 assert.strictEqual(progress.APP, "game-guide-studio");
 
 const fresh = progress.emptyState();

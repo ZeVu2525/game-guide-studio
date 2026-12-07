@@ -1454,7 +1454,7 @@
     themes: [
       { id: "light", label: "読みやすいライト" },
       { id: "dark", label: "シンプルダーク" },
-      { id: "accent", label: "ハイコントラスト" }
+      { id: "accent", label: "ゼルダの伝説ver" }
     ],
     tracks: [{ id: "main", label: "本編" }],
     chapters: chapters,

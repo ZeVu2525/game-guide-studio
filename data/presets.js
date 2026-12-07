@@ -10,7 +10,7 @@
     return [
       { id: "light", label: "読みやすいライト" },
       { id: "dark", label: "シンプルダーク" },
-      { id: "accent", label: "ハイコントラスト" }
+      { id: "accent", label: "ゼルダの伝説ver" }
     ];
   }
 
@@ -108,7 +108,7 @@
       maps: spec.maps || [],
       enemyKinds: spec.enemyKinds || kinds(),
       enemyFields: spec.enemyFields || [field("note", "メモ")],
-      cache: "game-guide-studio-v24"
+      cache: "game-guide-studio-v27"
     };
     return {
       version: 1,
