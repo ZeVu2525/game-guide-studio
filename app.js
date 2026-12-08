@@ -699,9 +699,8 @@
   function cardBody(item, section, flow, blocks) {
     try {
       const list = blocks || (item.blocks && item.blocks.length ? item.blocks : GuideProgress.blocksFromDetail(item.detail));
-      const chrome = cardEditing();
       if (!flow) {
-        const html = GuideProgress.blockHtml(list, 0, chrome) + itemLine(item) + enemyLine(item);
+        const html = GuideProgress.blockHtml(list) + itemLine(item) + enemyLine(item);
         const body = html ? `<div class="blocks">${html}</div>` : "";
         if (item && bodyMemo) bodyMemo.set(item, body);
         return body;
@@ -710,7 +709,7 @@
       const html = flow.map(token => {
         if (token.startsWith("b:")) {
           const index = Number(token.slice(2));
-          return list[index] ? GuideProgress.blockHtml([list[index]], index, chrome) : "";
+          return list[index] ? GuideProgress.blockHtml([list[index]], index) : "";
         }
         const id = token.slice(2);
         if ((id === "place" || id === "quest" || id === "map" || id === "deadline") && flow.indexOf(token) > lastBlock) return "";
@@ -856,58 +855,6 @@
 
   function narrowScreen() {
     return window.matchMedia("(max-width: 720px)").matches;
-  }
-
-  function cssName(value) {
-    const text = String(value || "");
-    if (window.CSS && CSS.escape) return CSS.escape(text);
-    return text.replace(/"/g, "");
-  }
-
-  function captureViewAnchor() {
-    const cards = document.querySelectorAll("#route article.it[data-id], #main article.it[data-id]");
-    const limit = Math.min(180, Math.max(72, window.innerHeight * 0.28));
-    let best = null;
-    cards.forEach(node => {
-      const rect = node.getBoundingClientRect();
-      if (rect.bottom < 48 || rect.top > window.innerHeight) return;
-      const record = { id: node.getAttribute("data-id"), top: rect.top };
-      if (!best || (rect.top <= limit && (best.top > limit || rect.top > best.top))) best = record;
-      if (!best) best = record;
-    });
-    if (best) return best;
-    const chapter = document.querySelector("#route section.ch");
-    if (chapter) return { chapter: chapter.getAttribute("data-chapter"), top: chapter.getBoundingClientRect().top };
-    return { y: window.scrollY || document.documentElement.scrollTop || 0 };
-  }
-
-  function restoreViewAnchor(anchor) {
-    if (!anchor) return;
-    if (anchor.id) {
-      let node = document.querySelector('#route article.it[data-id="' + cssName(anchor.id) + '"], #main article.it[data-id="' + cssName(anchor.id) + '"]');
-      if (!node) {
-        const sections = [...document.querySelectorAll("#route section.ch")];
-        for (let i = 0; i < sections.length && !node; i += 1) {
-          fillLazyChapter(sections[i]);
-          node = document.querySelector('#route article.it[data-id="' + cssName(anchor.id) + '"]');
-        }
-      }
-      if (node) {
-        const delta = node.getBoundingClientRect().top - anchor.top;
-        if (Math.abs(delta) > 1) window.scrollBy(0, delta);
-        return;
-      }
-    }
-    if (anchor.chapter) {
-      const section = document.querySelector('#route section.ch[data-chapter="' + cssName(anchor.chapter) + '"]');
-      if (section) {
-        fillLazyChapter(section);
-        const delta = section.getBoundingClientRect().top - anchor.top;
-        if (Math.abs(delta) > 1) window.scrollBy(0, delta);
-        return;
-      }
-    }
-    if (typeof anchor.y === "number") window.scrollTo(0, anchor.y);
   }
 
   function chapterBodyHtml(chapter) {
@@ -2995,23 +2942,9 @@
   });
   howto.addEventListener("click", event => { if (event.target === howto) howto.hidden = true; });
   document.addEventListener("keydown", event => {
-    if (event.key !== "Escape") return;
-    if (!howto.hidden) {
+    if (event.key === "Escape" && !howto.hidden) {
       howto.hidden = true;
       document.getElementById("open-howto").focus();
-      return;
-    }
-    const cardDialog = document.getElementById("card-edit-dialog");
-    const confirmDialog = document.getElementById("confirm-dialog");
-    const zoom = document.getElementById("map-zoom");
-    if ((cardDialog && !cardDialog.hidden) || (confirmDialog && !confirmDialog.hidden)) return;
-    if (zoom && !zoom.hidden) {
-      closeZoom();
-      return;
-    }
-    if (mapPop && !mapPop.hidden) {
-      event.preventDefault();
-      hideMap(true);
     }
   });
 
@@ -3303,8 +3236,6 @@
 
   globalThis.GuideApp = {
     setCardBook,
-    captureViewAnchor,
-    restoreViewAnchor,
     beginEdit,
     editSnapshot,
     paintUndo,
@@ -3396,10 +3327,7 @@
   const mapPop = document.createElement("div");
   mapPop.id = "map-pop";
   mapPop.hidden = true;
-  mapPop.setAttribute("role", "dialog");
-  mapPop.setAttribute("aria-modal", "false");
-  mapPop.setAttribute("aria-labelledby", "map-pop-title");
-  mapPop.innerHTML = '<div class="map-pop-bar" id="map-pop-handle"><span id="map-pop-title">地図</span><span id="map-seg" hidden><button type="button" id="map-seg-prev" aria-label="前の地図">◀</button><span id="map-seg-count">1/1</span><button type="button" id="map-seg-next" aria-label="次の地図">▶</button></span><button type="button" id="map-expand">拡大</button><button type="button" id="map-replace" hidden>この地図を差し替える</button><button type="button" id="map-revert" hidden>同梱の地図に戻す</button><button type="button" id="map-pop-pin" aria-pressed="false" aria-label="地図を固定する" title="地図を固定する">📍<span class="map-pin-label">固定中</span></button><button type="button" id="map-pop-close" aria-label="閉じる">×</button></div><div id="map-seg-tabs" class="map-seg-tabs" hidden></div><div class="map-pop-body"><div class="map-pop-stage"><img alt="" decoding="async"><span id="map-zoom-pct" class="map-zoom-pct">100%</span><p class="map-missing" hidden>地図画像が未登録 <button type="button" id="map-missing-add">この地図を追加</button></p><p class="map-fallback" hidden>画像を表示できないので、ファイルを選び直してください。</p></div><p class="map-actions"><a target="_blank" rel="noopener noreferrer">地図のページを開く</a></p></div><button type="button" class="map-pop-resize" data-resize="n" aria-label="上の辺"></button><button type="button" class="map-pop-resize" data-resize="e" aria-label="右の辺"></button><button type="button" class="map-pop-resize" data-resize="s" aria-label="下の辺"></button><button type="button" class="map-pop-resize" data-resize="w" aria-label="左の辺"></button><button type="button" class="map-pop-resize" data-resize="nw" aria-label="左上"></button><button type="button" class="map-pop-resize" data-resize="ne" aria-label="右上"></button><button type="button" class="map-pop-resize" data-resize="sw" aria-label="左下"></button><button type="button" class="map-pop-resize" data-resize="se" aria-label="右下"></button><input id="map-missing-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>';
+  mapPop.innerHTML = '<div class="map-pop-bar" id="map-pop-handle"><span id="map-pop-title">地図</span><span id="map-seg" hidden><button type="button" id="map-seg-prev" aria-label="前の地図">◀</button><span id="map-seg-count">1/1</span><button type="button" id="map-seg-next" aria-label="次の地図">▶</button></span><button type="button" id="map-expand">拡大</button><button type="button" id="map-replace" hidden>この地図を差し替える</button><button type="button" id="map-revert" hidden>同梱の地図に戻す</button><button type="button" id="map-pop-close" aria-label="閉じる">×</button></div><div id="map-seg-tabs" class="map-seg-tabs" hidden></div><div class="map-pop-body"><div class="map-pop-stage"><img alt="" decoding="async"><span id="map-zoom-pct" class="map-zoom-pct">100%</span><p class="map-missing" hidden>地図画像が未登録 <button type="button" id="map-missing-add">この地図を追加</button></p><p class="map-fallback" hidden>画像を表示できないので、ファイルを選び直してください。</p></div><p class="map-actions"><a target="_blank" rel="noopener noreferrer">地図のページを開く</a></p></div><button type="button" class="map-pop-resize" data-resize="n" aria-label="上の辺"></button><button type="button" class="map-pop-resize" data-resize="e" aria-label="右の辺"></button><button type="button" class="map-pop-resize" data-resize="s" aria-label="下の辺"></button><button type="button" class="map-pop-resize" data-resize="w" aria-label="左の辺"></button><button type="button" class="map-pop-resize" data-resize="nw" aria-label="左上"></button><button type="button" class="map-pop-resize" data-resize="ne" aria-label="右上"></button><button type="button" class="map-pop-resize" data-resize="sw" aria-label="左下"></button><button type="button" class="map-pop-resize" data-resize="se" aria-label="右下"></button><input id="map-missing-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>';
   document.body.appendChild(mapPop);
   function mapViewport() {
     return { width: window.innerWidth, height: window.innerHeight };
@@ -3498,57 +3426,19 @@
   });
 
   let mapPinned = false;
-  let mapEngaged = false;
-  let mapSource = null;
 
   let mapExpandRestore = null;
   let mapShowToken = 0;
-
-  function paintMapPin() {
-    const button = mapPop.querySelector("#map-pop-pin");
-    const on = !!mapPinned;
-    mapPop.dataset.pin = on ? "1" : "0";
-    if (button) {
-      button.setAttribute("aria-pressed", on ? "true" : "false");
-      button.setAttribute("aria-label", on ? "固定を外す" : "地図を固定する");
-      button.title = on ? "固定を外す" : "地図を固定する";
-    }
-    document.querySelectorAll(".map-open.is-map-source").forEach(node => node.classList.remove("is-map-source"));
-    if (!mapPop.hidden && mapSource && mapSource.classList) mapSource.classList.add("is-map-source");
-  }
 
   function hideMap(force) {
     if (!force && mapPinned) return;
     mapPop.hidden = true;
     mapPinned = false;
-    mapEngaged = false;
-    mapSource = null;
     mapPop.dataset.pin = "0";
     mapPop.dataset.expand = "0";
     mapExpandRestore = null;
     const expand = mapPop.querySelector("#map-expand");
     if (expand) expand.textContent = "拡大";
-    paintMapPin();
-  }
-
-  function anchorBox(button) {
-    const rect = button.getBoundingClientRect();
-    return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom };
-  }
-
-  function placeMapClearOf(button) {
-    if (!button) return;
-    const anchor = anchorBox(button);
-    let frame;
-    if (!mapPop.hidden && mapPop.offsetWidth > 40 && mapPop.style.left) {
-      const rect = mapPop.getBoundingClientRect();
-      frame = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
-    } else {
-      frame = readMapFrame(anchor);
-    }
-    placeMapFrame(GuideProgress.avoidMapFrame(frame, mapViewport(), anchor));
-    mapSource = button;
-    paintMapPin();
   }
 
   function mapOverrideButtons(libraryKey, showingLibrary, hasFallback) {
@@ -3658,13 +3548,11 @@
   }
 
   function toggleMap(button, fromHover) {
-    if (fromHover && (mapPinned || mapEngaged)) return;
+    if (fromHover && mapPinned) return;
     const id = button.getAttribute("data-map") || button.getAttribute("data-map-src") || "";
     const previousMap = mapPop.dataset.map || "";
-    if (!fromHover && !mapPop.hidden && mapPop.dataset.map === id) {
-      mapEngaged = true;
-      mapSource = button;
-      placeMapClearOf(button);
+    if (!fromHover && !mapPop.hidden && mapPop.dataset.map === id && mapPinned) {
+      hideMap(true);
       return;
     }
     const label = button.getAttribute("data-map-label") || "地図";
@@ -3677,20 +3565,14 @@
     let set = (button.getAttribute("data-map-set") || "").split(",").filter(Boolean);
     if (!set.length && mapId) set = GuideProgress.mapSegments(mapId, (GAME && GAME.maps) || []);
     if (previousMap !== id) resetMapView();
-    if (fromHover) {
-      mapEngaged = false;
-      mapPinned = false;
-    } else {
-      mapEngaged = true;
-    }
-    mapSource = button;
     mapPop.dataset.map = id;
     mapPop.dataset.src = src;
     mapPop.dataset.href = href;
     mapPop.dataset.lib = lib;
     mapPop.dataset.set = set.join(",");
     mapPop.dataset.seg = String(Math.max(0, set.indexOf(mapId)));
-    paintMapPin();
+    mapPinned = !fromHover;
+    mapPop.dataset.pin = mapPinned ? "1" : "0";
     image.hidden = false;
     mapPop.querySelector(".map-fallback").hidden = true;
     const missing = mapPop.querySelector(".map-missing");
@@ -3710,18 +3592,11 @@
     if (title) title.textContent = label;
     const wasHidden = mapPop.hidden;
     mapPop.hidden = false;
-    if (mapPop.dataset.expand !== "1") {
-      const anchor = anchorBox(button);
-      const base = wasHidden || !mapPop.style.left ? readMapFrame(anchor) : {
-        left: mapPop.getBoundingClientRect().left,
-        top: mapPop.getBoundingClientRect().top,
-        width: mapPop.offsetWidth,
-        height: mapPop.offsetHeight
-      };
-      placeMapFrame(GuideProgress.avoidMapFrame(base, mapViewport(), anchor));
+    if (wasHidden) {
+      const card = button.closest("article.it");
+      const anchor = (card || button).getBoundingClientRect();
+      placeMapFrame(readMapFrame({ left: anchor.left, top: anchor.top, right: anchor.right, bottom: anchor.bottom }));
     }
-    mapSource = button;
-    paintMapPin();
     refitMapToImage();
   }
 
@@ -3924,12 +3799,6 @@
   }
   mapStage.addEventListener("pointerup", endMapPinch);
   mapStage.addEventListener("pointercancel", endMapPinch);
-  mapPop.querySelector("#map-pop-pin").addEventListener("click", event => {
-    event.stopPropagation();
-    mapPinned = !mapPinned;
-    if (mapPinned) mapEngaged = true;
-    paintMapPin();
-  });
   mapPop.querySelector("#map-pop-close").addEventListener("click", event => {
     event.stopPropagation();
     hideMap(true);
@@ -4098,11 +3967,11 @@
 
   document.addEventListener("mouseover", event => {
     const button = event.target.closest && event.target.closest("[data-map]");
-    if (!button || button.id === "map-pop" || !window.matchMedia("(hover: hover)").matches || mapPinned || mapEngaged || mapDrag) return;
+    if (!button || button.id === "map-pop" || !window.matchMedia("(hover: hover)").matches || mapPinned || mapDrag) return;
     toggleMap(button, true);
   });
   document.addEventListener("mouseout", event => {
-    if (mapPinned || mapEngaged || mapDrag) return;
+    if (mapPinned || mapDrag) return;
     const fromMap = event.target.closest && (event.target.closest("[data-map]") || event.target.closest("#map-pop"));
     if (!fromMap) return;
     const next = event.relatedTarget && event.relatedTarget.closest && (event.relatedTarget.closest("[data-map]") || event.relatedTarget.closest("#map-pop"));
