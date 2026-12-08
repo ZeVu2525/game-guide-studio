@@ -2573,7 +2573,7 @@
     const width = sheetTableWidth(block);
     const wide = block.wide === true;
     const box = wide ? ' class="table-scroll is-cardwide" style="--sheet-span:' + width + '"' : ' class="table-scroll"' + (width < 100 ? ' style="width:' + width + '%"' : "");
-    return "<div" + box + ' data-bpath="' + path + '">' + moveHandle(path) + '<table class="sheet blk-sheet' + (wide ? " is-cardwide" : "") + '">' + cols + "<tbody>" + body + "</tbody></table></div>";
+    return "<div" + box + pathAttr(path) + ">" + moveHandle(path) + '<table class="sheet blk-sheet' + (wide ? " is-cardwide" : "") + '">' + cols + "<tbody>" + body + "</tbody></table></div>";
   }
 
   function layoutChildren(list, depth) {
@@ -2678,6 +2678,7 @@
         next.bg = colorValue(block.bg) || "#fff6d8";
         next.border = colorValue(block.border) || "#e0b000";
         next.pad = Math.max(0, Math.min(48, Math.round(Number(block.pad) || 12)));
+        if (block.grouped === false) next.grouped = false;
       }
       return next;
     }
@@ -3158,10 +3159,25 @@
   }
 
   let blockChrome = false;
+  let renderLock = false;
+  let renderInBox = false;
 
   function moveHandle(path) {
-    if (!blockChrome) return "";
+    if (!blockChrome || renderLock || renderInBox) return "";
     return '<button type="button" class="blk-move" data-bmove="' + path + '" aria-label="ドラッグして移動" title="ドラッグして移動">⋮⋮</button>';
+  }
+
+  function pathAttr(path) {
+    if (renderLock) return "";
+    return ' data-bpath="' + path + '"';
+  }
+
+  function bundleBar(path, grouped) {
+    if (!blockChrome || renderLock) return "";
+    const label = grouped ? "まとまり解除" : "まとまりにする";
+    const action = grouped ? "off" : "on";
+    const pressed = grouped ? "true" : "false";
+    return '<button type="button" class="blk-bundle" data-bundle="' + action + '" data-bundle-path="' + path + '" aria-pressed="' + pressed + '" title="' + label + '" aria-label="' + label + '"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><rect x="1.2" y="5" width="8" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="6.8" y="3" width="8" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>';
   }
 
   function blockHtml(blocks, start, chrome) {
@@ -3298,11 +3314,11 @@
     }).join("");
     const cls = numbered ? "blk-list is-numbered c" : "blk-list c";
     const count = numbered ? 1 : (block.columns || cols.length || 1);
-    return '<section class="' + cls + count + '" data-bpath="' + path + '">' + moveHandle(path) + heading + '<div class="blk-list-grid">' + body + "</div></section>";
+    return '<section class="' + cls + count + '"' + pathAttr(path) + ">" + moveHandle(path) + heading + '<div class="blk-list-grid">' + body + "</div></section>";
   }
 
   function renderStep(block, path, number) {
-    return '<div class="blk-step" data-bpath="' + path + '">' + moveHandle(path) + '<span class="blk-step-num">' + number + '</span><div class="blk-step-text">' + escapeRichText(block.text || "") + "</div></div>";
+    return '<div class="blk-step"' + pathAttr(path) + ">" + moveHandle(path) + '<span class="blk-step-num">' + number + '</span><div class="blk-step-text">' + escapeRichText(block.text || "") + "</div></div>";
   }
 
   function renderSteps(block, path) {
@@ -3318,11 +3334,11 @@
     const heading = block.heading
       ? '<h4 class="blk-list-head">' + (block.icon ? leadHtml(block.icon) : '<i aria-hidden="true"></i>') + escapeRichText(block.heading) + "</h4>"
       : "";
-    return '<section class="blk-steps" data-bpath="' + path + '">' + moveHandle(path) + heading + '<div class="blk-steps-body">' + body + "</div></section>";
+    return '<section class="blk-steps"' + pathAttr(path) + ">" + moveHandle(path) + heading + '<div class="blk-steps-body">' + body + "</div></section>";
   }
 
   function renderBlock(block, path) {
-    const attr = ' data-bpath="' + path + '"';
+    const attr = pathAttr(path);
     if (block.type === "text") {
       const lead = leadHtml(block.icon);
       const handle = moveHandle(path);
@@ -3345,8 +3361,18 @@
     const wideStyle = span ? "--sheet-box:" + span + ";" : "";
     if (block.type === "column") return '<div class="blk-stack' + wideCls + '"' + attr + ' style="' + wideStyle + "gap:" + (block.gap || 0) + 'px">' + moveHandle(path) + kids + "</div>";
     if (block.type === "container") {
+      const bundled = block.grouped !== false;
+      const prevLock = renderLock;
       const style = wideStyle + "background:" + (block.bg || "transparent") + ";border:1px solid " + (block.border || "transparent") + ";padding:" + (block.pad || 0) + "px";
-      return '<div class="blk-box' + wideCls + '"' + attr + ' style="' + style + '">' + moveHandle(path) + kids + "</div>";
+      const mark = (span ? " is-cardwide" : "") + (prevLock ? "" : (bundled ? " is-bundle" : " is-loose"));
+      const prevBox = renderInBox;
+      if (block.grouped !== false) renderLock = true;
+      renderInBox = true;
+      const inner = (block.children || []).map((child, index) => renderBlock(child, path + "." + index)).join("");
+      renderLock = prevLock;
+      renderInBox = prevBox;
+      const boxAttr = prevLock ? "" : ' data-bpath="' + path + '"';
+      return '<div class="blk-box' + mark + '"' + boxAttr + ' style="' + style + '">' + bundleBar(path, block.grouped !== false) + inner + "</div>";
     }
     if (block.type === "row") {
       const align = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch" }[block.align] || "flex-start";
@@ -3372,7 +3398,8 @@
       ? '<button type="button" class="blk-zoom" data-zoom-src="' + escapeRichText(librarySrc) + '" data-zoom-label="' + (caption || escapeRichText(block.label || "")) + '"><img data-lib="' + escapeRichText(librarySrc) + '"' + fallback + ' alt="' + (caption || "画像が未登録") + '" loading="lazy" decoding="async"></button>'
       : '<button type="button" class="blk-zoom" data-zoom-src="' + src + '" data-zoom-label="' + (caption || escapeRichText(block.label || "")) + '"><img src="' + src + '" alt="' + (caption || escapeRichText(block.label || "")) + '" loading="lazy" decoding="async"></button>';
     if (bare) return image;
-    return '<figure class="blk-img w-' + width + " align-" + align + '" data-bpath="' + path + '"' + pct + ">" + moveHandle(path) + image + '<i class="blk-resize" data-bpath="' + path + '"></i>' + (caption ? "<figcaption>" + caption + "</figcaption>" : "") + "</figure>";
+    const resize = renderLock ? "" : '<i class="blk-resize" data-bpath="' + path + '"></i>';
+    return '<figure class="blk-img w-' + width + " align-" + align + '"' + pathAttr(path) + pct + ">" + moveHandle(path) + image + resize + (caption ? "<figcaption>" + caption + "</figcaption>" : "") + "</figure>";
   }
 
   function validateRouteFields(fields, flagIds, trophyIds, catalog) {
