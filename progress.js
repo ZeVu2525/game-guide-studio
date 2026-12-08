@@ -3174,10 +3174,10 @@
 
   function bundleBar(path, grouped) {
     if (!blockChrome || renderLock) return "";
-    if (grouped) {
-      return '<div class="blk-bundle-bar"><span class="blk-bundle-mark">まとまり</span><span class="blk-bundle-hint">長押しで移動</span><button type="button" data-bundle="off" data-bundle-path="' + path + '">まとまり解除</button></div>';
-    }
-    return '<div class="blk-bundle-bar is-open"><span class="blk-bundle-mark">解除中</span><button type="button" data-bundle="on" data-bundle-path="' + path + '">まとまりにする</button></div>';
+    const label = grouped ? "まとまり解除" : "まとまりにする";
+    const action = grouped ? "off" : "on";
+    const pressed = grouped ? "true" : "false";
+    return '<button type="button" class="blk-bundle" data-bundle="' + action + '" data-bundle-path="' + path + '" aria-pressed="' + pressed + '" title="' + label + '" aria-label="' + label + '"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><rect x="1.2" y="5" width="8" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="6.8" y="3" width="8" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>';
   }
 
   function blockHtml(blocks, start, chrome) {

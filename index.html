@@ -456,19 +456,14 @@ html[data-theme="accent"] .blk-callout{background:#f7e7c0;color:#3a2a10;border-l
 .is-card-edit .blk-text,.is-card-edit .blk-box,.is-card-edit .blk-step,.is-card-edit .blk-list,.is-card-edit .blk-steps,.is-card-edit .blk-stack{padding-right:32px}
 .is-card-edit .is-drop-into{box-shadow:inset 0 0 0 3px #39c9ff}
 .is-card-edit article.it.is-drop-card{box-shadow:inset 0 0 0 3px #39c9ff}
-.blk-bundle-bar{display:none}
-.is-card-edit .blk-bundle-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
-.blk-bundle-mark{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:999px;background:#1677a8;color:#fff;font-size:12px;font-weight:800}
-.blk-bundle-hint{color:var(--fg3);font-size:12px;font-weight:700}
-.blk-bundle-bar button{min-height:32px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-.is-card-edit .blk-box.is-bundle{outline:2px solid #1677a8;outline-offset:2px;box-shadow:0 0 0 4px rgba(22,119,168,.14)}
-.is-card-edit .blk-box.is-bundle.is-holding{outline:3px solid #39c9ff;cursor:grabbing}
-.is-card-edit .blk-box.is-loose{outline:2px dashed var(--fg3);outline-offset:2px}
-.is-card-edit .blk-box.is-loose>.blk-bundle-bar .blk-bundle-mark{background:transparent;color:var(--fg);border:1px dashed var(--fg3)}
-.is-card-edit .blk-box.is-loose>[data-bpath]{outline:1px dashed var(--line);outline-offset:2px}
+.blk-bundle{display:none}
+.is-card-edit .blk-bundle{display:inline-flex;position:absolute;z-index:5;top:4px;right:4px;width:22px;height:22px;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--bg3);color:var(--fg);cursor:pointer;touch-action:manipulation}
+.is-card-edit .blk-bundle[aria-pressed="false"]{background:transparent;color:var(--fg3)}
+.is-card-edit .blk-box.is-bundle.is-holding{outline:2px solid #39c9ff;cursor:grabbing}
+.is-card-edit .blk-box.is-loose{outline:1px dashed var(--fg3);outline-offset:2px}
 .is-card-edit .blk-box.is-bundle{touch-action:pan-y}
 .is-card-edit .blk-box.is-bundle.is-holding{touch-action:none}
-@media(pointer:coarse){.blk-bundle-bar button{min-height:40px}}
+@media(pointer:coarse),(max-width:720px){.is-card-edit .blk-bundle{width:32px;height:32px}}
 .blk-tiles{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
 .blk-tile{width:108px;margin:0;text-align:center}
 .blk-tile img{width:100%;height:72px;object-fit:contain;border:1px solid var(--line)}
@@ -774,7 +769,7 @@ body:has(#sw-update:not([hidden])) .bundle-update{top:76px}
     <h3>カード編集</h3>
     <p><code>?cards=1</code> か、タブの右の「編集」で、カードの追加、修正、削除、並べ替えができます。差分はこのブラウザに残ります。左のつまみをドラッグすると、青い線の位置に動きます。新しく作ったカードでも、ブロックと入手、敵、期限の順番（flow）は保存されます。</p>
     <p>ブロックは、同じカードの中でも、別のカードへもドラッグできます。青い線の位置に入り、両方のカードの編集差分に残ります。書き出しと読み込み、再読み込みのあとも同じ位置です。</p>
-    <p>囲み（TIPS、メモ、注意、重要）は、最初からまとまりです。まとまりのあいだは中のブロックを選べず、長押しすると囲みごと動きます。中の一つだけ動かすときは「まとまり解除」を押します。解除したあとは、中のブロックを個別にドラッグできます。「まとまりにする」で、いま囲みの中にあるブロックを、またまとまりにします。</p>
+    <p>囲み（TIPS、メモ、注意、重要）は、最初からまとまりです。まとまりのあいだは中のブロックを選べず、長押しすると囲みごと動きます。右上の重なった四角のアイコンでまとまりを解除し、もう一度押すと、いま囲みの中にあるブロックをまとまりに戻します。解除中だけ破線になり、中のブロックを個別にドラッグできます。</p>
     <p>進行リストは、番号つきの手順です。手順のあいだに囲みや文章を入れても、番号は続きます。ふつうのリストは、編集画面の「進行リストにする」で変えられます。リストそのものの見た目は変わりません。</p>
     <p>編集の切り替えでは、見ていたカードの位置を保ちます。</p>
     <h3>MAP</h3>
@@ -802,29 +797,29 @@ body:has(#sw-update:not([hidden])) .bundle-update{top:76px}
 <footer>
   <p>進行はこのブラウザだけに残ります。別の端末へは「進行を書き出す」で移します。GitHub には送られません。</p>
 </footer>
-<script src="data/game.js?v=game-guide-studio-v29"></script>
-<script src="data/route.js?v=game-guide-studio-v29"></script>
-<script src="data/catalogs.js?v=game-guide-studio-v29"></script>
-<script src="data/maps.js?v=game-guide-studio-v29"></script>
-<script src="data/templates.js?v=game-guide-studio-v29"></script>
-<script src="data/settings.js?v=game-guide-studio-v29"></script>
-<script src="data/images.js?v=game-guide-studio-v29"></script>
-<script src="data/enemies.js?v=game-guide-studio-v29"></script>
-<script src="data/presets.js?v=game-guide-studio-v29"></script>
-<script src="data/zelda2.js?v=game-guide-studio-v29"></script>
-<script src="data/zelda2video.js?v=game-guide-studio-v29"></script>
-<script src="projects.js?v=game-guide-studio-v29"></script>
+<script src="data/game.js?v=game-guide-studio-v30"></script>
+<script src="data/route.js?v=game-guide-studio-v30"></script>
+<script src="data/catalogs.js?v=game-guide-studio-v30"></script>
+<script src="data/maps.js?v=game-guide-studio-v30"></script>
+<script src="data/templates.js?v=game-guide-studio-v30"></script>
+<script src="data/settings.js?v=game-guide-studio-v30"></script>
+<script src="data/images.js?v=game-guide-studio-v30"></script>
+<script src="data/enemies.js?v=game-guide-studio-v30"></script>
+<script src="data/presets.js?v=game-guide-studio-v30"></script>
+<script src="data/zelda2.js?v=game-guide-studio-v30"></script>
+<script src="data/zelda2video.js?v=game-guide-studio-v30"></script>
+<script src="projects.js?v=game-guide-studio-v30"></script>
 <script>GuideProjects.boot();</script>
-<script src="zip-store.js?v=game-guide-studio-v29"></script>
-<script src="progress.js?v=game-guide-studio-v29"></script>
-<script src="image-library.js?v=game-guide-studio-v29"></script>
+<script src="zip-store.js?v=game-guide-studio-v30"></script>
+<script src="progress.js?v=game-guide-studio-v30"></script>
+<script src="image-library.js?v=game-guide-studio-v30"></script>
 <script>
 window.GGS_LAZY = {
-  edit: "edit-mode.js?v=game-guide-studio-v29",
-  cards: "card-edit.js?v=game-guide-studio-v29"
+  edit: "edit-mode.js?v=game-guide-studio-v30",
+  cards: "card-edit.js?v=game-guide-studio-v30"
 };
 </script>
-<script src="app.js?v=game-guide-studio-v29"></script>
-<script src="studio.js?v=game-guide-studio-v29"></script>
+<script src="app.js?v=game-guide-studio-v30"></script>
+<script src="studio.js?v=game-guide-studio-v30"></script>
 </body>
 </html>
