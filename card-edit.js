@@ -247,7 +247,6 @@
         return;
       }
     }
-    const viewAnchor = globalThis.GuideApp && GuideApp.captureViewAnchor ? GuideApp.captureViewAnchor() : null;
     document.body.classList.toggle("is-card-edit", !!on);
     if (globalThis.GuideText && GuideText.setOn) GuideText.setOn(!!on);
     bar.hidden = !on;
@@ -263,10 +262,6 @@
     paintToggle();
     if (globalThis.GuideApp && GuideApp.paintUndo) GuideApp.paintUndo();
     if (globalThis.GuideApp) GuideApp.setCardBook(book());
-    if (viewAnchor && GuideApp.restoreViewAnchor) {
-      GuideApp.restoreViewAnchor(viewAnchor);
-      requestAnimationFrame(() => requestAnimationFrame(() => GuideApp.restoreViewAnchor(viewAnchor)));
-    }
   }
 
   function locate(id) {
@@ -508,14 +503,6 @@
         if (block.numbered === true) block.columns = 1;
         else if (cols) block.columns = Number(cols.value) === 1 || Number(cols.value) === 3 ? Number(cols.value) : 2;
       }
-      if (block.type === "step") {
-        const area = node.querySelector(":scope > label [data-step-text]");
-        if (area) block.text = area.value;
-      }
-      if (block.type === "steps") {
-        const heading = node.querySelector(":scope > .blk-steps-edit [data-steps-heading]");
-        if (heading) block.heading = heading.value;
-      }
       if (block.type === "table") {
         const header = node.querySelector(":scope > .blk-sheet-edit [data-sheet-header]");
         if (header) block.header = header.checked;
@@ -647,13 +634,12 @@
       '<div class="rt-line">' + iconTrigger(block, path, true) + (block.icon ? GuideProgress.leadHtml(block.icon) : "") + '<textarea data-list-heading rows="1" placeholder="見出し">' + escapeText(block.heading || "") + "</textarea></div>",
       '<label>列数<select data-list-cols' + (block.numbered === true ? " disabled" : "") + '><option value="1"' + (columns === 1 ? " selected" : "") + '>1列</option><option value="2"' + (columns === 2 ? " selected" : "") + '>2列</option><option value="3"' + (columns === 3 ? " selected" : "") + '>3列</option></select></label>',
       '<label><input type="checkbox" data-list-numbered' + (block.numbered === true ? " checked" : "") + "> 番号を振る</label>",
-      '<p class="blk-add"><button type="button" data-list-to-steps="' + escapeAttr(path) + '" title="項目を番号つきの進行リストにします。番号なしのリストはそのまま残ります">進行リストにする</button></p>',
       '<label>項目（1行に1つ）<textarea data-list-items rows="6">' + escapeText((block.items || []).join("\n")) + "</textarea></label>"
     ].join("");
   }
 
   function addButtons(path) {
-    const kinds = [["text", "文章"], ["image", "画像"], ["list", "リスト"], ["steps", "進行リスト"], ["column", "縦並び"], ["row", "横並び"], ["table", "表"], ["callout", "囲み文"], ["divider", "区切り"], ["spacer", "余白"]];
+    const kinds = [["text", "文章"], ["image", "画像"], ["list", "リスト"], ["column", "縦並び"], ["row", "横並び"], ["table", "表"], ["callout", "囲み文"], ["divider", "区切り"], ["spacer", "余白"]];
     return kinds.map(item => `<button type="button" data-add-block="${item[0]}" data-add-path="${escapeAttr(path)}">${item[1]}</button>`).join("");
   }
 
@@ -773,8 +759,6 @@
     if (block.type === "text") return String(block.html || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 28) || "文章";
     if (block.type === "image") return "画像 " + (block.caption || block.src || "").slice(0, 20);
     if (block.type === "list") return "リスト " + (block.heading || (block.items && block.items[0]) || "");
-    if (block.type === "steps") return "進行リスト " + (block.heading || "");
-    if (block.type === "step") return "手順 " + (block.text || "");
     if (block.type === "table") return "表 " + ((block.rows || []).length) + "×" + (((block.rows || [])[0] && block.rows[0].cells) || []).length;
     if (block.type === "container") return "囲み";
     if (block.type === "row") return "横並び " + ((block.children || []).length);
@@ -809,11 +793,11 @@
     return `<div class="blk-sheet-edit" data-sheet-path="${escapeAttr(path)}"><div class="blk-sheet-tools"><button type="button" data-sheet-undo="${escapeAttr(path)}" aria-label="表を元に戻す">↶</button><button type="button" data-sheet-redo="${escapeAttr(path)}" aria-label="表をやり直す">↷</button><button type="button" data-sheet-row="${escapeAttr(path)}">行+</button><button type="button" data-sheet-col="${escapeAttr(path)}">列+</button><button type="button" data-sheet-del-row="${escapeAttr(path)}">行-</button><button type="button" data-sheet-del-col="${escapeAttr(path)}">列-</button><button type="button" data-sheet-merge="${escapeAttr(path)}">結合</button><button type="button" data-sheet-unmerge="${escapeAttr(path)}">解除</button><label><input type="checkbox" data-sheet-header${block.header ? " checked" : ""}>見出し行</label><label><input type="checkbox" data-sheet-wide${block.wide ? " checked" : ""}>カード幅いっぱい</label></div><div class="blk-sheet-tools">${widthInputs}</div><div class="table-scroll"><div class="sheet-frame" data-sheet-frame data-table-width="${tableWidth}" style="width:${frameWidth}"><table class="sheet sheet-grid"><colgroup><col style="width:2.6em">${cols}</colgroup><thead>${head}</thead><tbody>${body}</tbody></table><span class="sheet-edge" data-resize-table title="表の幅"></span></div></div></div>`;
   }
 
-  function blockRow(block, path, stepNumber) {
-    const kinds = [["text", "文章"], ["image", "画像"], ["list", "リスト"], ["steps", "進行リスト"], ["step", "手順"], ["column", "縦並び"], ["row", "横並び"], ["table", "表"], ["container", "囲み"], ["group", "まとまり"], ["divider", "区切り"], ["spacer", "余白"]];
+  function blockRow(block, path) {
+    const kinds = [["text", "文章"], ["image", "画像"], ["list", "リスト"], ["column", "縦並び"], ["row", "横並び"], ["table", "表"], ["container", "囲み"], ["group", "まとまり"], ["divider", "区切り"], ["spacer", "余白"]];
     const typeSelect = `<select data-block-type="${escapeAttr(path)}" aria-label="種類">${kinds.map(item => `<option value="${item[0]}"${block.type === item[0] ? " selected" : ""}>${item[1]}</option>`).join("")}</select>`;
     const depth = path ? path.split(".").length - 1 : 0;
-    const nest = block.type === "column" || block.type === "row" || block.type === "container" || block.type === "group" || block.type === "table" || block.type === "steps";
+    const nest = block.type === "column" || block.type === "row" || block.type === "container" || block.type === "group" || block.type === "table";
     const collapsed = !!collapsedBlocks[path];
     const picked = blockPicks.has(path) ? " checked" : "";
     const groupMark = block.type === "group" ? `<span class="blk-group-label" title="この中のブロックは一つのまとまりです">まとまり（${(block.children || []).length}件）</span><button type="button" data-ungroup="${escapeAttr(path)}" title="このまとまりを解除して、中のブロックを外に出します">解除</button>` : "";
@@ -821,16 +805,6 @@
     let body = "";
     if (block.type === "text") body = richBox(block.html, block.type, block, path);
     else if (block.type === "list") body = listField(block, path);
-    else if (block.type === "step") body = `<label>手順${stepNumber ? " " + stepNumber : ""}<textarea data-step-text rows="2">${escapeText(block.text || "")}</textarea></label>`;
-    else if (block.type === "steps") {
-      const children = block.children || [];
-      let count = 0;
-      const rows = children.map((child, index) => {
-        const number = child.type === "step" ? (count += 1) : 0;
-        return blockRow(child, path + "." + index, number);
-      }).join("");
-      body = '<div class="blk-steps-edit"><label>見出し<textarea data-steps-heading rows="1" placeholder="見出し">' + escapeText(block.heading || "") + "</textarea></label></div>" + rows + `<p class="blk-add"><button type="button" data-add-block="step" data-add-path="${escapeAttr(path)}">手順</button>${addButtons(path)}</p>`;
-    }
     else if (block.type === "image") body = imageField(block, false);
     else if (block.type === "divider" || block.type === "spacer") body = block.type === "spacer" ? `<div class="blk-layout"><label>高さ<input data-gap type="number" min="4" max="80" value="${block.size || 16}"></label></div>` : "<hr class=\"blk-divider\">";
     else if (block.type === "table") body = sheetEditor(block, path);
@@ -1282,8 +1256,6 @@
   function makeBlock(type) {
     if (type === "image") return { type: "image", src: "", caption: "", width: "m", align: "center" };
     if (type === "list") return { type: "list", heading: "", items: ["項目"], columns: 1 };
-    if (type === "steps") return { type: "steps", heading: "", children: [{ type: "step", text: "手順1" }, { type: "step", text: "手順2" }, { type: "step", text: "手順3" }] };
-    if (type === "step") return { type: "step", text: "" };
     if (type === "column") return { type: "column", gap: 8, children: [{ type: "text", html: "" }] };
     if (type === "row") return { type: "row", gap: 12, align: "start", justify: "start", wrap: true, children: [{ type: "text", html: "" }, { type: "text", html: "" }] };
     if (type === "container") return { type: "container", bg: "#fff6d8", border: "#e0b000", pad: 12, children: [{ type: "text", html: "" }] };
@@ -1642,15 +1614,6 @@
     }
     const add = event.target.closest("[data-add-block]");
     if (add) { insertBlock(add.getAttribute("data-add-block"), add.getAttribute("data-add-path")); return; }
-    const toSteps = event.target.closest("[data-list-to-steps]");
-    if (toSteps) {
-      syncBlocks();
-      const path = toSteps.getAttribute("data-list-to-steps");
-      const current = blockAt(path);
-      if (current && current.type === "list") setBlock(path, GuideProgress.stepsFromList(current));
-      paintBlocks();
-      return;
-    }
     const pick = event.target.closest("[data-block-pick]");
     if (pick) {
       const path = pick.getAttribute("data-block-pick");
@@ -5023,30 +4986,9 @@
   }
 
   function clearLayoutMarks() {
-    document.querySelectorAll(".is-drop-before,.is-drop-after,.is-drop-left,.is-drop-right,.is-drop-into,.is-drop-card").forEach(node => {
-      node.classList.remove("is-drop-before", "is-drop-after", "is-drop-left", "is-drop-right", "is-drop-into", "is-drop-card");
+    document.querySelectorAll(".is-drop-before,.is-drop-after,.is-drop-left,.is-drop-right").forEach(node => {
+      node.classList.remove("is-drop-before", "is-drop-after", "is-drop-left", "is-drop-right");
     });
-  }
-
-  function cssName(value) {
-    const text = String(value || "");
-    if (window.CSS && CSS.escape) return CSS.escape(text);
-    return text.replace(/"/g, "");
-  }
-
-  function cardById(id) {
-    return document.querySelector('article.it[data-id="' + cssName(id) + '"]');
-  }
-
-  function dragPathFrom(target) {
-    if (!target || !target.closest) return "";
-    const handle = target.closest(".blk-move");
-    if (handle) return handle.getAttribute("data-bmove") || "";
-    const block = target.closest("[data-bpath]");
-    if (!block) return "";
-    const callout = block.parentElement && block.parentElement.closest(".blk-box[data-bpath]");
-    if (callout && callout !== block) return callout.getAttribute("data-bpath") || "";
-    return block.getAttribute("data-bpath") || "";
   }
 
   function removeLayoutGhost() {
@@ -5068,44 +5010,22 @@
     ghost.style.top = Math.round(y + 14) + "px";
   }
 
-  function markLayoutDrop(clientX, clientY) {
+  function markLayoutDrop(card, clientX, clientY) {
     clearLayoutMarks();
-    if (!layoutDrag) return;
-    layoutDrag.drop = null;
     const hit = document.elementFromPoint(clientX, clientY);
-    if (!hit || !hit.closest) return;
-    const card = hit.closest("article.it[data-id]");
-    if (!card) return;
-    const cardId = card.getAttribute("data-id");
-    const same = cardId === layoutDrag.id;
-    let targetNode = hit.closest("[data-bpath]");
-    if (targetNode && !card.contains(targetNode)) targetNode = null;
-    if (targetNode && same) {
-      const path = targetNode.getAttribute("data-bpath") || "";
-      if (path === layoutDrag.path || path.indexOf(layoutDrag.path + ".") === 0) targetNode = null;
-    }
-    if (!targetNode) {
-      const host = card.querySelector(".route-item-content");
-      if (!host) return;
-      const rect = host.getBoundingClientRect();
-      if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return;
-      card.classList.add("is-drop-card");
-      layoutDrag.drop = { id: cardId, path: "", side: "after" };
-      return;
-    }
-    const path = targetNode.getAttribute("data-bpath") || "";
-    if (!path) return;
+    const targetNode = hit && hit.closest && hit.closest("[data-bpath]");
+    if (!targetNode || !card.contains(targetNode)) return;
+    const path = targetNode.getAttribute("data-bpath");
+    if (!path || path === layoutDrag.path) return;
     const rect = targetNode.getBoundingClientRect();
     const rx = rect.width ? (clientX - rect.left) / rect.width : 0.5;
     const ry = rect.height ? (clientY - rect.top) / rect.height : 0.5;
-    const nest = targetNode.classList.contains("blk-box") || targetNode.classList.contains("blk-steps") || targetNode.classList.contains("blk-stack");
     let side = "after";
-    if (nest && rx > 0.2 && rx < 0.8 && ry > 0.24 && ry < 0.76) side = "into";
-    else if (rx < 0.28) side = "left";
+    if (rx < 0.28) side = "left";
     else if (rx > 0.72) side = "right";
     else side = ry < 0.5 ? "before" : "after";
     targetNode.classList.add("is-drop-" + side);
-    layoutDrag.drop = { id: cardId, path: path, side: side };
+    layoutDrag.drop = { path, side };
   }
 
   function blocksOf(item) {
@@ -5113,62 +5033,18 @@
     return JSON.parse(JSON.stringify(GuideProgress.normalizeBlocks(stored)));
   }
 
-  function saveLayout(id, blocks, flow) {
+  function saveLayout(id, blocks) {
     const place = locate(id);
     const item = place && routeRecord(place.trackId, place.chapterId, id);
     if (!place || !item) return;
     const fields = cardFields(item, item.parent || "");
     fields.blocks = blocks;
-    if (flow !== undefined) fields.flow = flow;
-    else if (Array.isArray(item.flow)) fields.flow = item.flow.slice();
     const base = GuideApp.findBaseRoute(id);
     GuideApp.setCardBook(GuideProgress.upsertRouteCard(
       book(), base && base.item, id, fields, place.trackId, place.chapterId,
       GuideApp.currentIds(place.trackId, place.chapterId),
       GuideApp.baseItems(place.trackId, place.chapterId).map(entry => entry.id)
     ));
-  }
-
-  function applyLayout(next, id, blocks, flow) {
-    const place = locate(id);
-    const item = place && routeRecord(place.trackId, place.chapterId, id);
-    if (!place || !item) return next;
-    const fields = cardFields(item, item.parent || "");
-    fields.blocks = blocks;
-    fields.flow = GuideProgress.normalizeFlow(flow, blocks.length, GuideProgress.presentSlots(Object.assign({}, item, { blocks: blocks })));
-    const base = GuideApp.findBaseRoute(id);
-    return GuideProgress.upsertRouteCard(
-      next, base && base.item, id, fields, place.trackId, place.chapterId,
-      GuideApp.currentIds(place.trackId, place.chapterId),
-      GuideApp.baseItems(place.trackId, place.chapterId).map(entry => entry.id)
-    );
-  }
-
-  function commitBlockMove(sourceId, targetId, fromPath, toPath, side) {
-    const srcPlace = locate(sourceId);
-    const dstPlace = locate(targetId);
-    const srcItem = srcPlace && routeRecord(srcPlace.trackId, srcPlace.chapterId, sourceId);
-    const dstItem = dstPlace && routeRecord(dstPlace.trackId, dstPlace.chapterId, targetId);
-    if (!srcItem || !dstItem) return;
-    const same = sourceId === targetId;
-    const sourceBlocks = blocksOf(srcItem);
-    const targetBlocks = same ? sourceBlocks : blocksOf(dstItem);
-    const plan = GuideProgress.planBlockRelocate({
-      same: same,
-      sourceBlocks: sourceBlocks,
-      targetBlocks: targetBlocks,
-      sourceFlow: srcItem.flow || null,
-      targetFlow: dstItem.flow || null,
-      fromPath: fromPath,
-      toPath: toPath,
-      side: side
-    });
-    if (!plan) return;
-    if (JSON.stringify(plan.sourceBlocks) === JSON.stringify(sourceBlocks) && (same || JSON.stringify(plan.targetBlocks) === JSON.stringify(targetBlocks))) return;
-    let next = book();
-    next = applyLayout(next, sourceId, plan.sourceBlocks, plan.sourceFlow);
-    if (!same) next = applyLayout(next, targetId, plan.targetBlocks, plan.targetFlow);
-    GuideApp.setCardBook(next, same ? "ブロックを並べ替え" : "ブロックを移動");
   }
 
   function takeBlock(blocks, path) {
@@ -5184,25 +5060,61 @@
     return { list, index, block: list[index] };
   }
 
+  function detachBlock(blocks, path) {
+    const spot = takeBlock(blocks, path);
+    if (!spot || !spot.block) return null;
+    return spot.list.splice(spot.index, 1)[0];
+  }
+
+  function findHolder(blocks, target) {
+    const walk = list => {
+      for (let i = 0; i < list.length; i += 1) {
+        if (list[i] === target) return { list, index: i };
+        if (list[i] && Array.isArray(list[i].children)) {
+          const found = walk(list[i].children);
+          if (found) return found;
+        }
+      }
+      return null;
+    };
+    return walk(blocks);
+  }
+
+  function placeBlock(blocks, moving, target, side) {
+    if (!moving) return;
+    if (!target) {
+      blocks.push(moving);
+      return;
+    }
+    const spot = findHolder(blocks, target);
+    if (!spot) {
+      blocks.push(moving);
+      return;
+    }
+    if (side === "left" || side === "right") {
+      const row = { type: "row", gap: 12, align: "start", justify: "start", wrap: true, children: side === "left" ? [moving, target] : [target, moving] };
+      spot.list.splice(spot.index, 1, row);
+      return;
+    }
+    spot.list.splice(spot.index + (side === "after" ? 1 : 0), 0, moving);
+  }
+
   document.addEventListener("pointerdown", event => {
     if (!document.body.classList.contains("is-card-edit") || dialog.hidden === false) return;
-    if (event.button > 0) return;
-    const moveHandle = event.target.closest && event.target.closest(".blk-move");
     if (event.target.closest(".card-drag-handle, a, input, label, #card-edit-root")) return;
-    if (!moveHandle && event.target.closest("button") && !event.target.closest(".blk-zoom, .blk-resize")) return;
-    const resize = moveHandle ? null : event.target.closest(".blk-resize");
-    const split = moveHandle ? null : event.target.closest(".blk-split");
-    const path = resize || split ? (resize || split).getAttribute("data-bpath") : dragPathFrom(event.target);
-    const block = path ? (moveHandle || event.target.closest("[data-bpath]")) : null;
+    if (event.target.closest("button") && !event.target.closest(".blk-zoom, .blk-resize")) return;
+    const resize = event.target.closest(".blk-resize");
+    const split = event.target.closest(".blk-split");
+    const block = resize || split ? null : event.target.closest("[data-bpath]");
     const handle = resize || split || block;
-    if (!handle || !path) return;
+    if (!handle) return;
     const card = handle.closest("article.it[data-id]");
     if (!card) return;
     try { handle.setPointerCapture(event.pointerId); } catch (error) {}
     layoutDrag = {
       id: card.getAttribute("data-id"),
-      path: path,
-      selected: path,
+      path: handle.getAttribute("data-bpath"),
+      selected: handle.getAttribute("data-bpath"),
       mode: resize ? "resize" : split ? "split" : "move",
       splitIndex: split ? Number(split.getAttribute("data-split")) : 0,
       pointerId: event.pointerId,
@@ -5214,7 +5126,7 @@
     };
     if (layoutDrag.mode === "move") startEdgeScroll(() => layoutDrag);
     document.querySelectorAll(".is-layout-selected").forEach(node => node.classList.remove("is-layout-selected"));
-    const selected = card.querySelector('[data-bpath="' + cssName(layoutDrag.path) + '"]');
+    const selected = card.querySelector('[data-bpath="' + (window.CSS && CSS.escape ? CSS.escape(layoutDrag.path) : layoutDrag.path) + '"]');
     if (selected) selected.classList.add("is-layout-selected");
     event.preventDefault();
   }, true);
@@ -5225,16 +5137,16 @@
     layoutDrag.y = event.clientY;
     if (Math.hypot(event.clientX - layoutDrag.startX, event.clientY - layoutDrag.startY) > 6) layoutDrag.moved = true;
     if (!layoutDrag.moved) return;
-    const card = cardById(layoutDrag.id);
+    const card = document.querySelector('article.it[data-id="' + (window.CSS && CSS.escape ? CSS.escape(layoutDrag.id) : layoutDrag.id) + '"]');
     if (!card) return;
     if (layoutDrag.mode === "move") {
       document.body.classList.add("is-layout-dragging");
-      const source = card.querySelector('[data-bpath="' + cssName(layoutDrag.path) + '"]');
+      const source = card.querySelector('[data-bpath="' + (window.CSS && CSS.escape ? CSS.escape(layoutDrag.path) : layoutDrag.path) + '"]');
       if (source) {
         placeLayoutGhost(source, event.clientX, event.clientY);
         source.style.opacity = "0.35";
       }
-      markLayoutDrop(event.clientX, event.clientY);
+      markLayoutDrop(card, event.clientX, event.clientY);
     }
     if (layoutDrag.mode === "resize") {
       const figure = card.querySelector('[data-bpath="' + layoutDrag.path + '"]');
@@ -5286,11 +5198,12 @@
       saveLayout(current.id, blocks);
       return;
     }
-    if (!current.moved || current.mode !== "move" || !current.drop) return;
+    if (!current.moved || current.mode !== "move") return;
+    const moving = detachBlock(blocks, current.path);
     const drop = current.drop;
-    const targetId = drop.id || current.id;
-    if (targetId === current.id && drop.path === current.path) return;
-    commitBlockMove(current.id, targetId, current.path, drop.path || "", drop.side || "after");
+    const target = drop && drop.path !== current.path ? takeBlock(blocks, drop.path) : null;
+    placeBlock(blocks, moving, target && target.block, drop ? drop.side : "after");
+    saveLayout(current.id, blocks);
   });
 
   document.getElementById("card-edit-export").addEventListener("click", () => {
