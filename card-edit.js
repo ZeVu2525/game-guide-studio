@@ -5044,9 +5044,74 @@
     if (handle) return handle.getAttribute("data-bmove") || "";
     const block = target.closest("[data-bpath]");
     if (!block) return "";
-    const callout = block.parentElement && block.parentElement.closest(".blk-box[data-bpath]");
-    if (callout && callout !== block) return callout.getAttribute("data-bpath") || "";
     return block.getAttribute("data-bpath") || "";
+  }
+
+  let bundlePress = null;
+  const BUNDLE_HOLD = 480;
+  const BUNDLE_SLOP = 12;
+
+  function clearBundlePress() {
+    if (!bundlePress) return;
+    clearTimeout(bundlePress.timer);
+    bundlePress = null;
+  }
+
+  function liftBundle() {
+    const press = bundlePress;
+    if (!press) return;
+    bundlePress = null;
+    const box = press.box;
+    if (!box || !box.isConnected || !box.classList.contains("is-bundle")) return;
+    const card = box.closest("article.it[data-id]");
+    const path = box.getAttribute("data-bpath") || "";
+    if (!card || !path) return;
+    layoutDrag = {
+      id: card.getAttribute("data-id"),
+      path: path,
+      selected: path,
+      mode: "move",
+      hold: true,
+      pointerId: press.id,
+      startX: press.x,
+      startY: press.y,
+      x: press.x,
+      y: press.y,
+      moved: false
+    };
+    box.classList.add("is-holding");
+    try { box.setPointerCapture(press.id); } catch (error) {}
+    document.querySelectorAll(".is-layout-selected").forEach(node => node.classList.remove("is-layout-selected"));
+    box.classList.add("is-layout-selected");
+    startEdgeScroll(() => layoutDrag);
+  }
+
+  function armBundlePress(box, event) {
+    clearBundlePress();
+    bundlePress = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      box: box,
+      timer: setTimeout(liftBundle, BUNDLE_HOLD)
+    };
+  }
+
+  function toggleBundle(id, path, grouped) {
+    const place = locate(id);
+    const item = place && routeRecord(place.trackId, place.chapterId, id);
+    if (!item) return;
+    const blocks = blocksOf(item);
+    const spot = takeBlock(blocks, path);
+    if (!spot || !spot.block || spot.block.type !== "container") return;
+    if (grouped) delete spot.block.grouped;
+    else spot.block.grouped = false;
+    const anchor = globalThis.GuideApp && GuideApp.captureViewAnchor ? GuideApp.captureViewAnchor() : null;
+    saveLayout(id, blocks);
+    if (anchor && GuideApp.restoreViewAnchor) {
+      GuideApp.restoreViewAnchor(anchor);
+      requestAnimationFrame(() => GuideApp.restoreViewAnchor(anchor));
+    }
   }
 
   function removeLayoutGhost() {
@@ -5187,6 +5252,12 @@
   document.addEventListener("pointerdown", event => {
     if (!document.body.classList.contains("is-card-edit") || dialog.hidden === false) return;
     if (event.button > 0) return;
+    const bundle = event.target.closest && event.target.closest(".blk-box.is-bundle");
+    if (bundle) {
+      if (event.target.closest("button, a, input, textarea, select, .blk-zoom, .blk-resize")) return;
+      armBundlePress(bundle, event);
+      return;
+    }
     const moveHandle = event.target.closest && event.target.closest(".blk-move");
     if (event.target.closest(".card-drag-handle, a, input, label, #card-edit-root")) return;
     if (!moveHandle && event.target.closest("button") && !event.target.closest(".blk-zoom, .blk-resize")) return;
@@ -5220,7 +5291,12 @@
   }, true);
 
   document.addEventListener("pointermove", event => {
+    if (bundlePress && event.pointerId === bundlePress.id) {
+      if (Math.hypot(event.clientX - bundlePress.x, event.clientY - bundlePress.y) > BUNDLE_SLOP) clearBundlePress();
+    }
     if (!layoutDrag) return;
+    if (layoutDrag.hold && event.pointerId !== layoutDrag.pointerId) return;
+    if (layoutDrag.hold) event.preventDefault();
     layoutDrag.x = event.clientX;
     layoutDrag.y = event.clientY;
     if (Math.hypot(event.clientX - layoutDrag.startX, event.clientY - layoutDrag.startY) > 6) layoutDrag.moved = true;
@@ -5261,11 +5337,13 @@
     clearLayoutMarks();
     removeLayoutGhost();
     document.querySelectorAll("[data-bpath]").forEach(node => { node.style.opacity = ""; });
+    document.querySelectorAll(".is-holding").forEach(node => node.classList.remove("is-holding"));
     if (!current || !commit) return null;
     return current;
   }
 
   document.addEventListener("pointerup", event => {
+    clearBundlePress();
     const current = endLayoutDrag(true);
     if (!current) return;
     const place = locate(current.id);
@@ -5291,6 +5369,22 @@
     const targetId = drop.id || current.id;
     if (targetId === current.id && drop.path === current.path) return;
     commitBlockMove(current.id, targetId, current.path, drop.path || "", drop.side || "after");
+  });
+
+  document.addEventListener("pointercancel", event => {
+    clearBundlePress();
+    if (layoutDrag && layoutDrag.hold) endLayoutDrag(false);
+  });
+
+  document.addEventListener("click", event => {
+    const button = event.target.closest && event.target.closest("[data-bundle]");
+    if (!button || !document.body.classList.contains("is-card-edit")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const card = button.closest("article.it[data-id]");
+    const path = button.getAttribute("data-bundle-path") || "";
+    if (!card || !path) return;
+    toggleBundle(card.getAttribute("data-id"), path, button.getAttribute("data-bundle") === "on");
   });
 
   document.getElementById("card-edit-export").addEventListener("click", () => {
