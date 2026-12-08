@@ -13,7 +13,7 @@ assert.strictEqual(guide.GAME.storage.state, "ggs-sample-state");
 assert.strictEqual(guide.GAME.storage.textEdits, "ggs-sample-text");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ggs-sample-cards");
 assert.ok(!JSON.stringify(guide.GAME.storage).includes("ff7r"));
-assert.strictEqual(guide.GAME.cache, "game-guide-studio-v27");
+assert.strictEqual(guide.GAME.cache, "game-guide-studio-v28");
 assert.strictEqual(guide.GAME.themes.find(theme => theme.id === "accent").label, "ゼルダの伝説ver");
 assert.ok(!guide.GAME.themes.some(theme => theme.label === "ハイコントラスト"));
 assert.strictEqual(progress.APP, "game-guide-studio");
@@ -2623,6 +2623,98 @@ function bootGuideDom() {
   assert.ok(relic.classList.contains("is-target"));
   assert.notStrictEqual(doc.querySelector('#tabs [data-hub="items"]').getAttribute("aria-selected"), "true");
 }
+
+const stepBlocks = progress.normalizeBlocks([{
+  type: "steps",
+  heading: "手順",
+  children: [
+    { type: "step", text: "北へ進む" },
+    { type: "step", text: "カギを取る" },
+    { type: "container", bg: "#e5f4ff", border: "#1677a8", pad: 12, children: [{ type: "text", html: "<b>TIPS</b>" }] },
+    { type: "step", text: "ボス部屋へ" }
+  ]
+}]);
+const stepHtml = progress.blockHtml(stepBlocks);
+assert.ok(stepHtml.includes('class="blk-steps"'));
+assert.ok(stepHtml.includes("blk-step-num\">1"));
+assert.ok(stepHtml.includes("blk-step-num\">2"));
+assert.ok(stepHtml.includes("blk-step-num\">3"));
+assert.ok(stepHtml.indexOf("blk-step-num\">2") < stepHtml.indexOf("<b>TIPS</b>"));
+assert.ok(stepHtml.indexOf("<b>TIPS</b>") < stepHtml.indexOf("blk-step-num\">3"));
+assert.ok(!stepHtml.includes("blk-step-num\">4"));
+const plainListStill = progress.blockHtml([{ type: "list", heading: "手順", items: ["東", "西"], columns: 1 }]);
+assert.strictEqual(plainListStill, '<section class="blk-list c1" data-bpath="0"><h4 class="blk-list-head"><i aria-hidden="true"></i>手順</h4><div class="blk-list-grid"><div class="blk-list-col"><p>東</p><p>西</p></div></div></section>');
+const oldList = progress.normalizeBlocks([{ type: "list", heading: "手順", items: ["東", "西"], columns: 1 }]);
+assert.strictEqual(oldList[0].type, "list");
+assert.deepStrictEqual(oldList[0].items, ["東", "西"]);
+const asSteps = progress.stepsFromList(oldList[0]);
+assert.strictEqual(asSteps.type, "steps");
+assert.strictEqual(asSteps.heading, "手順");
+assert.deepStrictEqual(asSteps.children.map(child => child.text), ["東", "西"]);
+const stepsRound = progress.normalizeCardBook({ patches: { "card-steps": { blocks: stepBlocks } } });
+assert.strictEqual(stepsRound.patches["card-steps"].blocks[0].type, "steps");
+assert.strictEqual(stepsRound.patches["card-steps"].blocks[0].children[2].type, "container");
+assert.strictEqual(stepsRound.patches["card-steps"].blocks[0].children[3].text, "ボス部屋へ");
+const movedGroup = progress.planBlockRelocate({
+  same: false,
+  sourceBlocks: [
+    { type: "text", html: "前" },
+    { type: "container", bg: "#fff6d8", border: "#e0b000", pad: 12, children: [{ type: "text", html: "内1" }, { type: "text", html: "内2" }] }
+  ],
+  targetBlocks: [{ type: "text", html: "先" }, { type: "text", html: "後" }],
+  sourceFlow: ["b:0", "b:1"],
+  targetFlow: ["s:items", "b:0", "b:1"],
+  fromPath: "1",
+  toPath: "1",
+  side: "before"
+});
+assert.strictEqual(movedGroup.sourceBlocks.length, 1);
+assert.strictEqual(movedGroup.sourceBlocks[0].html, "前");
+assert.strictEqual(movedGroup.targetBlocks[1].type, "container");
+assert.strictEqual(movedGroup.targetBlocks[1].children.length, 2);
+assert.strictEqual(movedGroup.targetBlocks[1].children[0].html, "内1");
+assert.strictEqual(movedGroup.targetBlocks[1].children[1].html, "内2");
+assert.deepStrictEqual(movedGroup.targetFlow, ["s:items", "b:0", "b:1", "b:2"]);
+assert.strictEqual(movedGroup.targetBlocks[1].type, "container");
+assert.strictEqual(movedGroup.targetBlocks[2].html, "後");
+const nestedIn = progress.planBlockRelocate({
+  same: false,
+  sourceBlocks: [{ type: "text", html: "外" }],
+  targetBlocks: [{ type: "container", bg: "#fff", border: "#000", pad: 8, children: [{ type: "text", html: "中" }] }],
+  fromPath: "0",
+  toPath: "0.0",
+  side: "after"
+});
+assert.strictEqual(nestedIn.targetBlocks[0].children[1].html, "外");
+assert.strictEqual(nestedIn.sourceBlocks.length, 0);
+const pulledOut = progress.planBlockRelocate({
+  same: true,
+  sourceBlocks: [{ type: "container", bg: "#fff", border: "#000", pad: 8, children: [{ type: "text", html: "中" }, { type: "text", html: "外す" }] }, { type: "text", html: "下" }],
+  fromPath: "0.1",
+  toPath: "1",
+  side: "before"
+});
+assert.strictEqual(pulledOut.sourceBlocks[0].children.length, 1);
+assert.strictEqual(pulledOut.sourceBlocks[1].html, "外す");
+const keptOrder = progress.planBlockRelocate({
+  same: true,
+  sourceBlocks: [{ type: "text", html: "A" }, { type: "text", html: "B" }, { type: "text", html: "C" }],
+  sourceFlow: null,
+  fromPath: "2",
+  toPath: "0",
+  side: "before"
+});
+assert.deepStrictEqual(keptOrder.sourceBlocks.map(block => block.html), ["C", "A", "B"]);
+assert.strictEqual(keptOrder.sourceFlow, null);
+const avoid = progress.avoidMapFrame({ left: 100, top: 80, width: 220, height: 160 }, { width: 1440, height: 900 }, { left: 140, top: 100, right: 210, bottom: 140 });
+assert.ok(!(avoid.left < 210 && avoid.left + avoid.width > 140 && avoid.top < 140 && avoid.top + avoid.height > 100));
+assert.ok(fs.readFileSync("card-edit.js", "utf8").includes("進行リストにする"));
+assert.ok(fs.readFileSync("card-edit.js", "utf8").includes("commitBlockMove"));
+assert.ok(fs.readFileSync("app.js", "utf8").includes("captureViewAnchor"));
+assert.ok(fs.readFileSync("app.js", "utf8").includes('id="map-pop-pin"'));
+assert.ok(fs.readFileSync("app.js", "utf8").includes("地図を固定する"));
+assert.ok(fs.readFileSync("index.html", "utf8").includes("進行リスト"));
+assert.ok(fs.readFileSync("index.html", "utf8").includes("固定中"));
 
 (async () => {
   const denied = await progress.githubTest(mockFetch(async () => ({ status: 200, body: { permissions: { push: false }, full_name: "ZeVu2525/ff7-remake-guide" } })), "secret-token", "ZeVu2525", "ff7-remake-guide");

@@ -1314,6 +1314,40 @@
     return clampMapFrame({ left: 12, top: placed.top, width: placed.width, height: placed.height }, box);
   }
 
+  function avoidMapFrame(frame, viewport, anchor) {
+    const placed = clampMapFrame(frame, viewport);
+    if (!anchor || anchor.left == null) return placed;
+    const button = {
+      left: Number(anchor.left) || 0,
+      top: Number(anchor.top) || 0,
+      right: Number(anchor.right != null ? anchor.right : (Number(anchor.left) || 0) + (Number(anchor.width) || 0)),
+      bottom: Number(anchor.bottom != null ? anchor.bottom : (Number(anchor.top) || 0) + (Number(anchor.height) || 0))
+    };
+    const hits = box => box.left < button.right && box.left + box.width > button.left && box.top < button.bottom && box.top + box.height > button.top;
+    if (!hits(placed)) return placed;
+    const viewW = Math.max(0, Number(viewport && viewport.width) || 0);
+    const viewH = Math.max(0, Number(viewport && viewport.height) || 0);
+    const candidates = [
+      { left: button.right, top: button.top },
+      { left: button.left - placed.width, top: button.top },
+      { left: button.left, top: button.bottom },
+      { left: button.left, top: button.top - placed.height },
+      { left: 8, top: 8 },
+      { left: viewW - placed.width - 8, top: 8 },
+      { left: 8, top: viewH - placed.height - 8 },
+      { left: viewW - placed.width - 8, top: viewH - placed.height - 8 }
+    ];
+    for (let i = 0; i < candidates.length; i += 1) {
+      const next = clampMapFrame({ left: candidates[i].left, top: candidates[i].top, width: placed.width, height: placed.height }, viewport);
+      if (!hits(next)) return next;
+    }
+    const below = clampMapFrame({ left: 8, top: button.bottom, width: placed.width, height: Math.max(120, viewH - button.bottom - 8) }, viewport);
+    if (!hits(below)) return below;
+    const above = clampMapFrame({ left: 8, top: 8, width: placed.width, height: Math.max(120, button.top - 16) }, viewport);
+    if (!hits(above)) return above;
+    return placed;
+  }
+
   function numberChapter(items, sections) {
     return numberCards(displayItems(items, sections));
   }
@@ -2539,7 +2573,7 @@
     const width = sheetTableWidth(block);
     const wide = block.wide === true;
     const box = wide ? ' class="table-scroll is-cardwide" style="--sheet-span:' + width + '"' : ' class="table-scroll"' + (width < 100 ? ' style="width:' + width + '%"' : "");
-    return "<div" + box + ' data-bpath="' + path + '"><table class="sheet blk-sheet' + (wide ? " is-cardwide" : "") + '">' + cols + "<tbody>" + body + "</tbody></table></div>";
+    return "<div" + box + ' data-bpath="' + path + '">' + moveHandle(path) + '<table class="sheet blk-sheet' + (wide ? " is-cardwide" : "") + '">' + cols + "<tbody>" + body + "</tbody></table></div>";
   }
 
   function layoutChildren(list, depth) {
@@ -2618,6 +2652,23 @@
       if (icon) list.icon = icon;
       return list;
     }
+    if (type === "step") {
+      const text = collapseEntities(String(block.text != null ? block.text : plainFromHtml(block.html || ""))).replace(/\s+/g, " ").trim().slice(0, 400);
+      return { type: "step", text: text };
+    }
+    if (type === "steps") {
+      const heading = collapseEntities(String(block.heading || "")).replace(/\s+/g, " ").trim().slice(0, 120);
+      let children = layoutChildren(block.children, level);
+      if (!children.length && Array.isArray(block.items)) {
+        children = block.items.map(item => normalizeBlock({ type: "step", text: String(item || "") }, level + 1)).filter(Boolean);
+      }
+      if (!children.length) children = [{ type: "step", text: "" }];
+      children = children.slice(0, 40);
+      const steps = { type: "steps", heading: heading, children: children };
+      const icon = normalizeLeadIcon(block.icon);
+      if (icon) steps.icon = icon;
+      return steps;
+    }
     if (type === "group") return { type: "group", children: layoutChildren(block.children, level) };
     if (type === "column" || type === "container") {
       const next = { type, children: layoutChildren(block.children, level) };
@@ -2652,6 +2703,16 @@
     if (!block) return "";
     if (block.type === "text") return plainFromHtml(block.html);
     if (block.type === "list") return [block.heading].concat(block.items || []).filter(Boolean).join("\n");
+    if (block.type === "step") return block.text || "";
+    if (block.type === "steps") {
+      const lines = [];
+      if (block.heading) lines.push(block.heading);
+      (block.children || []).forEach(child => {
+        const line = blockPlain(child);
+        if (line) lines.push(line);
+      });
+      return lines.join("\n");
+    }
     if (block.type === "image") return block.caption || "";
     if (block.type === "column" || block.type === "row" || block.type === "container" || block.type === "group") {
       return (block.children || []).map(blockPlain).filter(Boolean).join("\n");
@@ -2662,17 +2723,32 @@
     return "";
   }
 
+  function stepsFromList(block) {
+    const current = block && (block.type === "callout" || block.type === "columns" || block.type === "tiles") ? normalizeBlock(block) : block;
+    if (current && current.type === "steps") return normalizeBlock(current);
+    const fromList = current && current.type === "list";
+    const items = fromList
+      ? (current.items || []).slice()
+      : blockPlain(current).split("\n").map(line => line.trim()).filter(Boolean);
+    const children = (items.length ? items : [""]).slice(0, 40).map(item => ({ type: "step", text: String(item || "") }));
+    const steps = { type: "steps", heading: fromList ? (current.heading || "") : "", children: children };
+    if (fromList && current.icon) steps.icon = current.icon;
+    return normalizeBlock(steps);
+  }
+
   function convertBlock(block, type) {
-    const allowed = ["text", "image", "list", "column", "row", "table", "container", "group", "divider", "spacer"];
+    const allowed = ["text", "image", "list", "steps", "step", "column", "row", "table", "container", "group", "divider", "spacer"];
     const nextType = allowed.indexOf(type) >= 0 ? type : "text";
     const current = block && (block.type === "callout" || block.type === "columns" || block.type === "tiles") ? normalizeBlock(block) : block;
     if (!current || current.type === nextType) return { block: current, loss: false };
     const lines = blockPlain(current).split("\n").map(line => line.trim()).filter(Boolean);
-    const family = kind => kind === "text" || kind === "list" || kind === "container";
+    const family = kind => kind === "text" || kind === "list" || kind === "container" || kind === "steps" || kind === "step";
     const html = current.type === "text" ? (current.html || "") : lines.join("<br>");
     let next;
     if (nextType === "text") next = { type: "text", html };
-    else if (nextType === "list") next = { type: "list", heading: "", items: lines, columns: 2 };
+    else if (nextType === "list") next = { type: "list", heading: current.type === "steps" ? (current.heading || "") : "", items: lines, columns: 2 };
+    else if (nextType === "steps") next = stepsFromList(current);
+    else if (nextType === "step") next = { type: "step", text: lines[0] || "" };
     else if (nextType === "image") next = { type: "image", src: current.type === "image" ? current.src : "", caption: lines[0] || "", width: "m", align: "center" };
     else if (nextType === "column") next = { type: "column", gap: 8, children: [{ type: "text", html }] };
     else if (nextType === "row") next = { type: "row", gap: 12, align: "start", justify: "start", wrap: true, children: [{ type: "text", html }, { type: "text", html: "" }] };
@@ -2681,7 +2757,8 @@
     else if (nextType === "table") next = { type: "table", rows: [{ cells: [{ text: lines[0] || "" }, { text: "" }] }] };
     else if (nextType === "divider") next = { type: "divider" };
     else next = { type: "spacer", size: 16 };
-    return { block: normalizeBlock(next), loss: !(family(current.type) && family(nextType)) };
+    const richSteps = current.type === "steps" && nextType !== "steps" && (current.children || []).some(child => child && child.type !== "step");
+    return { block: normalizeBlock(next), loss: richSteps || !(family(current.type) && family(nextType)) };
   }
 
   function headerCopyFields(item) {
@@ -2873,6 +2950,8 @@
         if (block.heading) parts.push(block.heading);
         if (block.items.length) parts.push(block.items.join("\n"));
       }
+      if (block.type === "step" && block.text) parts.push(block.text);
+      if (block.type === "steps") parts.push(blockPlain(block));
       if (block.type === "tiles") block.items.forEach(item => { if (item.label) parts.push(item.label); });
     });
     return parts.filter(part => part && part.trim()).join("\n");
@@ -2923,15 +3002,183 @@
     return out;
   }
 
-  function blockHtml(blocks, start) {
-    const origin = Number(start) || 0;
-    return normalizeBlocks(blocks).map((block, index) => {
-      try {
-        return renderBlock(block, String(origin + index));
-      } catch (error) {
-        return '<p class="card-broken">この部分を表示できません。</p>';
+  function flowAfterRemoval(flow, index) {
+    if (!Array.isArray(flow) || !flow.length) return null;
+    if (!(index >= 0)) return flow.slice();
+    const next = [];
+    flow.forEach(token => {
+      if (typeof token !== "string" || token.indexOf("b:") !== 0) {
+        next.push(token);
+        return;
       }
-    }).join("");
+      const n = Number(token.slice(2));
+      if (n === index) return;
+      next.push("b:" + (n > index ? n - 1 : n));
+    });
+    return next;
+  }
+
+  function flowAfterInsert(flow, index, neighborIndex, side) {
+    if (!Array.isArray(flow) || !flow.length) return null;
+    const next = flow.map(token => {
+      if (typeof token !== "string" || token.indexOf("b:") !== 0) return token;
+      const n = Number(token.slice(2));
+      return "b:" + (n >= index ? n + 1 : n);
+    });
+    const token = "b:" + index;
+    let at = next.length;
+    if (neighborIndex != null && neighborIndex >= 0 && (side === "before" || side === "after")) {
+      const pos = next.indexOf("b:" + neighborIndex);
+      if (pos >= 0) at = side === "before" ? pos : pos + 1;
+    } else {
+      const slot = next.findIndex(item => typeof item === "string" && item.indexOf("s:") === 0);
+      if (slot >= 0) at = slot;
+    }
+    next.splice(at, 0, token);
+    return next;
+  }
+
+  function takeByPath(blocks, path) {
+    const parts = String(path || "").split(".").map(Number);
+    let list = blocks;
+    for (let i = 0; i < parts.length - 1; i += 1) {
+      const parent = list && list[parts[i]];
+      if (!parent || !Array.isArray(parent.children)) return null;
+      list = parent.children;
+    }
+    const index = parts[parts.length - 1];
+    if (!list || index < 0 || !list[index]) return null;
+    return { list: list, index: index, block: list[index] };
+  }
+
+  function findBlockHolder(blocks, target) {
+    const walk = list => {
+      for (let i = 0; i < list.length; i += 1) {
+        if (list[i] === target) return { list: list, index: i };
+        if (list[i] && Array.isArray(list[i].children)) {
+          const found = walk(list[i].children);
+          if (found) return found;
+        }
+      }
+      return null;
+    };
+    return walk(blocks);
+  }
+
+  function parentOfList(blocks, list) {
+    if (list === blocks) return null;
+    const walk = nodes => {
+      for (let i = 0; i < nodes.length; i += 1) {
+        const node = nodes[i];
+        if (node && node.children === list) return node;
+        if (node && Array.isArray(node.children)) {
+          const found = walk(node.children);
+          if (found) return found;
+        }
+      }
+      return null;
+    };
+    return walk(blocks);
+  }
+
+  function canHoldChildren(block) {
+    return !!(block && (block.type === "container" || block.type === "column" || block.type === "group" || block.type === "steps" || block.type === "row"));
+  }
+
+  function placedBlock(block, parent) {
+    if (block && block.type === "step" && (!parent || parent.type !== "steps")) {
+      return { type: "text", html: plainInsertHtml(block.text || "") };
+    }
+    return block;
+  }
+
+  function planBlockRelocate(spec) {
+    const same = !!spec.same;
+    const fromPath = String(spec.fromPath || "");
+    const toPath = spec.toPath == null ? "" : String(spec.toPath);
+    const side = spec.side || "after";
+    if (!fromPath) return null;
+    if (same && toPath && (toPath === fromPath || toPath.indexOf(fromPath + ".") === 0)) return null;
+    const source = JSON.parse(JSON.stringify(spec.sourceBlocks || []));
+    const target = same ? source : JSON.parse(JSON.stringify(spec.targetBlocks || []));
+    const fromTop = fromPath.indexOf(".") < 0;
+    let anchor = null;
+    if (toPath) {
+      const pre = takeByPath(target, toPath);
+      anchor = pre && pre.block;
+      if (!anchor) return null;
+      if (same && anchor === (takeByPath(source, fromPath) || {}).block) return null;
+    }
+    const removedIndex = fromTop ? Number(fromPath) : -1;
+    const fromSpot = takeByPath(source, fromPath);
+    if (!fromSpot || !fromSpot.block) return null;
+    const moving = fromSpot.list.splice(fromSpot.index, 1)[0];
+    if (!moving) return null;
+    if (anchor && findBlockHolder([moving], anchor)) return null;
+    let sourceFlow = flowAfterRemoval(spec.sourceFlow, removedIndex);
+    let targetFlow = same ? sourceFlow : (Array.isArray(spec.targetFlow) && spec.targetFlow.length ? spec.targetFlow.slice() : null);
+    let insertedTop = false;
+    let insertIndex = null;
+    let neighborIndex = null;
+    const deliver = parent => placedBlock(moving, parent);
+    if (!anchor) {
+      insertIndex = target.length;
+      target.push(deliver(null));
+      insertedTop = true;
+    } else if (side === "into" && canHoldChildren(anchor)) {
+      if (!Array.isArray(anchor.children)) anchor.children = [];
+      anchor.children.push(deliver(anchor));
+    } else if (side === "left" || side === "right") {
+      const spot = findBlockHolder(target, anchor);
+      if (!spot) return null;
+      const parent = parentOfList(target, spot.list);
+      const block = deliver(parent);
+      const row = { type: "row", gap: 12, align: "start", justify: "start", wrap: true, children: side === "left" ? [block, anchor] : [anchor, block] };
+      spot.list.splice(spot.index, 1, row);
+    } else {
+      const spot = findBlockHolder(target, anchor);
+      if (!spot) return null;
+      const parent = parentOfList(target, spot.list);
+      const at = spot.index + (side === "after" ? 1 : 0);
+      spot.list.splice(at, 0, deliver(parent));
+      if (spot.list === target) {
+        insertedTop = true;
+        insertIndex = at;
+        neighborIndex = side === "before" ? at + 1 : at - 1;
+      }
+    }
+    if (insertedTop) targetFlow = flowAfterInsert(same ? sourceFlow : targetFlow, insertIndex, neighborIndex, anchor ? side : "end");
+    if (same) sourceFlow = targetFlow;
+    return {
+      sourceBlocks: source,
+      targetBlocks: same ? source : target,
+      sourceFlow: sourceFlow,
+      targetFlow: same ? sourceFlow : targetFlow
+    };
+  }
+
+  let blockChrome = false;
+
+  function moveHandle(path) {
+    if (!blockChrome) return "";
+    return '<button type="button" class="blk-move" data-bmove="' + path + '" aria-label="ドラッグして移動" title="ドラッグして移動">⋮⋮</button>';
+  }
+
+  function blockHtml(blocks, start, chrome) {
+    const previous = blockChrome;
+    blockChrome = chrome === true;
+    const origin = Number(start) || 0;
+    try {
+      return normalizeBlocks(blocks).map((block, index) => {
+        try {
+          return renderBlock(block, String(origin + index));
+        } catch (error) {
+          return '<p class="card-broken">この部分を表示できません。</p>';
+        }
+      }).join("");
+    } finally {
+      blockChrome = previous;
+    }
   }
 
   function listColumns(items, count) {
@@ -3051,35 +3298,61 @@
     }).join("");
     const cls = numbered ? "blk-list is-numbered c" : "blk-list c";
     const count = numbered ? 1 : (block.columns || cols.length || 1);
-    return '<section class="' + cls + count + '" data-bpath="' + path + '">' + heading + '<div class="blk-list-grid">' + body + "</div></section>";
+    return '<section class="' + cls + count + '" data-bpath="' + path + '">' + moveHandle(path) + heading + '<div class="blk-list-grid">' + body + "</div></section>";
+  }
+
+  function renderStep(block, path, number) {
+    return '<div class="blk-step" data-bpath="' + path + '">' + moveHandle(path) + '<span class="blk-step-num">' + number + '</span><div class="blk-step-text">' + escapeRichText(block.text || "") + "</div></div>";
+  }
+
+  function renderSteps(block, path) {
+    let count = 0;
+    const body = (block.children || []).map((child, index) => {
+      const childPath = path + "." + index;
+      if (child.type === "step") {
+        count += 1;
+        return renderStep(child, childPath, count);
+      }
+      return renderBlock(child, childPath);
+    }).join("");
+    const heading = block.heading
+      ? '<h4 class="blk-list-head">' + (block.icon ? leadHtml(block.icon) : '<i aria-hidden="true"></i>') + escapeRichText(block.heading) + "</h4>"
+      : "";
+    return '<section class="blk-steps" data-bpath="' + path + '">' + moveHandle(path) + heading + '<div class="blk-steps-body">' + body + "</div></section>";
   }
 
   function renderBlock(block, path) {
     const attr = ' data-bpath="' + path + '"';
     if (block.type === "text") {
       const lead = leadHtml(block.icon);
-      if (!lead) return '<div class="blk-text"' + attr + ">" + block.html + "</div>";
-      return '<div class="blk-text has-icon"' + attr + ">" + lead + '<div class="blk-text-body">' + block.html + "</div></div>";
+      const handle = moveHandle(path);
+      if (!lead) return '<div class="blk-text"' + attr + ">" + handle + block.html + "</div>";
+      return '<div class="blk-text has-icon"' + attr + ">" + handle + lead + '<div class="blk-text-body">' + block.html + "</div></div>";
     }
     if (block.type === "image") return renderImage(block, false, path);
     if (block.type === "list") return renderList(block, path);
-    if (block.type === "divider") return '<hr class="blk-divider"' + attr + ">";
-    if (block.type === "spacer") return '<div class="blk-spacer"' + attr + ' style="height:' + (block.size || 16) + 'px"></div>';
+    if (block.type === "steps") return renderSteps(block, path);
+    if (block.type === "step") return renderStep(block, path, 1);
+    if (block.type === "divider") {
+      if (!blockChrome) return '<hr class="blk-divider"' + attr + ">";
+      return '<div class="blk-divider-wrap"' + attr + ">" + moveHandle(path) + '<hr class="blk-divider"></div>';
+    }
+    if (block.type === "spacer") return '<div class="blk-spacer"' + attr + ' style="height:' + (block.size || 16) + 'px">' + moveHandle(path) + "</div>";
     const kids = (block.children || []).map((child, index) => renderBlock(child, path + "." + index)).join("");
     if (block.type === "group") return kids;
     const span = sheetCardSpan(block);
     const wideCls = span ? " is-cardwide" : "";
     const wideStyle = span ? "--sheet-box:" + span + ";" : "";
-    if (block.type === "column") return '<div class="blk-stack' + wideCls + '"' + attr + ' style="' + wideStyle + "gap:" + (block.gap || 0) + 'px">' + kids + "</div>";
+    if (block.type === "column") return '<div class="blk-stack' + wideCls + '"' + attr + ' style="' + wideStyle + "gap:" + (block.gap || 0) + 'px">' + moveHandle(path) + kids + "</div>";
     if (block.type === "container") {
       const style = wideStyle + "background:" + (block.bg || "transparent") + ";border:1px solid " + (block.border || "transparent") + ";padding:" + (block.pad || 0) + "px";
-      return '<div class="blk-box' + wideCls + '"' + attr + ' style="' + style + '">' + kids + "</div>";
+      return '<div class="blk-box' + wideCls + '"' + attr + ' style="' + style + '">' + moveHandle(path) + kids + "</div>";
     }
     if (block.type === "row") {
       const align = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch" }[block.align] || "flex-start";
       const justify = { start: "flex-start", center: "center", end: "flex-end", between: "space-between" }[block.justify] || "flex-start";
       const cells = (block.children || []).map((child, index) => '<div class="blk-cell" style="flex:' + (child.flex || 1) + '">' + renderBlock(child, path + "." + index) + "</div>").join("");
-      return '<div class="blk-hrow' + wideCls + '"' + attr + ' style="' + wideStyle + "gap:" + (block.gap || 0) + "px;align-items:" + align + ";justify-content:" + justify + '">' + cells + "</div>";
+      return '<div class="blk-hrow' + wideCls + '"' + attr + ' style="' + wideStyle + "gap:" + (block.gap || 0) + "px;align-items:" + align + ";justify-content:" + justify + '">' + moveHandle(path) + cells + "</div>";
     }
     if (block.type === "table") return renderTable(block, path);
     return "";
@@ -3099,7 +3372,7 @@
       ? '<button type="button" class="blk-zoom" data-zoom-src="' + escapeRichText(librarySrc) + '" data-zoom-label="' + (caption || escapeRichText(block.label || "")) + '"><img data-lib="' + escapeRichText(librarySrc) + '"' + fallback + ' alt="' + (caption || "画像が未登録") + '" loading="lazy" decoding="async"></button>'
       : '<button type="button" class="blk-zoom" data-zoom-src="' + src + '" data-zoom-label="' + (caption || escapeRichText(block.label || "")) + '"><img src="' + src + '" alt="' + (caption || escapeRichText(block.label || "")) + '" loading="lazy" decoding="async"></button>';
     if (bare) return image;
-    return '<figure class="blk-img w-' + width + " align-" + align + '" data-bpath="' + path + '"' + pct + ">" + image + '<i class="blk-resize" data-bpath="' + path + '"></i>' + (caption ? "<figcaption>" + caption + "</figcaption>" : "") + "</figure>";
+    return '<figure class="blk-img w-' + width + " align-" + align + '" data-bpath="' + path + '"' + pct + ">" + moveHandle(path) + image + '<i class="blk-resize" data-bpath="' + path + '"></i>' + (caption ? "<figcaption>" + caption + "</figcaption>" : "") + "</figure>";
   }
 
   function validateRouteFields(fields, flagIds, trophyIds, catalog) {
@@ -3627,6 +3900,7 @@
     clampMapFrame,
     fitMapPanel,
     defaultMapFrame,
+    avoidMapFrame,
     numberChapter,
     circledNumber,
     templateHeadings,
@@ -3640,6 +3914,10 @@
     presentSlots,
     canonicalFlow,
     normalizeFlow,
+    flowAfterRemoval,
+    flowAfterInsert,
+    planBlockRelocate,
+    stepsFromList,
     LEAD_ICONS,
     leadHtml,
     leadIconName,
