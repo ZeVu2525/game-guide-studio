@@ -20,7 +20,7 @@ var GAME = {
     cardEditorTab: "ggs-sample-card-editor-tab",
     chapterEditorTab: "ggs-sample-chapter-editor-tab"
   },
-  cache: "game-guide-studio-v28",
+  cache: "game-guide-studio-v29",
   cacheFiles: [
     "./",
     "./index.html",
