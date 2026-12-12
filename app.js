@@ -1508,37 +1508,140 @@
 
   const TAB_SCROLL_KEY = storage.tabScroll;
   const tabScroll = {};
+  let savedPlace = { hash: "", trackId: "", enemyId: "", itemSection: "", collapsed: {} };
   try {
-    const savedScroll = JSON.parse(sessionStorage.getItem(TAB_SCROLL_KEY) || "{}");
-    if (savedScroll && typeof savedScroll === "object") Object.assign(tabScroll, savedScroll);
+    const raw = localStorage.getItem(TAB_SCROLL_KEY) || sessionStorage.getItem(TAB_SCROLL_KEY);
+    const parsed = JSON.parse(raw || "null");
+    if (parsed && typeof parsed === "object") {
+      Object.keys(parsed).forEach(key => {
+        if (typeof parsed[key] === "number" && parsed[key] >= 0) tabScroll[key] = parsed[key];
+      });
+      if (parsed.scrolls && typeof parsed.scrolls === "object") {
+        Object.keys(parsed.scrolls).forEach(key => {
+          const y = Number(parsed.scrolls[key]);
+          if (key && y >= 0) tabScroll[key] = y;
+        });
+      }
+      if (typeof parsed.hash === "string") savedPlace.hash = parsed.hash;
+      if (typeof parsed.trackId === "string") savedPlace.trackId = parsed.trackId;
+      if (typeof parsed.enemyId === "string") savedPlace.enemyId = parsed.enemyId;
+      if (typeof parsed.itemSection === "string") savedPlace.itemSection = parsed.itemSection;
+      if (parsed.collapsed && typeof parsed.collapsed === "object") savedPlace.collapsed = parsed.collapsed;
+    }
   } catch (error) {}
 
-  function rememberTabScroll() {
-    try { sessionStorage.setItem(TAB_SCROLL_KEY, JSON.stringify(tabScroll)); } catch (error) {}
+  function currentScrollY() {
+    const root = document.scrollingElement;
+    if (root && root !== document.documentElement && root.scrollHeight > root.clientHeight + 8) return root.scrollTop || 0;
+    return window.scrollY || (document.documentElement && document.documentElement.scrollTop) || (document.body && document.body.scrollTop) || 0;
   }
 
-  function restoreTabScroll(hub) {
-    const y = Number(tabScroll[hub]) || 0;
-    if (hub === "route") fillLazyUntil(y);
-    requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, y)));
+  function routeKey() {
+    if (ui.hub === "route") return "route:" + (ui.trackId || "") + ":" + (ui.chapterId || "");
+    if (ui.hub === "enemies") return ui.enemyId ? "enemies/" + ui.enemyId : "enemies";
+    if (ui.hub === "items") return "items:" + (ui.itemSection || "");
+    return ui.hub || "route";
   }
+
+  function scrollForCurrent() {
+    const key = routeKey();
+    if (typeof tabScroll[key] === "number") return tabScroll[key];
+    return Number(tabScroll[ui.hub]) || 0;
+  }
+
+  let persistTimer = 0;
+  function persistView() {
+    const collapsed = {};
+    Object.keys(ui.collapsed || {}).slice(0, 400).forEach(key => {
+      if (ui.collapsed[key] === true || ui.collapsed[key] === false) collapsed[key] = ui.collapsed[key] === true;
+    });
+    const payload = {
+      hash: location.hash || "",
+      trackId: ui.trackId || "",
+      enemyId: ui.enemyId || "",
+      itemSection: ui.itemSection || "",
+      scrolls: tabScroll,
+      collapsed: collapsed
+    };
+    const text = JSON.stringify(payload);
+    try { localStorage.setItem(TAB_SCROLL_KEY, text); } catch (error) {}
+    try { sessionStorage.setItem(TAB_SCROLL_KEY, text); } catch (error) {}
+  }
+
+  function rememberTabScroll() {
+    persistView();
+  }
+
+  function rememberScroll() {
+    const y = currentScrollY();
+    tabScroll[routeKey()] = y;
+    tabScroll[ui.hub] = y;
+    if (persistTimer) return;
+    persistTimer = setTimeout(() => {
+      persistTimer = 0;
+      persistView();
+    }, 250);
+  }
+
+  let pinToken = 0;
+  let applyingScroll = false;
+  function stickScroll(y) {
+    const token = ++pinToken;
+    const target = Math.max(0, Number(y) || 0);
+    let frames = 0;
+    const apply = () => {
+      if (token !== pinToken) return;
+      frames += 1;
+      if (ui.hub === "route") {
+        try { fillLazyUntil(target); } catch (error) {}
+      }
+      applyingScroll = true;
+      try {
+        if (typeof window.scrollTo === "function") window.scrollTo(0, target);
+        if (document.documentElement) document.documentElement.scrollTop = target;
+        if (document.body) document.body.scrollTop = target;
+      } catch (error) {}
+      applyingScroll = false;
+      const now = currentScrollY();
+      if (frames < 6 && Math.abs(now - target) > 2 && typeof requestAnimationFrame === "function") requestAnimationFrame(apply);
+    };
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => requestAnimationFrame(apply));
+    else apply();
+    [120, 360, 800].forEach(ms => setTimeout(() => {
+      if (token !== pinToken) return;
+      frames = 0;
+      apply();
+    }, ms));
+  }
+
+  function restoreTabScroll() {
+    stickScroll(scrollForCurrent());
+  }
+
+  function releasePin() {
+    pinToken += 1;
+  }
+  window.addEventListener("wheel", releasePin, { passive: true });
+  window.addEventListener("touchmove", releasePin, { passive: true });
+  window.addEventListener("keydown", event => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "PageDown" || event.key === "PageUp" || event.key === "Home" || event.key === "End" || event.key === " ") releasePin();
+  });
 
   let scrollFrame = 0;
   window.addEventListener("scroll", () => {
+    if (applyingScroll) return;
     if (scrollFrame) return;
     scrollFrame = requestAnimationFrame(() => {
       scrollFrame = 0;
-      tabScroll[ui.hub] = window.scrollY || document.documentElement.scrollTop || 0;
+      rememberScroll();
     });
   }, { passive: true });
 
+  let viewReady = false;
   function showHub(id) {
     const visibleHubs = GAME.hubs.filter(item => !item.hidden || item.kind === "settings");
     const hub = visibleHubs.some(item => item.id === id) ? id : "route";
-    if (ui.hub !== hub) {
-      tabScroll[ui.hub] = window.scrollY || document.documentElement.scrollTop || 0;
-      rememberTabScroll();
-    }
+    if (viewReady) rememberScroll();
     if (!ui.keepEnemy) ui.enemyId = "";
     ui.hub = hub;
     builtHubs.add(hub);
@@ -1562,7 +1665,9 @@
       const found = GAME.hubs.find(item => item.id === hub);
       if (found && found.kind === "catalog") renderCatalog(found);
     }
-    restoreTabScroll(hub);
+    viewReady = true;
+    restoreTabScroll();
+    persistView();
   }
 
   function enemyRecords() {
@@ -2554,10 +2659,13 @@
     }
     const track = event.target.closest("[data-track]");
     if (track && !event.target.closest("#game-structure")) {
+      rememberScroll();
       ui.trackId = track.dataset.track;
       ui.chapterId = typeof chapterFilter[ui.trackId] === "string" ? chapterFilter[ui.trackId] : "";
       paintTracks();
       renderRoute();
+      restoreTabScroll();
+      persistView();
       return;
     }
     const filter = event.target.closest("[data-filter]");
@@ -2747,10 +2855,13 @@
     }
     const sectionTab = event.target.closest("[data-item-section]");
     if (sectionTab) {
+      rememberScroll();
       ui.itemSection = sectionTab.getAttribute("data-item-section");
       ui.asideNote = null;
       ui.weaponId = "";
       renderItems();
+      restoreTabScroll();
+      persistView();
       return;
     }
     const sortHeader = event.target.closest("[data-sort]");
@@ -3089,6 +3200,19 @@
   setTheme(savedTheme, false);
   document.getElementById("theme-select").addEventListener("change", event => setTheme(event.target.value, true));
 
+  try { history.scrollRestoration = "manual"; } catch (error) {}
+  if (savedPlace.trackId && GAME.tracks.some(track => track.id === savedPlace.trackId)) {
+    ui.trackId = savedPlace.trackId;
+    if (typeof chapterFilter[ui.trackId] === "string") ui.chapterId = chapterFilter[ui.trackId];
+  }
+  if (savedPlace.itemSection) ui.itemSection = savedPlace.itemSection;
+  Object.keys(savedPlace.collapsed || {}).forEach(key => {
+    if (savedPlace.collapsed[key] === true) ui.collapsed[key] = true;
+  });
+  const bareHash = !location.hash || location.hash === "#" || location.hash === "#/";
+  if (bareHash && /^#\/[A-Za-z0-9_.:~%/-]{1,120}$/.test(savedPlace.hash || "")) {
+    try { history.replaceState(null, "", savedPlace.hash); } catch (error) {}
+  }
   const initial = location.hash.replace(/^#\//, "");
   const enemyHash = initial.match(/^enemies\/(.+)$/);
   if (enemyHash) {
@@ -3102,18 +3226,33 @@
   document.getElementById("progress-toast-close").addEventListener("click", () => {
     document.getElementById("progress-toast").hidden = true;
   });
+  if (ui.enemyId) ui.keepEnemy = true;
   showHub(ui.hub);
+  ui.keepEnemy = false;
   scheduleHeavy();
   } catch (error) {
     if (window.ggsShowBootError) window.ggsShowBootError();
   }
+  function flushPlace() {
+    if (persistTimer) {
+      clearTimeout(persistTimer);
+      persistTimer = 0;
+    }
+    rememberScroll();
+    persistView();
+  }
   window.addEventListener("pagehide", () => {
     flushBook();
-    tabScroll[ui.hub] = window.scrollY || document.documentElement.scrollTop || 0;
-    rememberTabScroll();
+    flushPlace();
+  });
+  window.addEventListener("beforeunload", () => {
+    flushPlace();
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") flushBook();
+    if (document.visibilityState === "hidden") {
+      flushBook();
+      flushPlace();
+    }
   });
 
   let editHistory = GuideProgress.emptyEditHistory(100);

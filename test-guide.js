@@ -13,7 +13,7 @@ assert.strictEqual(guide.GAME.storage.state, "ggs-sample-state");
 assert.strictEqual(guide.GAME.storage.textEdits, "ggs-sample-text");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ggs-sample-cards");
 assert.ok(!JSON.stringify(guide.GAME.storage).includes("ff7r"));
-assert.strictEqual(guide.GAME.cache, "game-guide-studio-v30");
+assert.strictEqual(guide.GAME.cache, "game-guide-studio-v31");
 assert.strictEqual(guide.GAME.themes.find(theme => theme.id === "accent").label, "ゼルダの伝説ver");
 assert.ok(!guide.GAME.themes.some(theme => theme.label === "ハイコントラスト"));
 assert.strictEqual(progress.APP, "game-guide-studio");
@@ -1323,6 +1323,8 @@ assert.ok(!cardEdit.includes("editing.enemyQuery = query.value; paintBattle()"))
 const appSrc = require("fs").readFileSync(require("path").join(__dirname, "app.js"), "utf8");
 const editSrc = require("fs").readFileSync(require("path").join(__dirname, "card-edit.js"), "utf8");
 assert.ok(appSrc.includes("storage.tabScroll"));
+assert.ok(appSrc.includes("scrollRestoration"));
+assert.ok(appSrc.includes("localStorage.setItem(TAB_SCROLL_KEY"));
 assert.ok(appSrc.includes("data-section-insert"));
 assert.ok(appSrc.includes("チャプターを追加しますが、よろしいですか？"));
 assert.ok(appSrc.includes("confirm-cancel"));
