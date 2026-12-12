@@ -1616,7 +1616,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
     themes: [
       { id: "light", label: "読みやすいライト" },
       { id: "dark", label: "シンプルダーク" },
-      { id: "accent", label: "ゼルダの伝説ver" }
+      { id: "accent", label: "ゼルダの伝説" }
     ],
     tracks: [{ id: "main", label: "本編" }],
     chapters: chapters,
@@ -1704,7 +1704,7 @@ text("町の女性は「娘が病で死にそうじゃ。」と言います。�
       { id: "weak", label: "弱点", type: "text" },
       { id: "location", label: "出現", type: "text" }
     ],
-    cache: "game-guide-studio-v31"
+    cache: "game-guide-studio-v33"
   };
 
   return {

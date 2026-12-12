@@ -3337,6 +3337,19 @@
     return '<section class="blk-steps"' + pathAttr(path) + ">" + moveHandle(path) + heading + '<div class="blk-steps-body">' + body + "</div></section>";
   }
 
+  function lightSurface(bg) {
+    const hex = String(bg || "").trim();
+    const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex);
+    if (!match) return false;
+    let raw = match[1];
+    if (raw.length === 3) raw = raw.split("").map(ch => ch + ch).join("");
+    const n = parseInt(raw, 16);
+    const r = (n >> 16) & 255;
+    const g = (n >> 8) & 255;
+    const b = n & 255;
+    return (r * 299 + g * 587 + b * 114) / 1000 >= 170;
+  }
+
   function renderBlock(block, path) {
     const attr = pathAttr(path);
     if (block.type === "text") {
@@ -3364,7 +3377,7 @@
       const bundled = block.grouped !== false;
       const prevLock = renderLock;
       const style = wideStyle + "background:" + (block.bg || "transparent") + ";border:1px solid " + (block.border || "transparent") + ";padding:" + (block.pad || 0) + "px";
-      const mark = (span ? " is-cardwide" : "") + (prevLock ? "" : (bundled ? " is-bundle" : " is-loose"));
+      const mark = (span ? " is-cardwide" : "") + (lightSurface(block.bg) ? " is-light-box" : "") + (prevLock ? "" : (bundled ? " is-bundle" : " is-loose"));
       const prevBox = renderInBox;
       if (block.grouped !== false) renderLock = true;
       renderInBox = true;

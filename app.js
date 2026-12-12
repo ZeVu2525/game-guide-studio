@@ -409,10 +409,19 @@
     return null;
   }
 
+  function themeChoices() {
+    const list = Array.isArray(GAME.themes) ? GAME.themes : [];
+    if (typeof GuideZeldaTheme === "undefined") return list;
+    return list.filter(theme => theme && theme.id).map(theme => ({
+      id: theme.id,
+      label: GuideZeldaTheme.themeLabel(theme)
+    }));
+  }
+
   function renderHeader() {
     document.title = GAME.title + " — 攻略ガイド";
     document.getElementById("site-title").innerHTML = `${esc(GAME.title)}<span>${esc(GAME.subtitle || "")}</span>`;
-    document.getElementById("theme-select").innerHTML = GAME.themes
+    document.getElementById("theme-select").innerHTML = themeChoices()
       .map(theme => `<option value="${esc(theme.id)}">${esc(theme.label)}</option>`)
       .join("");
   }
@@ -3028,12 +3037,18 @@
   });
 
   function setTheme(value, persist) {
-    const known = new Set(GAME.themes.map(theme => theme.id));
-    const theme = known.has(value) ? value : GAME.themes[0].id;
-    document.documentElement.dataset.theme = theme;
+    const choices = themeChoices();
+    const known = new Set(choices.map(theme => theme.id));
+    const requested = typeof GuideZeldaTheme !== "undefined" ? GuideZeldaTheme.canonicalThemeId(value) : value;
+    const theme = known.has(requested) ? requested : (choices[0] ? choices[0].id : "light");
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    if (theme === "accent" && typeof GuideZeldaTheme !== "undefined") root.dataset.zelda = GuideZeldaTheme.resolve(typeof GAME === "undefined" ? {} : GAME);
+    else delete root.dataset.zelda;
     const select = document.getElementById("theme-select");
     if (select) select.value = theme;
-    const chrome = { light: "#0b2438", dark: "#090f14", accent: "#f6f1e4" };
+    const accentChrome = typeof GuideZeldaTheme !== "undefined" ? GuideZeldaTheme.chromeColor(root.dataset.zelda || "alttp") : "#f6f1e4";
+    const chrome = { light: "#0b2438", dark: "#090f14", accent: accentChrome };
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", chrome[theme] || chrome.light);
     if (persist) {

@@ -109,7 +109,7 @@
     ".blk-row.is-group.is-just-grouped{box-shadow:0 0 0 3px var(--focus)}",
     ".blk-group-label{display:inline-flex;align-items:center;min-height:28px;padding:0 8px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;font-weight:800;line-height:1.2}",
     "html[data-theme='dark'] .blk-group-label{color:#10202c}",
-    "html[data-theme='accent'] .blk-group-label{color:#f4ecd9}",
+    "html[data-theme='accent'] .blk-group-label{color:var(--z-badge-ink)}",
     ".blk-note{margin:8px 0 0;color:var(--accent2);font-size:13px;font-weight:700}",
     ".blk-tools button,.blk-add button,.rt-bar button{min-height:28px;padding:1px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg3);color:inherit;font-size:12px;line-height:1.3;cursor:pointer}",
     ".rt-bar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:6px}",
