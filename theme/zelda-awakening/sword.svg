@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="30" height="30">
+
+<path d="M8.6.8 9.2 1.4 4.2 6.4 3.6 5.8Z" fill="#f7f1ea" stroke="#d7c4b4" stroke-width="0.3"/>
+<rect x="2.2" y="6.2" width="2.2" height="1.3" rx="0.4" fill="#e7b56a" transform="rotate(-45 3.3 6.8)"/>
+<circle cx="1.8" cy="8.2" r="0.9" fill="#c4a07a"/>
+
+</svg>

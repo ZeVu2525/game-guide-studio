@@ -20,12 +20,13 @@ var GAME = {
     cardEditorTab: "ggs-sample-card-editor-tab",
     chapterEditorTab: "ggs-sample-chapter-editor-tab"
   },
-  cache: "game-guide-studio-v31",
+  cache: "game-guide-studio-v32",
   cacheFiles: [
     "./",
     "./index.html",
     "./manifest.webmanifest",
     "./favicon.svg",
+    "./theme-zelda.js",
     "./app.js",
     "./edit-mode.js",
     "./progress.js",
@@ -60,7 +61,7 @@ var GAME = {
   themes: [
     { id: "light", label: "読みやすいライト" },
     { id: "dark", label: "シンプルダーク" },
-    { id: "accent", label: "ゼルダの伝説ver" }
+    { id: "accent", label: "ゼルダの伝説" }
   ],
   tracks: [
     { id: "first", label: "表ゼルダ" },

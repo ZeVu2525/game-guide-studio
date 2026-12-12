@@ -51,6 +51,70 @@ html[data-theme="accent"]{
   --purple:#5a3f86; --purplebg:#f3eef8;
   --cyan:#3d5344; --cyanbg:#e7f0df;
   --serif:"Iowan Old Style",Palatino,"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif;
+  --z-font:var(--serif);
+  --z-body:"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+  --z-track:.02em;
+  --z-render:pixelated;
+  --z-radius:4px;
+  --z-card-radius:2px;
+  --z-chip-radius:99px;
+  --z-control-radius:8px;
+  --z-bar-radius:99px;
+  --z-dialog-radius:0px;
+  --z-border-w:1px;
+  --z-ch-bar:4px;
+  --z-shadow:0 10px 28px rgba(90,70,30,.08);
+  --z-frame:1px solid var(--gold);
+  --z-tab-line:3px solid var(--gold);
+  --z-fade:#d7eadc;
+  --z-grassbg:#e7f3df;
+  --z-deep:#24563a;
+  --z-deeper:#1c4630;
+  --z-olive:#5e6f4e;
+  --z-num:#232e24;
+  --z-list:#3a2e14;
+  --z-callout:#3a2a10;
+  --z-trophy-ink:#1a1404;
+  --z-red-deep:#7c1420;
+  --z-on-fill:#f7f1e2;
+  --z-badge-ink:#f4ecd9;
+  --z-dialog:#102058;
+  --z-dialog-ink:#f4f7ff;
+  --z-dialog-muted:#d5dcf0;
+  --z-dialog-dim:#b7c2de;
+  --z-dialog-gold:#f8d848;
+  --z-dialog-soft:#f7e7c0;
+  --z-dialog-paper:#f7f1e2;
+  --z-dialog-paper2:#e7dcc4;
+  --z-dialog-line:#c4b48a;
+  --z-dialog-inset:#081028;
+  --z-dialog-border:4px solid var(--z-dialog-ink);
+  --z-dialog-shadow:inset 0 0 0 3px var(--z-dialog-inset),0 0 0 3px var(--z-dialog-inset);
+  --z-mapbar:#1a3a28;
+  --z-segtab:#f3ead4;
+  --z-parchment:url("theme/zelda/parchment.svg");
+  --z-grass:url("theme/zelda/grass.svg");
+  --z-hills:url("theme/zelda/hills.svg");
+  --z-triforce:url("theme/zelda/triforce.svg");
+  --z-link:url("theme/zelda/link.svg");
+  --z-link-walk:url("theme/zelda/link-walk.svg");
+  --z-hud:url("theme/zelda/hud.svg");
+  --z-heart:url("theme/zelda/heart.svg");
+  --z-heart-container:url("theme/zelda/heart-container.svg");
+  --z-rupee-green:url("theme/zelda/rupee-green.svg");
+  --z-rupee-blue:url("theme/zelda/rupee-blue.svg");
+  --z-rupee-red:url("theme/zelda/rupee-red.svg");
+  --z-sword:url("theme/zelda/sword.svg");
+  --z-shield:url("theme/zelda/shield.svg");
+  --z-bow:url("theme/zelda/bow.svg");
+  --z-bomb:url("theme/zelda/bomb.svg");
+  --z-lamp:url("theme/zelda/lamp.svg");
+  --z-bottle:url("theme/zelda/bottle.svg");
+  --z-key:url("theme/zelda/key.svg");
+  --z-big-key:url("theme/zelda/big-key.svg");
+  --z-map:url("theme/zelda/map.svg");
+  --z-compass:url("theme/zelda/compass.svg");
+  --z-flourish:url("theme/zelda/flourish.svg");
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -134,7 +198,7 @@ main{padding:22px 16px 88px}
 .chip.on.tone-story{background:var(--accent2);border-color:var(--accent2)}
 .chip.on.tone-trophy{background:var(--amber);border-color:var(--amber);color:#fff}
 html[data-theme="dark"] .chip.on.tone-trophy,
-html[data-theme="accent"] .chip.on.tone-trophy{color:#1a1404}
+html[data-theme="accent"] .chip.on.tone-trophy{color:var(--z-trophy-ink)}
 .chip.on.tone-item{background:var(--green);border-color:var(--green)}
 .chip.on.tone-tips{background:var(--pink);border-color:var(--pink)}
 .chip.on.tone-battle{background:#1677a8;border-color:#1677a8;color:#fff}
@@ -168,7 +232,7 @@ section.ch.closed .chb{display:none}
 body:not(.is-card-edit) .it{content-visibility:auto;contain-intrinsic-size:auto 148px}
 .it.flag-tips{background:#e5f4ff}
 html[data-theme="dark"] .it.flag-tips{background:#14384a}
-html[data-theme="accent"] .it.flag-tips{background:#e7f0df;color:#232e24}
+html[data-theme="accent"] .it.flag-tips{background:var(--cyanbg);color:var(--z-num)}
 .hint-mark{display:inline-flex;align-items:center;margin-right:4px;padding:1px 6px;border-radius:99px;background:#1677a8;color:#fff;font-size:12px;font-weight:700}
 .subch{border-top:1px solid var(--line)}
 .subch-kids{margin:0 0 8px 22px;padding-left:10px;border-left:3px solid var(--line)}
@@ -185,7 +249,7 @@ html[data-theme="accent"] .it.flag-tips{background:#e7f0df;color:#232e24}
 .subch-num.is-wide{width:30px;height:30px}
 .subch-num.is-wide>span{font-size:12px;letter-spacing:-.06em}
 html[data-theme="dark"] .subch-num{background:#07182c}
-html[data-theme="accent"] .subch-num{background:#232e24;color:#e9c783;box-shadow:inset 0 0 0 1px #c9a227}
+html[data-theme="accent"] .subch-num{background:var(--z-num);color:var(--honey);box-shadow:inset 0 0 0 1px var(--gold)}
 .subch.closed .caret{display:inline-block;transform:rotate(-90deg)}
 .subch-name{min-width:0;font-weight:750}
 .subhead-callout{margin:8px 12px;padding:10px 14px;border:1px solid #5b9bd5;border-radius:10px;background:#e8f4ff;color:#16324a;font-weight:700}
@@ -416,7 +480,7 @@ tr.is-target,article.it.is-target{scroll-margin:88px 0 24px}
 }
 .blk-callout{margin:8px 0;padding:10px 12px;background:#fff6d8;border-left:4px solid #e0b000;color:#3a2e00}
 html[data-theme="dark"] .blk-callout{background:#3a3420;color:#fff6d8}
-html[data-theme="accent"] .blk-callout{background:#f7e7c0;color:#3a2a10;border-left-color:#c9a227}
+html[data-theme="accent"] .blk-callout{background:var(--amberbg);color:var(--z-callout);border-left-color:var(--gold)}
 .blk-cols{display:grid;gap:12px;align-items:start;margin:8px 0}
 .blk-cols.c2{grid-template-columns:1fr 1fr}
 .blk-cols.c3{grid-template-columns:1fr 1fr 1fr}
@@ -551,85 +615,92 @@ button.linkish.is-missing-item,.is-missing-item{color:var(--red)}
 .howto-card li{margin:6px 0}
 footer{padding:4px 16px 36px;color:var(--fg3);font-size:14px}
 #text-edit-toggle{min-height:44px;margin-top:8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--fg);cursor:pointer}
-html[data-theme="accent"] body{background-color:#f6f1e4;background-image:linear-gradient(180deg,#d7eadc 0,rgba(246,241,228,0) 240px),url("theme/zelda/parchment.svg");background-repeat:no-repeat,repeat;background-size:100% 240px,140px 140px;color:#1e2a22}
-html[data-theme="accent"] header{background:#fbf6ea;color:#1e2a22;border-bottom:0;box-shadow:inset 0 -3px 0 #c9a227}
-html[data-theme="accent"] .tabs-shell{background-color:#e7f3df;background-image:url("theme/zelda/grass.svg");background-repeat:repeat-x;background-position:left bottom;background-size:32px 16px;image-rendering:pixelated;border-bottom:3px solid #c9a227}
-html[data-theme="accent"] h1{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;font-family:var(--serif);letter-spacing:.02em}
-html[data-theme="accent"] h1 span{flex-basis:100%;color:#6d5314}
-html[data-theme="accent"] h1::before{content:"";order:-1;display:inline-block;width:32px;height:32px;background:url("theme/zelda/triforce.svg") center / 32px 32px no-repeat;image-rendering:pixelated}
-html[data-theme="accent"] h1::after{content:"";order:1;display:inline-block;width:32px;height:32px;background:url("theme/zelda/link.svg") center / 32px 32px no-repeat;image-rendering:pixelated;animation:zelda-link .8s steps(1) infinite}
+html[data-theme="accent"] body{font-family:var(--z-body);background-color:var(--bg);background-image:linear-gradient(180deg,var(--z-fade) 0,transparent 240px),var(--z-parchment);background-repeat:no-repeat,repeat;background-size:100% 240px,140px 140px;color:var(--fg)}
+html[data-theme="accent"] header{background:var(--nav);color:var(--fg);border-bottom:0;box-shadow:inset 0 -3px 0 var(--gold)}
+html[data-theme="accent"] .tabs-shell{background-color:var(--z-grassbg);background-image:var(--z-grass);background-repeat:repeat-x;background-position:left bottom;background-size:32px 16px;image-rendering:var(--z-render);border-bottom:var(--z-tab-line)}
+html[data-theme="accent"] h1{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;font-family:var(--z-font);letter-spacing:var(--z-track)}
+html[data-theme="accent"] h1 span{flex-basis:100%;color:var(--accent)}
+html[data-theme="accent"] h1::before{content:"";order:-1;display:inline-block;width:32px;height:32px;background:var(--z-triforce) center / 32px 32px no-repeat;image-rendering:var(--z-render)}
+html[data-theme="accent"] h1::after{content:"";order:1;display:inline-block;width:32px;height:32px;background:var(--z-link) center / 32px 32px no-repeat;image-rendering:var(--z-render);animation:zelda-link .8s steps(1) infinite}
 html[data-theme="accent"] h1 span{order:2}
-@keyframes zelda-link{0%,49%{background-image:url("theme/zelda/link.svg")}50%,100%{background-image:url("theme/zelda/link-walk.svg")}}
-html[data-theme="accent"] .header-status::before{content:"";flex:0 0 auto;width:138px;height:21px;background:url("theme/zelda/hud.svg") left center / 138px 21px no-repeat;image-rendering:pixelated}
-html[data-theme="accent"] .tabs button{color:#3d5344}
-html[data-theme="accent"] .tabs button:hover{color:#1e2a22;background:#fffaf0}
-html[data-theme="accent"] .tabs button.on{color:#1e2a22;background:#f7e7c0;border-bottom-color:#c9a227}
+@keyframes zelda-link{0%,49%{background-image:var(--z-link)}50%,100%{background-image:var(--z-link-walk)}}
+html[data-theme="accent"] .header-status::before{content:"";flex:0 0 auto;width:138px;height:21px;background:var(--z-hud) left center / 138px 21px no-repeat;image-rendering:var(--z-render)}
+html[data-theme="accent"] .tabs button{color:var(--cyan)}
+html[data-theme="accent"] .tabs button:hover{color:var(--fg);background:var(--bg2)}
+html[data-theme="accent"] .tabs button.on{color:var(--fg);background:var(--amberbg);border-bottom-color:var(--gold)}
 html[data-theme="accent"] .tabs button:is([data-hub="route"],[data-hub="quests"],[data-hub="trophies"],[data-hub="items"],[data-hub="enemies"])::before{content:"";display:inline-block;width:16px;height:16px;margin:0 6px 0 0;vertical-align:-3px;background:center / contain no-repeat}
-html[data-theme="accent"] .tabs button:is([data-hub="route"],[data-hub="quests"],[data-hub="trophies"],[data-hub="items"],[data-hub="enemies"])::before{image-rendering:pixelated}
-html[data-theme="accent"] .tabs button[data-hub="route"]::before{background-image:url("theme/zelda/compass.svg")}
-html[data-theme="accent"] .tabs button[data-hub="quests"]::before{background-image:url("theme/zelda/bottle.svg")}
-html[data-theme="accent"] .tabs button[data-hub="trophies"]::before{background-image:url("theme/zelda/big-key.svg")}
-html[data-theme="accent"] .tabs button[data-hub="items"]::before{background-image:url("theme/zelda/lamp.svg")}
-html[data-theme="accent"] .tabs button[data-hub="enemies"]::before{background-image:url("theme/zelda/sword.svg")}
-html[data-theme="accent"] .theme-control,html[data-theme="accent"] .edit-switch,html[data-theme="accent"] .pct,html[data-theme="accent"] #guide-search-count,html[data-theme="accent"] .global-search input::placeholder{color:#5c5344}
-html[data-theme="accent"] .howto-open,html[data-theme="accent"] .theme-control select,html[data-theme="accent"] .global-search input{border-color:#c9a227;background:#fffaf0;color:#1e2a22}
-html[data-theme="accent"] .bar{background:#e7dcc4}
-html[data-theme="accent"] .dash{background:#f7f1e2;color:#1e2a22;border-bottom-color:#c9a227}
+html[data-theme="accent"] .tabs button:is([data-hub="route"],[data-hub="quests"],[data-hub="trophies"],[data-hub="items"],[data-hub="enemies"])::before{image-rendering:var(--z-render)}
+html[data-theme="accent"] .tabs button[data-hub="route"]::before{background-image:var(--z-compass)}
+html[data-theme="accent"] .tabs button[data-hub="quests"]::before{background-image:var(--z-bottle)}
+html[data-theme="accent"] .tabs button[data-hub="trophies"]::before{background-image:var(--z-big-key)}
+html[data-theme="accent"] .tabs button[data-hub="items"]::before{background-image:var(--z-lamp)}
+html[data-theme="accent"] .tabs button[data-hub="enemies"]::before{background-image:var(--z-sword)}
+html[data-theme="accent"] .theme-control,html[data-theme="accent"] .edit-switch,html[data-theme="accent"] .pct,html[data-theme="accent"] #guide-search-count,html[data-theme="accent"] .global-search input::placeholder{color:var(--fg3)}
+html[data-theme="accent"] .howto-open,html[data-theme="accent"] .theme-control select,html[data-theme="accent"] .global-search input{border-color:var(--gold);background:var(--bg2);color:var(--fg)}
+html[data-theme="accent"] .bar{background:var(--bg3)}
+html[data-theme="accent"] .dash{background:var(--paper);color:var(--fg);border-bottom-color:var(--gold)}
 html[data-theme="accent"] .dash .big2{display:inline-flex;align-items:center;gap:4px}
-html[data-theme="accent"] .dash.ok .big2::before,html[data-theme="accent"] .dash.danger .big2::before{content:"";width:24px;height:16px;background:url("theme/zelda/heart-container.svg") center / 24px 16px no-repeat;image-rendering:pixelated}
-html[data-theme="accent"] .dash.ok{background:#e7f3ea;border-bottom-color:#2f6a45}
-html[data-theme="accent"] .dash.danger{background:#f8e4e0;border-bottom-color:#9d1c28}
-html[data-theme="accent"] .lookup-count::before{content:"";display:inline-block;width:16px;height:16px;margin-right:4px;vertical-align:-3px;background:url("theme/zelda/rupee-green.svg") center / 16px 16px no-repeat;image-rendering:pixelated}
-html[data-theme="accent"] #p-items::before{content:"";display:block;height:32px;margin:0 0 10px;background:url("theme/zelda/bow.svg") 0 center / 32px 32px no-repeat,url("theme/zelda/bomb.svg") 40px center / 32px 32px no-repeat,url("theme/zelda/shield.svg") 80px center / 32px 32px no-repeat,url("theme/zelda/key.svg") 120px center / 32px 32px no-repeat,url("theme/zelda/rupee-red.svg") 160px center / 32px 32px no-repeat;image-rendering:pixelated}
-html[data-theme="accent"] .tag.tone-optional::before{content:"";display:inline-block;width:16px;height:16px;margin-right:4px;vertical-align:-3px;background:url("theme/zelda/key.svg") center / 16px 16px no-repeat;image-rendering:pixelated}
-html[data-theme="accent"] .panel{margin:0 auto;padding:14px 14px 18px;border:1px solid #c9a227;border-radius:4px;background:#fffaf0;color:#1e2a22;box-shadow:0 10px 28px rgba(90,70,30,.08)}
-html[data-theme="accent"] :is(h2,h3,.cht,.it-title,.subch-name,.blk-list-head){font-family:var(--serif);letter-spacing:.01em}
-html[data-theme="accent"] .chh{background:linear-gradient(90deg,rgba(201,162,39,.28),transparent 62%)}
-html[data-theme="accent"] section.ch{position:relative;border-color:#c9a227;border-radius:2px;box-shadow:inset 4px 0 0 #c9a227;background:#fffaf0}
-html[data-theme="accent"] section.ch::before,html[data-theme="accent"] section.ch::after{content:"";position:absolute;top:6px;width:22px;height:22px;background:url("theme/zelda/flourish.svg") center / contain no-repeat;pointer-events:none}
+html[data-theme="accent"] .dash.ok .big2::before,html[data-theme="accent"] .dash.danger .big2::before{content:"";width:24px;height:16px;background:var(--z-heart-container) center / 24px 16px no-repeat;image-rendering:var(--z-render)}
+html[data-theme="accent"] .dash.ok{background:var(--greenbg);border-bottom-color:var(--accent2)}
+html[data-theme="accent"] .dash.danger{background:var(--redbg);border-bottom-color:var(--red)}
+html[data-theme="accent"] .lookup-count::before{content:"";display:inline-block;width:16px;height:16px;margin-right:4px;vertical-align:-3px;background:var(--z-rupee-green) center / 16px 16px no-repeat;image-rendering:var(--z-render)}
+html[data-theme="accent"] #p-items::before{content:"";display:block;height:32px;margin:0 0 10px;background:var(--z-bow) 0 center / 32px 32px no-repeat,var(--z-bomb) 40px center / 32px 32px no-repeat,var(--z-shield) 80px center / 32px 32px no-repeat,var(--z-key) 120px center / 32px 32px no-repeat,var(--z-rupee-red) 160px center / 32px 32px no-repeat;image-rendering:var(--z-render)}
+html[data-theme="accent"] .tag.tone-optional::before{content:"";display:inline-block;width:16px;height:16px;margin-right:4px;vertical-align:-3px;background:var(--z-key) center / 16px 16px no-repeat;image-rendering:var(--z-render)}
+html[data-theme="accent"] .panel{margin:0 auto;padding:14px 14px 18px;border:var(--z-frame);border-radius:var(--z-radius);background:var(--bg2);color:var(--fg);box-shadow:var(--z-shadow)}
+html[data-theme="accent"] :is(h2,h3,.cht,.it-title,.subch-name,.blk-list-head){font-family:var(--z-font);letter-spacing:.01em}
+html[data-theme="accent"] .chh{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 28%,transparent),transparent 62%)}
+html[data-theme="accent"] section.ch{border-width:var(--z-border-w);position:relative;border-color:var(--gold);border-radius:var(--z-card-radius);box-shadow:inset var(--z-ch-bar) 0 0 var(--gold);background:var(--bg2)}
+html[data-theme="accent"] section.ch::before,html[data-theme="accent"] section.ch::after{content:"";position:absolute;top:6px;width:22px;height:22px;background:var(--z-flourish) center / contain no-repeat;pointer-events:none}
 html[data-theme="accent"] section.ch::before{left:6px}
 html[data-theme="accent"] section.ch::after{right:6px;transform:scaleX(-1)}
-html[data-theme="accent"] .chip{background:#fffaf0;color:#1e2a22;border-color:#c4b48a}
-html[data-theme="accent"] .chip.on{background:#2f6a45;border-color:#24563a;color:#f7f1e2}
-html[data-theme="accent"] .chip.on.tone-story{background:#24563a;border-color:#1c4630;color:#f7f1e2}
-html[data-theme="accent"] .chip.on.tone-trophy{background:#e9c783;border-color:#c9a227;color:#1e2a22}
-html[data-theme="accent"] .chip.on.tone-deadline,html[data-theme="accent"] .chip.on.tone-missable{background:#9d1c28;border-color:#7c1420;color:#fff}
-html[data-theme="accent"] .chip.on.tone-battle{background:#3d5344;border-color:#1e2a22;color:#f7f1e2}
-html[data-theme="accent"] .ghost{border-color:#5e6f4e;color:#24563a}
-html[data-theme="accent"] .map-open{border-color:#5e6f4e;background:#e7f0df url("theme/zelda/map.svg") 6px center / 16px 16px no-repeat;color:#1c4630;padding-left:24px;image-rendering:pixelated}
-html[data-theme="accent"] .route-item-toggle{border-color:#5e6f4e;background:#e7f0df;color:#1c4630}
-html[data-theme="accent"] .blk-list-head{border-bottom:2px solid #c9a227;color:#3a2e14}
-html[data-theme="accent"] .blk-list-head i{width:12px;height:14px;border-radius:0;background:url("theme/zelda/rupee-green.svg") center / contain no-repeat;image-rendering:pixelated}
-html[data-theme="accent"] .blk-list:not(.is-numbered) .blk-list-col li{padding-left:16px;background:url("theme/zelda/rupee-blue.svg") left center / 12px 14px no-repeat;image-rendering:pixelated}
-html[data-theme="accent"] .tag{border:1px solid #c4b48a}
+html[data-theme="accent"] .chip{background:var(--bg2);color:var(--fg);border-color:var(--line);border-radius:var(--z-chip-radius)}
+html[data-theme="accent"] .chip.on{background:var(--accent2);border-color:var(--z-deep);color:var(--z-on-fill)}
+html[data-theme="accent"] .chip.on.tone-story{background:var(--z-deep);border-color:var(--z-deeper);color:var(--z-on-fill)}
+html[data-theme="accent"] .chip.on.tone-trophy{background:var(--honey);border-color:var(--gold);color:var(--fg)}
+html[data-theme="accent"] .chip.on.tone-deadline,html[data-theme="accent"] .chip.on.tone-missable{background:var(--red);border-color:var(--z-red-deep);color:#fff}
+html[data-theme="accent"] .chip.on.tone-battle{background:var(--cyan);border-color:var(--fg);color:var(--z-on-fill)}
+html[data-theme="accent"] .ghost{border-color:var(--z-olive);color:var(--z-deep)}
+html[data-theme="accent"] .map-open{border-color:var(--z-olive);background:var(--cyanbg) var(--z-map) 6px center / 16px 16px no-repeat;color:var(--z-deeper);padding-left:24px;image-rendering:var(--z-render)}
+html[data-theme="accent"] .route-item-toggle{border-color:var(--z-olive);background:var(--cyanbg);color:var(--z-deeper)}
+html[data-theme="accent"] .blk-list-head{border-bottom:2px solid var(--gold);color:var(--z-list)}
+html[data-theme="accent"] .blk-list-head i{width:12px;height:14px;border-radius:0;background:var(--z-rupee-green) center / contain no-repeat;image-rendering:var(--z-render)}
+html[data-theme="accent"] .blk-list:not(.is-numbered) .blk-list-col li{padding-left:16px;background:var(--z-rupee-blue) left center / 12px 14px no-repeat;image-rendering:var(--z-render)}
+html[data-theme="accent"] .tag{border:1px solid var(--line)}
 html[data-theme="accent"] .tag:is(.tone-story,.tone-request,.tone-trophy,.tone-item,.tone-battle)::before{content:"";display:inline-block;width:14px;height:14px;margin-right:4px;vertical-align:-2px;background:center / contain no-repeat}
-html[data-theme="accent"] .tag:is(.tone-story,.tone-request,.tone-trophy,.tone-item,.tone-battle)::before{image-rendering:pixelated}
-html[data-theme="accent"] .tag.tone-story::before{background-image:url("theme/zelda/compass.svg")}
-html[data-theme="accent"] .tag.tone-request::before{background-image:url("theme/zelda/bottle.svg")}
-html[data-theme="accent"] .tag.tone-trophy::before{background-image:url("theme/zelda/big-key.svg")}
-html[data-theme="accent"] .tag.tone-item::before{background-image:url("theme/zelda/rupee-green.svg")}
-html[data-theme="accent"] .tag.tone-battle::before{background-image:url("theme/zelda/sword.svg")}
-html[data-theme="accent"] .tag.tone-deadline::before,html[data-theme="accent"] .tag.tone-missable::before,html[data-theme="accent"] .route-safety-key .red::before,html[data-theme="accent"] .deadline-note::before{content:"";display:inline-block;width:16px;height:16px;margin-right:4px;vertical-align:-3px;background:url("theme/zelda/heart.svg") center / 16px 16px no-repeat;image-rendering:pixelated}
-html[data-theme="accent"] :is(#guide-search-results,.search-hit,#card-edit-dialog form,#text-edit-dialog,#tag-manager form,#template-list,#icon-picker){background:#fffaf0;color:#1e2a22;border-color:#c9a227}
-html[data-theme="accent"] :is(.howto-card,.confirm-card,.game-card){background:#102058;color:#f4f7ff;border:4px solid #f4f7ff;border-radius:0;box-shadow:inset 0 0 0 3px #081028,0 0 0 3px #081028;--fg:#f4f7ff;--fg2:#d5dcf0;--fg3:#b7c2de;--accent:#f8d848;--bg:#f7f1e2;--bg2:#f7f1e2;--bg3:#e7dcc4;--line:#c4b48a}
-html[data-theme="accent"] :is(.howto-card,.confirm-card,.game-card) :is(a,button.linkish){color:#f8d848}
-html[data-theme="accent"] :is(.howto-card,.confirm-card,.game-card) .ghost{color:#f7e7c0;border-color:#f7e7c0;background:transparent}
-html[data-theme="accent"] :is(.howto-card,.confirm-card,.game-card) :is(input,select,textarea){background:#f7f1e2;color:#1e2a22}
-html[data-theme="accent"] .subhead-callout,html[data-theme="accent"] .blk-callout{background:#102058!important;color:#f4f7ff!important;border:3px solid #f4f7ff!important;box-shadow:inset 0 0 0 2px #081028}
-html[data-theme="accent"] #map-pop{background:#102058;color:#f4f7ff;border:4px solid #f4f7ff;box-shadow:inset 0 0 0 3px #081028}
-html[data-theme="accent"] #map-pop-close,html[data-theme="accent"] #map-pop-pin{color:#f4f7ff}
-html[data-theme="accent"] #map-pop-pin[aria-pressed="true"]{background:#2f6a45;color:#f7f1e2}
-html[data-theme="accent"] #map-pop[data-pin="1"] .map-pop-bar{background:#1a3a28;color:#f4f7ff}
-html[data-theme="accent"] .map-seg-tabs{background:#f3ead4}
-html[data-theme="accent"] .map-seg-tabs button{background:#fffaf0;color:#1e2a22;border:1px solid #c4b48a}
-html[data-theme="accent"] .map-seg-tabs button.on{background:#2f6a45;color:#f7f1e2;border-color:#24563a}
-html[data-theme="accent"] #map-seg-prev,html[data-theme="accent"] #map-seg-next,html[data-theme="accent"] #map-expand,html[data-theme="accent"] #map-replace,html[data-theme="accent"] #map-revert{background:#2f6a45;color:#f7f1e2}
-html[data-theme="accent"] #card-edit-bar,#text-edit-bar{background:#fbf6ea;color:#1e2a22;border-top:3px solid #c9a227}
-html[data-theme="accent"] #card-edit-bar button,#text-edit-bar button{background:#2f6a45;color:#f7f1e2;border-color:#24563a}
-html[data-theme="accent"] .sw-update,html[data-theme="accent"] .bundle-update{background:#fffaf0;color:#1e2a22;border:1px solid #c9a227}
-html[data-theme="accent"] .sw-update button,html[data-theme="accent"] .bundle-update button{background:#e9c783;color:#1e2a22}
-html[data-theme="accent"] .bundle-update button.ghost{background:transparent;color:#24563a;border-color:#5e6f4e}
-html[data-theme="accent"] footer{position:relative;min-height:96px;padding-bottom:78px;color:#24563a;background:url("theme/zelda/hills.svg") center bottom / 100% 78px no-repeat}
+html[data-theme="accent"] .tag:is(.tone-story,.tone-request,.tone-trophy,.tone-item,.tone-battle)::before{image-rendering:var(--z-render)}
+html[data-theme="accent"] .tag.tone-story::before{background-image:var(--z-compass)}
+html[data-theme="accent"] .tag.tone-request::before{background-image:var(--z-bottle)}
+html[data-theme="accent"] .tag.tone-trophy::before{background-image:var(--z-big-key)}
+html[data-theme="accent"] .tag.tone-item::before{background-image:var(--z-rupee-green)}
+html[data-theme="accent"] .tag.tone-battle::before{background-image:var(--z-sword)}
+html[data-theme="accent"] .tag.tone-deadline::before,html[data-theme="accent"] .tag.tone-missable::before,html[data-theme="accent"] .route-safety-key .red::before,html[data-theme="accent"] .deadline-note::before{content:"";display:inline-block;width:16px;height:16px;margin-right:4px;vertical-align:-3px;background:var(--z-heart) center / 16px 16px no-repeat;image-rendering:var(--z-render)}
+html[data-theme="accent"] :is(#guide-search-results,.search-hit,#card-edit-dialog form,#text-edit-dialog,#tag-manager form,#template-list,#icon-picker){background:var(--bg2);color:var(--fg);border-color:var(--gold)}
+html[data-theme="accent"] :is(.howto-card,.confirm-card,.game-card){background:var(--z-dialog);color:var(--z-dialog-ink);border:var(--z-dialog-border);border-radius:var(--z-dialog-radius);box-shadow:var(--z-dialog-shadow);--fg:var(--z-dialog-ink);--fg2:var(--z-dialog-muted);--fg3:var(--z-dialog-dim);--accent:var(--z-dialog-gold);--bg:var(--z-dialog-paper);--bg2:var(--z-dialog-paper);--bg3:var(--z-dialog-paper2);--line:var(--z-dialog-line)}
+html[data-theme="accent"] :is(.howto-card,.confirm-card,.game-card) :is(a,button.linkish){color:var(--z-dialog-gold)}
+html[data-theme="accent"] :is(.howto-card,.confirm-card,.game-card) .ghost{color:var(--z-dialog-soft);border-color:var(--z-dialog-soft);background:transparent}
+html[data-theme="accent"] :is(.howto-card,.confirm-card,.game-card) :is(input,select,textarea){background:var(--z-dialog-paper);color:#1e2a22}
+html[data-theme="accent"] .subhead-callout,html[data-theme="accent"] .blk-callout{background:var(--z-dialog)!important;color:var(--z-dialog-ink)!important;border:3px solid var(--z-dialog-ink)!important;box-shadow:inset 0 0 0 2px var(--z-dialog-inset)}
+html[data-theme="accent"] #map-pop{background:var(--z-dialog);color:var(--z-dialog-ink);border:var(--z-dialog-border);box-shadow:inset 0 0 0 3px var(--z-dialog-inset)}
+html[data-theme="accent"] #map-pop-close,html[data-theme="accent"] #map-pop-pin{color:var(--z-dialog-ink)}
+html[data-theme="accent"] #map-pop-pin[aria-pressed="true"]{background:var(--accent2);color:var(--z-on-fill)}
+html[data-theme="accent"] #map-pop[data-pin="1"] .map-pop-bar{background:var(--z-mapbar);color:var(--z-dialog-ink)}
+html[data-theme="accent"] .map-seg-tabs{background:var(--z-segtab)}
+html[data-theme="accent"] .map-seg-tabs button{background:var(--bg2);color:var(--fg);border:1px solid var(--line)}
+html[data-theme="accent"] .map-seg-tabs button.on{background:var(--accent2);color:var(--z-on-fill);border-color:var(--z-deep)}
+html[data-theme="accent"] #map-seg-prev,html[data-theme="accent"] #map-seg-next,html[data-theme="accent"] #map-expand,html[data-theme="accent"] #map-replace,html[data-theme="accent"] #map-revert{background:var(--accent2);color:var(--z-on-fill)}
+html[data-theme="accent"] #card-edit-bar,#text-edit-bar{background:var(--nav);color:var(--fg);border-top:var(--z-tab-line)}
+html[data-theme="accent"] #card-edit-bar button,#text-edit-bar button{background:var(--accent2);color:var(--z-on-fill);border-color:var(--z-deep)}
+html[data-theme="accent"] .sw-update,html[data-theme="accent"] .bundle-update{background:var(--bg2);color:var(--fg);border:var(--z-frame)}
+html[data-theme="accent"] .sw-update button,html[data-theme="accent"] .bundle-update button{background:var(--honey);color:var(--fg)}
+html[data-theme="accent"] .bundle-update button.ghost{background:transparent;color:var(--z-deep);border-color:var(--z-olive)}
+html[data-theme="accent"] footer{position:relative;min-height:96px;padding-bottom:78px;color:var(--z-deep);background:var(--z-hills) center bottom / 100% 78px no-repeat}
+html[data-theme="accent"] :is(.howto-open,.theme-control select,.global-search input,.ghost){border-radius:var(--z-control-radius)}
+html[data-theme="accent"] :is(.bar,.bar i){border-radius:var(--z-bar-radius)}
+html[data-theme="accent"][data-zelda="nes"] .blk-box.is-light-box,html[data-theme="accent"][data-zelda="zelda2"] .blk-box.is-light-box{color:#142010}
+html[data-theme="accent"][data-zelda="nes"] .blk-box.is-light-box :is(a,button.linkish),html[data-theme="accent"][data-zelda="zelda2"] .blk-box.is-light-box :is(a,button.linkish){color:#0c3a78}
+html[data-theme="accent"][data-zelda="nes"]{color-scheme:dark;--bg:#0c140c;--bg2:#000;--bg3:#142814;--line:#3cbc3c;--fg:#fcfcfc;--fg2:#d8f8a8;--fg3:#80d010;--nav:#000;--nav2:#081408;--navline:#3cbc3c;--accent:#f8d800;--accent2:#3cbc3c;--focus:#f8d800;--ink:#fcfcfc;--paper:#000;--stone:#142814;--gold:#f8d800;--honey:#f8d800;--red:#d82800;--redbg:#2a0c0c;--redline:#d82800;--amber:#f8d800;--amberbg:#2a2200;--pink:#d82800;--pinkbg:#2a0c0c;--green:#80d010;--greenbg:#0c240c;--purple:#2038ec;--purplebg:#080828;--cyan:#80d010;--cyanbg:#d8f8a8;--z-track:.04em;--z-render:pixelated;--z-radius:0;--z-card-radius:0;--z-chip-radius:0;--z-control-radius:0;--z-bar-radius:0;--z-dialog-radius:0;--z-border-w:3px;--z-ch-bar:6px;--z-shadow:none;--z-frame:4px solid #3cbc3c;--z-tab-line:4px solid #f8d800;--z-fade:#143008;--z-grassbg:#0c2408;--z-deep:#80d010;--z-deeper:#081808;--z-olive:#3cbc3c;--z-num:#000;--z-list:#f8d800;--z-callout:#f8d800;--z-trophy-ink:#000;--z-red-deep:#a81800;--z-on-fill:#000;--z-badge-ink:#000;--z-dialog:#000;--z-dialog-ink:#fcfcfc;--z-dialog-muted:#d8f8a8;--z-dialog-dim:#80d010;--z-dialog-gold:#f8d800;--z-dialog-soft:#f8d800;--z-dialog-paper:#fcfcfc;--z-dialog-paper2:#d8f8a8;--z-dialog-line:#3cbc3c;--z-dialog-inset:#000;--z-dialog-border:4px solid #fcfcfc;--z-dialog-shadow:inset 0 0 0 4px #000,0 0 0 4px #fcfcfc;--z-mapbar:#081808;--z-segtab:#081408;--z-font:"WenQuanYi Micro Hei Mono","Noto Sans Mono CJK JP","Courier New",ui-monospace,monospace;--z-body:"WenQuanYi Micro Hei Mono","Noto Sans Mono CJK JP","Courier New",ui-monospace,monospace;--z-parchment:url("theme/zelda-nes/parchment.svg");--z-grass:url("theme/zelda-nes/grass.svg");--z-hills:url("theme/zelda-nes/hills.svg");--z-triforce:url("theme/zelda-nes/triforce.svg");--z-link:url("theme/zelda-nes/link.svg");--z-link-walk:url("theme/zelda-nes/link-walk.svg");--z-hud:url("theme/zelda-nes/hud.svg");--z-heart:url("theme/zelda-nes/heart.svg");--z-heart-container:url("theme/zelda-nes/heart-container.svg");--z-rupee-green:url("theme/zelda-nes/rupee-green.svg");--z-rupee-blue:url("theme/zelda-nes/rupee-blue.svg");--z-rupee-red:url("theme/zelda-nes/rupee-red.svg");--z-sword:url("theme/zelda-nes/sword.svg");--z-shield:url("theme/zelda-nes/shield.svg");--z-bow:url("theme/zelda-nes/bow.svg");--z-bomb:url("theme/zelda-nes/bomb.svg");--z-lamp:url("theme/zelda-nes/lamp.svg");--z-bottle:url("theme/zelda-nes/bottle.svg");--z-key:url("theme/zelda-nes/key.svg");--z-big-key:url("theme/zelda-nes/big-key.svg");--z-map:url("theme/zelda-nes/map.svg");--z-compass:url("theme/zelda-nes/compass.svg");--z-flourish:url("theme/zelda-nes/flourish.svg")}
+html[data-theme="accent"][data-zelda="zelda2"]{color-scheme:dark;--bg:#102868;--bg2:#0c1848;--bg3:#183878;--line:#68b0f8;--fg:#f8f4e8;--fg2:#f8d8a8;--fg3:#f8b060;--nav:#081028;--nav2:#102050;--navline:#68b0f8;--accent:#f87820;--accent2:#f8d848;--focus:#f8d848;--ink:#f8f4e8;--paper:#0c1848;--stone:#183878;--gold:#f8d848;--honey:#f8b060;--red:#e02020;--redbg:#3a1020;--redline:#e02020;--amber:#f8d848;--amberbg:#3a2810;--pink:#f87820;--pinkbg:#3a1020;--green:#48c048;--greenbg:#103020;--purple:#68b0f8;--purplebg:#101838;--cyan:#f8d8a8;--cyanbg:#d6e8ff;--z-track:.03em;--z-render:pixelated;--z-radius:0;--z-card-radius:0;--z-chip-radius:0;--z-control-radius:0;--z-bar-radius:0;--z-dialog-radius:0;--z-border-w:3px;--z-ch-bar:6px;--z-shadow:none;--z-frame:4px solid #68b0f8;--z-tab-line:4px solid #f87820;--z-fade:#68b0f8;--z-grassbg:#184888;--z-deep:#f8d848;--z-deeper:#f87820;--z-olive:#f87820;--z-num:#081028;--z-list:#f8d848;--z-callout:#f8d848;--z-trophy-ink:#1a1008;--z-red-deep:#a01018;--z-on-fill:#1a1008;--z-badge-ink:#1a1008;--z-dialog:#081028;--z-dialog-ink:#f8f4e8;--z-dialog-muted:#f8d8a8;--z-dialog-dim:#68b0f8;--z-dialog-gold:#f8d848;--z-dialog-soft:#f8d848;--z-dialog-paper:#f8f4e8;--z-dialog-paper2:#f8d8a8;--z-dialog-line:#f87820;--z-dialog-inset:#081028;--z-dialog-border:4px solid #f8d848;--z-dialog-shadow:inset 0 0 0 4px #081028,0 0 0 4px #f87820;--z-mapbar:#102050;--z-segtab:#102050;--z-font:"WenQuanYi Micro Hei","Hiragino Sans","Yu Gothic","Segoe UI",sans-serif;--z-body:"WenQuanYi Micro Hei","Hiragino Sans","Yu Gothic","Segoe UI",sans-serif;--z-parchment:url("theme/zelda-2/parchment.svg");--z-grass:url("theme/zelda-2/grass.svg");--z-hills:url("theme/zelda-2/hills.svg");--z-triforce:url("theme/zelda-2/triforce.svg");--z-link:url("theme/zelda-2/link.svg");--z-link-walk:url("theme/zelda-2/link-walk.svg");--z-hud:url("theme/zelda-2/hud.svg");--z-heart:url("theme/zelda-2/heart.svg");--z-heart-container:url("theme/zelda-2/heart-container.svg");--z-rupee-green:url("theme/zelda-2/rupee-green.svg");--z-rupee-blue:url("theme/zelda-2/rupee-blue.svg");--z-rupee-red:url("theme/zelda-2/rupee-red.svg");--z-sword:url("theme/zelda-2/sword.svg");--z-shield:url("theme/zelda-2/shield.svg");--z-bow:url("theme/zelda-2/bow.svg");--z-bomb:url("theme/zelda-2/bomb.svg");--z-lamp:url("theme/zelda-2/lamp.svg");--z-bottle:url("theme/zelda-2/bottle.svg");--z-key:url("theme/zelda-2/key.svg");--z-big-key:url("theme/zelda-2/big-key.svg");--z-map:url("theme/zelda-2/map.svg");--z-compass:url("theme/zelda-2/compass.svg");--z-flourish:url("theme/zelda-2/flourish.svg")}
+html[data-theme="accent"][data-zelda="awakening"]{color-scheme:light;--bg:#f7efe8;--bg2:#fffaf6;--bg3:#f6e0dc;--line:#e7b7b2;--fg:#5c4550;--fg2:#8a6670;--fg3:#a88890;--nav:#fff6f2;--nav2:#fffaf6;--navline:#e7b7b2;--accent:#d4788a;--accent2:#6aaa78;--focus:#e09aa4;--ink:#5c4550;--paper:#fffaf6;--stone:#f6e0dc;--gold:#e7b56a;--honey:#f8e3b0;--red:#d46878;--redbg:#fde8ea;--redline:#f0b0b8;--amber:#a87830;--amberbg:#f8e7c4;--pink:#c06078;--pinkbg:#fde8ee;--green:#5a9870;--greenbg:#e7f6e4;--purple:#8a6a98;--purplebg:#f6eef8;--cyan:#7a98a0;--cyanbg:#e7f4ea;--z-track:.01em;--z-render:auto;--z-radius:18px;--z-card-radius:16px;--z-chip-radius:999px;--z-control-radius:14px;--z-bar-radius:99px;--z-dialog-radius:20px;--z-border-w:2px;--z-ch-bar:8px;--z-shadow:0 14px 32px rgba(160,110,120,.14);--z-frame:3px solid #f0c8c0;--z-tab-line:4px solid #e7b56a;--z-fade:#f8d0d4;--z-grassbg:#e7f6df;--z-deep:#6aaa78;--z-deeper:#5a9870;--z-olive:#e7b7b2;--z-num:#5c4550;--z-list:#a87830;--z-callout:#5c4550;--z-trophy-ink:#5c4030;--z-red-deep:#b85060;--z-on-fill:#fffaf6;--z-badge-ink:#fffaf6;--z-dialog:#fff6f2;--z-dialog-ink:#5c4550;--z-dialog-muted:#8a6670;--z-dialog-dim:#a88890;--z-dialog-gold:#d4788a;--z-dialog-soft:#d4788a;--z-dialog-paper:#fffaf6;--z-dialog-paper2:#f6e0dc;--z-dialog-line:#e7b7b2;--z-dialog-inset:#f8e3b0;--z-dialog-border:3px solid #f0c8c0;--z-dialog-shadow:0 16px 36px rgba(180,120,130,.16);--z-mapbar:#f8e3b0;--z-segtab:#fff1ea;--z-font:"Hiragino Maru Gothic ProN","Yu Gothic","WenQuanYi Micro Hei","Segoe UI",sans-serif;--z-body:"Hiragino Maru Gothic ProN","Yu Gothic","WenQuanYi Micro Hei","Segoe UI",sans-serif;--z-parchment:url("theme/zelda-awakening/parchment.svg");--z-grass:url("theme/zelda-awakening/grass.svg");--z-hills:url("theme/zelda-awakening/hills.svg");--z-triforce:url("theme/zelda-awakening/triforce.svg");--z-link:url("theme/zelda-awakening/link.svg");--z-link-walk:url("theme/zelda-awakening/link-walk.svg");--z-hud:url("theme/zelda-awakening/hud.svg");--z-heart:url("theme/zelda-awakening/heart.svg");--z-heart-container:url("theme/zelda-awakening/heart-container.svg");--z-rupee-green:url("theme/zelda-awakening/rupee-green.svg");--z-rupee-blue:url("theme/zelda-awakening/rupee-blue.svg");--z-rupee-red:url("theme/zelda-awakening/rupee-red.svg");--z-sword:url("theme/zelda-awakening/sword.svg");--z-shield:url("theme/zelda-awakening/shield.svg");--z-bow:url("theme/zelda-awakening/bow.svg");--z-bomb:url("theme/zelda-awakening/bomb.svg");--z-lamp:url("theme/zelda-awakening/lamp.svg");--z-bottle:url("theme/zelda-awakening/bottle.svg");--z-key:url("theme/zelda-awakening/key.svg");--z-big-key:url("theme/zelda-awakening/big-key.svg");--z-map:url("theme/zelda-awakening/map.svg");--z-compass:url("theme/zelda-awakening/compass.svg");--z-flourish:url("theme/zelda-awakening/flourish.svg")}
 @media(max-width:720px){
   html[data-theme="accent"] .panel{padding:10px 10px 16px}
   html[data-theme="accent"] h1::before,html[data-theme="accent"] h1::after{width:24px;height:24px;background-size:24px 24px}
@@ -798,29 +869,30 @@ body:has(#sw-update:not([hidden])) .bundle-update{top:76px}
 <footer>
   <p>進行はこのブラウザだけに残ります。別の端末へは「進行を書き出す」で移します。GitHub には送られません。</p>
 </footer>
-<script src="data/game.js?v=game-guide-studio-v31"></script>
-<script src="data/route.js?v=game-guide-studio-v31"></script>
-<script src="data/catalogs.js?v=game-guide-studio-v31"></script>
-<script src="data/maps.js?v=game-guide-studio-v31"></script>
-<script src="data/templates.js?v=game-guide-studio-v31"></script>
-<script src="data/settings.js?v=game-guide-studio-v31"></script>
-<script src="data/images.js?v=game-guide-studio-v31"></script>
-<script src="data/enemies.js?v=game-guide-studio-v31"></script>
-<script src="data/presets.js?v=game-guide-studio-v31"></script>
-<script src="data/zelda2.js?v=game-guide-studio-v31"></script>
-<script src="data/zelda2video.js?v=game-guide-studio-v31"></script>
-<script src="projects.js?v=game-guide-studio-v31"></script>
+<script src="data/game.js?v=game-guide-studio-v32"></script>
+<script src="data/route.js?v=game-guide-studio-v32"></script>
+<script src="data/catalogs.js?v=game-guide-studio-v32"></script>
+<script src="data/maps.js?v=game-guide-studio-v32"></script>
+<script src="data/templates.js?v=game-guide-studio-v32"></script>
+<script src="data/settings.js?v=game-guide-studio-v32"></script>
+<script src="data/images.js?v=game-guide-studio-v32"></script>
+<script src="data/enemies.js?v=game-guide-studio-v32"></script>
+<script src="data/presets.js?v=game-guide-studio-v32"></script>
+<script src="data/zelda2.js?v=game-guide-studio-v32"></script>
+<script src="data/zelda2video.js?v=game-guide-studio-v32"></script>
+<script src="projects.js?v=game-guide-studio-v32"></script>
 <script>GuideProjects.boot();</script>
-<script src="zip-store.js?v=game-guide-studio-v31"></script>
-<script src="progress.js?v=game-guide-studio-v31"></script>
-<script src="image-library.js?v=game-guide-studio-v31"></script>
+<script src="zip-store.js?v=game-guide-studio-v32"></script>
+<script src="progress.js?v=game-guide-studio-v32"></script>
+<script src="image-library.js?v=game-guide-studio-v32"></script>
 <script>
 window.GGS_LAZY = {
-  edit: "edit-mode.js?v=game-guide-studio-v31",
-  cards: "card-edit.js?v=game-guide-studio-v31"
+  edit: "edit-mode.js?v=game-guide-studio-v32",
+  cards: "card-edit.js?v=game-guide-studio-v32"
 };
 </script>
-<script src="app.js?v=game-guide-studio-v31"></script>
-<script src="studio.js?v=game-guide-studio-v31"></script>
+<script src="theme-zelda.js?v=game-guide-studio-v32"></script>
+<script src="app.js?v=game-guide-studio-v32"></script>
+<script src="studio.js?v=game-guide-studio-v32"></script>
 </body>
 </html>

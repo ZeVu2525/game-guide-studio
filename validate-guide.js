@@ -39,7 +39,7 @@ function validateGuide(guide) {
   Object.keys(GAME.storage).forEach(key => {
     if (String(GAME.storage[key]).indexOf("ff7r") >= 0) fail("保存キーに ff7r が残っている: " + key);
   });
-  if (GAME.cache !== "game-guide-studio-v31") fail("キャッシュ名が game-guide-studio-v31 ではない");
+  if (GAME.cache !== "game-guide-studio-v32") fail("キャッシュ名が game-guide-studio-v32 ではない");
   if (!Array.isArray(GAME.enemyFields) || GAME.enemyFields.length < 3) fail("エネミー項目が足りない");
   if (!Array.isArray(GAME.enemyKinds) || GAME.enemyKinds.length < 2) fail("エネミーの種類が足りない");
   if (!guide.GuidePresets || guide.GuidePresets.list().length < 4) fail("ゲームの型が足りない");
@@ -210,6 +210,22 @@ function validateZelda(guide, fail) {
   if (!videoSrc.includes("ZELDA2_VIDEO_PACK")) fail("動画ルートの公開名がない");
   if (!html.includes("data/zelda2video.js")) fail("画面が動画ルートを読んでいない");
   if (!guide.GAME.cacheFiles.includes("./data/zelda2video.js")) fail("キャッシュに動画ルートがない");
+  const themeNames = fs.readdirSync(path.join(root, "theme/zelda")).filter(name => name.endsWith(".svg")).sort();
+  ["zelda-nes", "zelda-2", "zelda-awakening"].forEach(dir => {
+    const names = fs.readdirSync(path.join(root, "theme", dir)).filter(name => name.endsWith(".svg")).sort();
+    if (names.join("\n") !== themeNames.join("\n")) fail("theme/" + dir + " のファイル名が theme/zelda と違う");
+    if (!fs.existsSync(path.join(root, "theme", dir, "README.md"))) fail("theme/" + dir + " の README がない");
+  });
+  if (!html.includes("theme-zelda.js") || !html.includes('data-zelda="nes"') || !html.includes('data-zelda="zelda2"') || !html.includes('data-zelda="awakening"')) {
+    fail("作品ごとのゼルダの見た目が画面にない");
+  }
+  const appSrc = fs.readFileSync(path.join(root, "app.js"), "utf8");
+  const swSrc = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  if (!appSrc.includes("GuideZeldaTheme.resolve") || !appSrc.includes("canonicalThemeId")) fail("保存した表示テーマを作品に合わせていない");
+  if (!swSrc.includes("./theme-zelda.js") || !swSrc.includes("./theme/zelda-nes/link.svg") || !swSrc.includes("./theme/zelda-awakening/hills.svg")) {
+    fail("作品の絵がキャッシュにない");
+  }
+  if (guide.GAME.themes.find(theme => theme.id === "accent").label !== "ゼルダの伝説") fail("表示名がゼルダの伝説ではない");
 }
 
 function main() {
