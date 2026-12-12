@@ -45,7 +45,7 @@
 | `theme/zelda-nes/` | 初代ゼルダの伝説の絵 |
 | `theme/zelda-2/` | リンクの冒険の絵 |
 | `theme/zelda-awakening/` | 夢をみる島の絵 |
-| `sw.js` | オフライン用キャッシュ（`game-guide-studio-v32`） |
+| `sw.js` | オフライン用キャッシュ（`game-guide-studio-v33`） |
 
 保存キーは `ggs-` で始まり、ゲームごとに分かれます。見本は `ggs-sample-` です。
 

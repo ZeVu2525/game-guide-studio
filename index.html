@@ -115,6 +115,29 @@ html[data-theme="accent"]{
   --z-map:url("theme/zelda/map.svg");
   --z-compass:url("theme/zelda/compass.svg");
   --z-flourish:url("theme/zelda/flourish.svg");
+  --z-link-ready:url("theme/zelda/link-ready.svg");
+  --z-link-guard:url("theme/zelda/link-guard.svg");
+  --z-npc-fairy:url("theme/zelda/npc-fairy.svg");
+  --z-npc-elder:url("theme/zelda/npc-elder.svg");
+  --z-npc-shop:url("theme/zelda/npc-shop.svg");
+  --z-boomerang:url("theme/zelda/boomerang.svg");
+  --z-enemy-small:url("theme/zelda/enemy-small.svg");
+  --z-enemy-ranged:url("theme/zelda/enemy-ranged.svg");
+  --z-enemy-soldier:url("theme/zelda/enemy-soldier.svg");
+  --z-enemy-flying:url("theme/zelda/enemy-flying.svg");
+  --z-boss:url("theme/zelda/boss.svg");
+  --z-boss-final:url("theme/zelda/boss-final.svg");
+  --z-heart-half:url("theme/zelda/heart-half.svg");
+  --z-heart-empty:url("theme/zelda/heart-empty.svg");
+  --z-emblem:url("theme/zelda/emblem.svg");
+  --z-icon-arms:url("theme/zelda/icon-arms.svg");
+  --z-icon-medal:url("theme/zelda/icon-medal.svg");
+  --z-icon-path:url("theme/zelda/icon-path.svg");
+  --z-icon-pouch:url("theme/zelda/icon-pouch.svg");
+  --z-icon-scroll:url("theme/zelda/icon-scroll.svg");
+  --z-logo:url("theme/zelda/logo.svg");
+  --z-dungeon:url("theme/zelda/dungeon.svg");
+  --z-vine:url("theme/zelda/vine.svg");
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -644,7 +667,7 @@ html[data-theme="accent"] .dash.ok .big2::before,html[data-theme="accent"] .dash
 html[data-theme="accent"] .dash.ok{background:var(--greenbg);border-bottom-color:var(--accent2)}
 html[data-theme="accent"] .dash.danger{background:var(--redbg);border-bottom-color:var(--red)}
 html[data-theme="accent"] .lookup-count::before{content:"";display:inline-block;width:16px;height:16px;margin-right:4px;vertical-align:-3px;background:var(--z-rupee-green) center / 16px 16px no-repeat;image-rendering:var(--z-render)}
-html[data-theme="accent"] #p-items::before{content:"";display:block;height:32px;margin:0 0 10px;background:var(--z-bow) 0 center / 32px 32px no-repeat,var(--z-bomb) 40px center / 32px 32px no-repeat,var(--z-shield) 80px center / 32px 32px no-repeat,var(--z-key) 120px center / 32px 32px no-repeat,var(--z-rupee-red) 160px center / 32px 32px no-repeat;image-rendering:var(--z-render)}
+html[data-theme="accent"] #p-items::before{content:"";display:block;height:32px;margin:0 0 10px;background:var(--z-bow) 0 center / 32px 32px no-repeat,var(--z-bomb) 40px center / 32px 32px no-repeat,var(--z-shield) 80px center / 32px 32px no-repeat,var(--z-key) 120px center / 32px 32px no-repeat,var(--z-rupee-red) 160px center / 32px 32px no-repeat,var(--z-boomerang) 200px center / contain no-repeat,var(--z-bottle) 240px center / contain no-repeat;image-rendering:var(--z-render)}
 html[data-theme="accent"] .tag.tone-optional::before{content:"";display:inline-block;width:16px;height:16px;margin-right:4px;vertical-align:-3px;background:var(--z-key) center / 16px 16px no-repeat;image-rendering:var(--z-render)}
 html[data-theme="accent"] .panel{margin:0 auto;padding:14px 14px 18px;border:var(--z-frame);border-radius:var(--z-radius);background:var(--bg2);color:var(--fg);box-shadow:var(--z-shadow)}
 html[data-theme="accent"] :is(h2,h3,.cht,.it-title,.subch-name,.blk-list-head){font-family:var(--z-font);letter-spacing:.01em}
@@ -696,16 +719,79 @@ html[data-theme="accent"] .bundle-update button.ghost{background:transparent;col
 html[data-theme="accent"] footer{position:relative;min-height:96px;padding-bottom:78px;color:var(--z-deep);background:var(--z-hills) center bottom / 100% 78px no-repeat}
 html[data-theme="accent"] :is(.howto-open,.theme-control select,.global-search input,.ghost){border-radius:var(--z-control-radius)}
 html[data-theme="accent"] :is(.bar,.bar i){border-radius:var(--z-bar-radius)}
+
+.zelda-cast{display:none}
+html[data-theme="accent"] .zelda-cast{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;max-width:var(--shell);margin:0 auto;padding:8px 12px 22px;background-color:color-mix(in srgb,var(--bg2) 86%,transparent);background-image:var(--z-dungeon);background-size:32px 32px;image-rendering:var(--z-render);pointer-events:none}
+html[data-theme="accent"] .zelda-cast i{width:32px;height:32px;background:center / contain no-repeat;image-rendering:var(--z-render)}
+html[data-theme="accent"] .zelda-cast::after{content:"";flex-basis:100%;height:18px;background:var(--z-vine) center / contain no-repeat;image-rendering:var(--z-render)}
+html[data-theme="accent"] header::after{content:"";display:block;height:64px;margin:8px 16px 0;background:var(--z-logo) center / contain no-repeat;image-rendering:var(--z-render);pointer-events:none}
+html[data-theme="accent"][data-zelda="nes"] .tone-story{color:#081808;background:#d8f8a8;border-color:#081808}
+html[data-theme="accent"][data-zelda="zelda2"] .tone-story{color:#102050;background:#d6e8ff;border-color:#102050}
+html[data-theme="accent"] .dash::after{content:"";width:32px;height:32px;margin-left:auto;background:var(--z-link-ready) center / contain no-repeat;image-rendering:var(--z-render);flex:0 0 32px}
+html[data-theme="accent"] .empty-chapter{display:flex;align-items:center;gap:10px}
+html[data-theme="accent"] .empty-chapter::before{content:"";width:72px;height:36px;flex:0 0 72px;background:var(--z-link-guard) left center / contain no-repeat,var(--z-npc-elder) right center / contain no-repeat;image-rendering:var(--z-render)}
+html[data-theme="accent"] .blk-box{position:relative}
+html[data-theme="accent"] .blk-box::before{content:"";float:left;width:32px;height:32px;margin:0 8px 4px 0;background:var(--z-npc-fairy) center / contain no-repeat;image-rendering:var(--z-render)}
+html[data-theme="accent"] .cht::before{content:"";display:inline-block;width:18px;height:18px;margin-right:6px;vertical-align:-3px;background:var(--z-sword) center / contain no-repeat;image-rendering:var(--z-render)}
+html[data-theme="accent"] .chh::after{content:"";width:22px;height:22px;margin-left:8px;flex:0 0 22px;background:var(--z-boss) center / contain no-repeat;image-rendering:var(--z-render)}
+html[data-theme="accent"] .subch-name::before{content:"";display:inline-block;width:16px;height:16px;margin-right:4px;vertical-align:-3px;background:var(--z-enemy-soldier) center / contain no-repeat;image-rendering:var(--z-render)}
+html[data-theme="accent"] footer::before,html[data-theme="accent"] footer::after{content:"";position:absolute;bottom:10px;width:36px;height:36px;background:center / contain no-repeat;image-rendering:var(--z-render);pointer-events:none}
+html[data-theme="accent"] footer::before{left:12px;background-image:var(--z-npc-shop)}
+html[data-theme="accent"] footer::after{right:12px;background-image:var(--z-enemy-flying)}
+html[data-theme="accent"] #p-enemies{background-image:var(--z-dungeon);background-size:48px 48px;image-rendering:var(--z-render)}
+html[data-theme="accent"] .zelda-cast i[data-slot="link"]{background-image:var(--z-link)}
+html[data-theme="accent"] .zelda-cast i[data-slot="link-walk"]{background-image:var(--z-link-walk)}
+html[data-theme="accent"] .zelda-cast i[data-slot="link-ready"]{background-image:var(--z-link-ready)}
+html[data-theme="accent"] .zelda-cast i[data-slot="link-guard"]{background-image:var(--z-link-guard)}
+html[data-theme="accent"] .zelda-cast i[data-slot="npc-fairy"]{background-image:var(--z-npc-fairy)}
+html[data-theme="accent"] .zelda-cast i[data-slot="npc-elder"]{background-image:var(--z-npc-elder)}
+html[data-theme="accent"] .zelda-cast i[data-slot="npc-shop"]{background-image:var(--z-npc-shop)}
+html[data-theme="accent"] .zelda-cast i[data-slot="triforce"]{background-image:var(--z-triforce)}
+html[data-theme="accent"] .zelda-cast i[data-slot="emblem"]{background-image:var(--z-emblem)}
+html[data-theme="accent"] .zelda-cast i[data-slot="sword"]{background-image:var(--z-sword)}
+html[data-theme="accent"] .zelda-cast i[data-slot="shield"]{background-image:var(--z-shield)}
+html[data-theme="accent"] .zelda-cast i[data-slot="bow"]{background-image:var(--z-bow)}
+html[data-theme="accent"] .zelda-cast i[data-slot="boomerang"]{background-image:var(--z-boomerang)}
+html[data-theme="accent"] .zelda-cast i[data-slot="bomb"]{background-image:var(--z-bomb)}
+html[data-theme="accent"] .zelda-cast i[data-slot="lamp"]{background-image:var(--z-lamp)}
+html[data-theme="accent"] .zelda-cast i[data-slot="bottle"]{background-image:var(--z-bottle)}
+html[data-theme="accent"] .zelda-cast i[data-slot="key"]{background-image:var(--z-key)}
+html[data-theme="accent"] .zelda-cast i[data-slot="big-key"]{background-image:var(--z-big-key)}
+html[data-theme="accent"] .zelda-cast i[data-slot="compass"]{background-image:var(--z-compass)}
+html[data-theme="accent"] .zelda-cast i[data-slot="map"]{background-image:var(--z-map)}
+html[data-theme="accent"] .zelda-cast i[data-slot="heart"]{background-image:var(--z-heart)}
+html[data-theme="accent"] .zelda-cast i[data-slot="heart-half"]{background-image:var(--z-heart-half)}
+html[data-theme="accent"] .zelda-cast i[data-slot="heart-empty"]{background-image:var(--z-heart-empty)}
+html[data-theme="accent"] .zelda-cast i[data-slot="heart-container"]{background-image:var(--z-heart-container)}
+html[data-theme="accent"] .zelda-cast i[data-slot="rupee-green"]{background-image:var(--z-rupee-green)}
+html[data-theme="accent"] .zelda-cast i[data-slot="rupee-blue"]{background-image:var(--z-rupee-blue)}
+html[data-theme="accent"] .zelda-cast i[data-slot="rupee-red"]{background-image:var(--z-rupee-red)}
+html[data-theme="accent"] .zelda-cast i[data-slot="enemy-small"]{background-image:var(--z-enemy-small)}
+html[data-theme="accent"] .zelda-cast i[data-slot="enemy-ranged"]{background-image:var(--z-enemy-ranged)}
+html[data-theme="accent"] .zelda-cast i[data-slot="enemy-soldier"]{background-image:var(--z-enemy-soldier)}
+html[data-theme="accent"] .zelda-cast i[data-slot="enemy-flying"]{background-image:var(--z-enemy-flying)}
+html[data-theme="accent"] .zelda-cast i[data-slot="boss"]{background-image:var(--z-boss)}
+html[data-theme="accent"] .zelda-cast i[data-slot="boss-final"]{background-image:var(--z-boss-final)}
+html[data-theme="accent"] .zelda-cast i[data-slot="icon-arms"]{background-image:var(--z-icon-arms)}
+html[data-theme="accent"] .zelda-cast i[data-slot="icon-medal"]{background-image:var(--z-icon-medal)}
+html[data-theme="accent"] .zelda-cast i[data-slot="icon-path"]{background-image:var(--z-icon-path)}
+html[data-theme="accent"] .zelda-cast i[data-slot="icon-pouch"]{background-image:var(--z-icon-pouch)}
+html[data-theme="accent"] .zelda-cast i[data-slot="icon-scroll"]{background-image:var(--z-icon-scroll)}
 html[data-theme="accent"][data-zelda="nes"] .blk-box.is-light-box,html[data-theme="accent"][data-zelda="zelda2"] .blk-box.is-light-box{color:#142010}
 html[data-theme="accent"][data-zelda="nes"] .blk-box.is-light-box :is(a,button.linkish),html[data-theme="accent"][data-zelda="zelda2"] .blk-box.is-light-box :is(a,button.linkish){color:#0c3a78}
 html[data-theme="accent"][data-zelda="nes"]{color-scheme:dark;--bg:#0c140c;--bg2:#000;--bg3:#142814;--line:#3cbc3c;--fg:#fcfcfc;--fg2:#d8f8a8;--fg3:#80d010;--nav:#000;--nav2:#081408;--navline:#3cbc3c;--accent:#f8d800;--accent2:#3cbc3c;--focus:#f8d800;--ink:#fcfcfc;--paper:#000;--stone:#142814;--gold:#f8d800;--honey:#f8d800;--red:#d82800;--redbg:#2a0c0c;--redline:#d82800;--amber:#f8d800;--amberbg:#2a2200;--pink:#d82800;--pinkbg:#2a0c0c;--green:#80d010;--greenbg:#0c240c;--purple:#2038ec;--purplebg:#080828;--cyan:#80d010;--cyanbg:#d8f8a8;--z-track:.04em;--z-render:pixelated;--z-radius:0;--z-card-radius:0;--z-chip-radius:0;--z-control-radius:0;--z-bar-radius:0;--z-dialog-radius:0;--z-border-w:3px;--z-ch-bar:6px;--z-shadow:none;--z-frame:4px solid #3cbc3c;--z-tab-line:4px solid #f8d800;--z-fade:#143008;--z-grassbg:#0c2408;--z-deep:#80d010;--z-deeper:#081808;--z-olive:#3cbc3c;--z-num:#000;--z-list:#f8d800;--z-callout:#f8d800;--z-trophy-ink:#000;--z-red-deep:#a81800;--z-on-fill:#000;--z-badge-ink:#000;--z-dialog:#000;--z-dialog-ink:#fcfcfc;--z-dialog-muted:#d8f8a8;--z-dialog-dim:#80d010;--z-dialog-gold:#f8d800;--z-dialog-soft:#f8d800;--z-dialog-paper:#fcfcfc;--z-dialog-paper2:#d8f8a8;--z-dialog-line:#3cbc3c;--z-dialog-inset:#000;--z-dialog-border:4px solid #fcfcfc;--z-dialog-shadow:inset 0 0 0 4px #000,0 0 0 4px #fcfcfc;--z-mapbar:#081808;--z-segtab:#081408;--z-font:"WenQuanYi Micro Hei Mono","Noto Sans Mono CJK JP","Courier New",ui-monospace,monospace;--z-body:"WenQuanYi Micro Hei Mono","Noto Sans Mono CJK JP","Courier New",ui-monospace,monospace;--z-parchment:url("theme/zelda-nes/parchment.svg");--z-grass:url("theme/zelda-nes/grass.svg");--z-hills:url("theme/zelda-nes/hills.svg");--z-triforce:url("theme/zelda-nes/triforce.svg");--z-link:url("theme/zelda-nes/link.svg");--z-link-walk:url("theme/zelda-nes/link-walk.svg");--z-hud:url("theme/zelda-nes/hud.svg");--z-heart:url("theme/zelda-nes/heart.svg");--z-heart-container:url("theme/zelda-nes/heart-container.svg");--z-rupee-green:url("theme/zelda-nes/rupee-green.svg");--z-rupee-blue:url("theme/zelda-nes/rupee-blue.svg");--z-rupee-red:url("theme/zelda-nes/rupee-red.svg");--z-sword:url("theme/zelda-nes/sword.svg");--z-shield:url("theme/zelda-nes/shield.svg");--z-bow:url("theme/zelda-nes/bow.svg");--z-bomb:url("theme/zelda-nes/bomb.svg");--z-lamp:url("theme/zelda-nes/lamp.svg");--z-bottle:url("theme/zelda-nes/bottle.svg");--z-key:url("theme/zelda-nes/key.svg");--z-big-key:url("theme/zelda-nes/big-key.svg");--z-map:url("theme/zelda-nes/map.svg");--z-compass:url("theme/zelda-nes/compass.svg");--z-flourish:url("theme/zelda-nes/flourish.svg")}
+html[data-theme="accent"][data-zelda="nes"]{--z-link-ready:url("theme/zelda-nes/link-ready.svg");--z-link-guard:url("theme/zelda-nes/link-guard.svg");--z-npc-fairy:url("theme/zelda-nes/npc-fairy.svg");--z-npc-elder:url("theme/zelda-nes/npc-elder.svg");--z-npc-shop:url("theme/zelda-nes/npc-shop.svg");--z-boomerang:url("theme/zelda-nes/boomerang.svg");--z-enemy-small:url("theme/zelda-nes/enemy-small.svg");--z-enemy-ranged:url("theme/zelda-nes/enemy-ranged.svg");--z-enemy-soldier:url("theme/zelda-nes/enemy-soldier.svg");--z-enemy-flying:url("theme/zelda-nes/enemy-flying.svg");--z-boss:url("theme/zelda-nes/boss.svg");--z-boss-final:url("theme/zelda-nes/boss-final.svg");--z-heart-half:url("theme/zelda-nes/heart-half.svg");--z-heart-empty:url("theme/zelda-nes/heart-empty.svg");--z-emblem:url("theme/zelda-nes/emblem.svg");--z-icon-arms:url("theme/zelda-nes/icon-arms.svg");--z-icon-medal:url("theme/zelda-nes/icon-medal.svg");--z-icon-path:url("theme/zelda-nes/icon-path.svg");--z-icon-pouch:url("theme/zelda-nes/icon-pouch.svg");--z-icon-scroll:url("theme/zelda-nes/icon-scroll.svg");--z-logo:url("theme/zelda-nes/logo.svg");--z-dungeon:url("theme/zelda-nes/dungeon.svg");--z-vine:url("theme/zelda-nes/vine.svg");}
 html[data-theme="accent"][data-zelda="zelda2"]{color-scheme:dark;--bg:#102868;--bg2:#0c1848;--bg3:#183878;--line:#68b0f8;--fg:#f8f4e8;--fg2:#f8d8a8;--fg3:#f8b060;--nav:#081028;--nav2:#102050;--navline:#68b0f8;--accent:#f87820;--accent2:#f8d848;--focus:#f8d848;--ink:#f8f4e8;--paper:#0c1848;--stone:#183878;--gold:#f8d848;--honey:#f8b060;--red:#e02020;--redbg:#3a1020;--redline:#e02020;--amber:#f8d848;--amberbg:#3a2810;--pink:#f87820;--pinkbg:#3a1020;--green:#48c048;--greenbg:#103020;--purple:#68b0f8;--purplebg:#101838;--cyan:#f8d8a8;--cyanbg:#d6e8ff;--z-track:.03em;--z-render:pixelated;--z-radius:0;--z-card-radius:0;--z-chip-radius:0;--z-control-radius:0;--z-bar-radius:0;--z-dialog-radius:0;--z-border-w:3px;--z-ch-bar:6px;--z-shadow:none;--z-frame:4px solid #68b0f8;--z-tab-line:4px solid #f87820;--z-fade:#68b0f8;--z-grassbg:#184888;--z-deep:#f8d848;--z-deeper:#f87820;--z-olive:#f87820;--z-num:#081028;--z-list:#f8d848;--z-callout:#f8d848;--z-trophy-ink:#1a1008;--z-red-deep:#a01018;--z-on-fill:#1a1008;--z-badge-ink:#1a1008;--z-dialog:#081028;--z-dialog-ink:#f8f4e8;--z-dialog-muted:#f8d8a8;--z-dialog-dim:#68b0f8;--z-dialog-gold:#f8d848;--z-dialog-soft:#f8d848;--z-dialog-paper:#f8f4e8;--z-dialog-paper2:#f8d8a8;--z-dialog-line:#f87820;--z-dialog-inset:#081028;--z-dialog-border:4px solid #f8d848;--z-dialog-shadow:inset 0 0 0 4px #081028,0 0 0 4px #f87820;--z-mapbar:#102050;--z-segtab:#102050;--z-font:"WenQuanYi Micro Hei","Hiragino Sans","Yu Gothic","Segoe UI",sans-serif;--z-body:"WenQuanYi Micro Hei","Hiragino Sans","Yu Gothic","Segoe UI",sans-serif;--z-parchment:url("theme/zelda-2/parchment.svg");--z-grass:url("theme/zelda-2/grass.svg");--z-hills:url("theme/zelda-2/hills.svg");--z-triforce:url("theme/zelda-2/triforce.svg");--z-link:url("theme/zelda-2/link.svg");--z-link-walk:url("theme/zelda-2/link-walk.svg");--z-hud:url("theme/zelda-2/hud.svg");--z-heart:url("theme/zelda-2/heart.svg");--z-heart-container:url("theme/zelda-2/heart-container.svg");--z-rupee-green:url("theme/zelda-2/rupee-green.svg");--z-rupee-blue:url("theme/zelda-2/rupee-blue.svg");--z-rupee-red:url("theme/zelda-2/rupee-red.svg");--z-sword:url("theme/zelda-2/sword.svg");--z-shield:url("theme/zelda-2/shield.svg");--z-bow:url("theme/zelda-2/bow.svg");--z-bomb:url("theme/zelda-2/bomb.svg");--z-lamp:url("theme/zelda-2/lamp.svg");--z-bottle:url("theme/zelda-2/bottle.svg");--z-key:url("theme/zelda-2/key.svg");--z-big-key:url("theme/zelda-2/big-key.svg");--z-map:url("theme/zelda-2/map.svg");--z-compass:url("theme/zelda-2/compass.svg");--z-flourish:url("theme/zelda-2/flourish.svg")}
+html[data-theme="accent"][data-zelda="zelda2"]{--z-link-ready:url("theme/zelda-2/link-ready.svg");--z-link-guard:url("theme/zelda-2/link-guard.svg");--z-npc-fairy:url("theme/zelda-2/npc-fairy.svg");--z-npc-elder:url("theme/zelda-2/npc-elder.svg");--z-npc-shop:url("theme/zelda-2/npc-shop.svg");--z-boomerang:url("theme/zelda-2/boomerang.svg");--z-enemy-small:url("theme/zelda-2/enemy-small.svg");--z-enemy-ranged:url("theme/zelda-2/enemy-ranged.svg");--z-enemy-soldier:url("theme/zelda-2/enemy-soldier.svg");--z-enemy-flying:url("theme/zelda-2/enemy-flying.svg");--z-boss:url("theme/zelda-2/boss.svg");--z-boss-final:url("theme/zelda-2/boss-final.svg");--z-heart-half:url("theme/zelda-2/heart-half.svg");--z-heart-empty:url("theme/zelda-2/heart-empty.svg");--z-emblem:url("theme/zelda-2/emblem.svg");--z-icon-arms:url("theme/zelda-2/icon-arms.svg");--z-icon-medal:url("theme/zelda-2/icon-medal.svg");--z-icon-path:url("theme/zelda-2/icon-path.svg");--z-icon-pouch:url("theme/zelda-2/icon-pouch.svg");--z-icon-scroll:url("theme/zelda-2/icon-scroll.svg");--z-logo:url("theme/zelda-2/logo.svg");--z-dungeon:url("theme/zelda-2/dungeon.svg");--z-vine:url("theme/zelda-2/vine.svg");}
 html[data-theme="accent"][data-zelda="awakening"]{color-scheme:light;--bg:#f7efe8;--bg2:#fffaf6;--bg3:#f6e0dc;--line:#e7b7b2;--fg:#5c4550;--fg2:#8a6670;--fg3:#a88890;--nav:#fff6f2;--nav2:#fffaf6;--navline:#e7b7b2;--accent:#d4788a;--accent2:#6aaa78;--focus:#e09aa4;--ink:#5c4550;--paper:#fffaf6;--stone:#f6e0dc;--gold:#e7b56a;--honey:#f8e3b0;--red:#d46878;--redbg:#fde8ea;--redline:#f0b0b8;--amber:#a87830;--amberbg:#f8e7c4;--pink:#c06078;--pinkbg:#fde8ee;--green:#5a9870;--greenbg:#e7f6e4;--purple:#8a6a98;--purplebg:#f6eef8;--cyan:#7a98a0;--cyanbg:#e7f4ea;--z-track:.01em;--z-render:auto;--z-radius:18px;--z-card-radius:16px;--z-chip-radius:999px;--z-control-radius:14px;--z-bar-radius:99px;--z-dialog-radius:20px;--z-border-w:2px;--z-ch-bar:8px;--z-shadow:0 14px 32px rgba(160,110,120,.14);--z-frame:3px solid #f0c8c0;--z-tab-line:4px solid #e7b56a;--z-fade:#f8d0d4;--z-grassbg:#e7f6df;--z-deep:#6aaa78;--z-deeper:#5a9870;--z-olive:#e7b7b2;--z-num:#5c4550;--z-list:#a87830;--z-callout:#5c4550;--z-trophy-ink:#5c4030;--z-red-deep:#b85060;--z-on-fill:#fffaf6;--z-badge-ink:#fffaf6;--z-dialog:#fff6f2;--z-dialog-ink:#5c4550;--z-dialog-muted:#8a6670;--z-dialog-dim:#a88890;--z-dialog-gold:#d4788a;--z-dialog-soft:#d4788a;--z-dialog-paper:#fffaf6;--z-dialog-paper2:#f6e0dc;--z-dialog-line:#e7b7b2;--z-dialog-inset:#f8e3b0;--z-dialog-border:3px solid #f0c8c0;--z-dialog-shadow:0 16px 36px rgba(180,120,130,.16);--z-mapbar:#f8e3b0;--z-segtab:#fff1ea;--z-font:"Hiragino Maru Gothic ProN","Yu Gothic","WenQuanYi Micro Hei","Segoe UI",sans-serif;--z-body:"Hiragino Maru Gothic ProN","Yu Gothic","WenQuanYi Micro Hei","Segoe UI",sans-serif;--z-parchment:url("theme/zelda-awakening/parchment.svg");--z-grass:url("theme/zelda-awakening/grass.svg");--z-hills:url("theme/zelda-awakening/hills.svg");--z-triforce:url("theme/zelda-awakening/triforce.svg");--z-link:url("theme/zelda-awakening/link.svg");--z-link-walk:url("theme/zelda-awakening/link-walk.svg");--z-hud:url("theme/zelda-awakening/hud.svg");--z-heart:url("theme/zelda-awakening/heart.svg");--z-heart-container:url("theme/zelda-awakening/heart-container.svg");--z-rupee-green:url("theme/zelda-awakening/rupee-green.svg");--z-rupee-blue:url("theme/zelda-awakening/rupee-blue.svg");--z-rupee-red:url("theme/zelda-awakening/rupee-red.svg");--z-sword:url("theme/zelda-awakening/sword.svg");--z-shield:url("theme/zelda-awakening/shield.svg");--z-bow:url("theme/zelda-awakening/bow.svg");--z-bomb:url("theme/zelda-awakening/bomb.svg");--z-lamp:url("theme/zelda-awakening/lamp.svg");--z-bottle:url("theme/zelda-awakening/bottle.svg");--z-key:url("theme/zelda-awakening/key.svg");--z-big-key:url("theme/zelda-awakening/big-key.svg");--z-map:url("theme/zelda-awakening/map.svg");--z-compass:url("theme/zelda-awakening/compass.svg");--z-flourish:url("theme/zelda-awakening/flourish.svg")}
+html[data-theme="accent"][data-zelda="awakening"]{--z-link-ready:url("theme/zelda-awakening/link-ready.svg");--z-link-guard:url("theme/zelda-awakening/link-guard.svg");--z-npc-fairy:url("theme/zelda-awakening/npc-fairy.svg");--z-npc-elder:url("theme/zelda-awakening/npc-elder.svg");--z-npc-shop:url("theme/zelda-awakening/npc-shop.svg");--z-boomerang:url("theme/zelda-awakening/boomerang.svg");--z-enemy-small:url("theme/zelda-awakening/enemy-small.svg");--z-enemy-ranged:url("theme/zelda-awakening/enemy-ranged.svg");--z-enemy-soldier:url("theme/zelda-awakening/enemy-soldier.svg");--z-enemy-flying:url("theme/zelda-awakening/enemy-flying.svg");--z-boss:url("theme/zelda-awakening/boss.svg");--z-boss-final:url("theme/zelda-awakening/boss-final.svg");--z-heart-half:url("theme/zelda-awakening/heart-half.svg");--z-heart-empty:url("theme/zelda-awakening/heart-empty.svg");--z-emblem:url("theme/zelda-awakening/emblem.svg");--z-icon-arms:url("theme/zelda-awakening/icon-arms.svg");--z-icon-medal:url("theme/zelda-awakening/icon-medal.svg");--z-icon-path:url("theme/zelda-awakening/icon-path.svg");--z-icon-pouch:url("theme/zelda-awakening/icon-pouch.svg");--z-icon-scroll:url("theme/zelda-awakening/icon-scroll.svg");--z-logo:url("theme/zelda-awakening/logo.svg");--z-dungeon:url("theme/zelda-awakening/dungeon.svg");--z-vine:url("theme/zelda-awakening/vine.svg");}
 @media(max-width:720px){
   html[data-theme="accent"] .panel{padding:10px 10px 16px}
   html[data-theme="accent"] h1::before,html[data-theme="accent"] h1::after{width:24px;height:24px;background-size:24px 24px}
   html[data-theme="accent"] .header-status::before{display:none}
   html[data-theme="accent"] .tabs button::before{content:none!important}
+  html[data-theme="accent"] header::after{height:48px}
+  html[data-theme="accent"] .zelda-cast i{width:28px;height:28px}
 }
 @media(min-width:800px){
   .howto,.confirm{align-items:center}
@@ -763,6 +849,7 @@ body:has(#sw-update:not([hidden])) .bundle-update{top:76px}
     </div>
   </div>
 </header>
+<div class="zelda-cast" aria-hidden="true"><i data-slot="link"></i><i data-slot="link-walk"></i><i data-slot="link-ready"></i><i data-slot="link-guard"></i><i data-slot="npc-fairy"></i><i data-slot="npc-elder"></i><i data-slot="npc-shop"></i><i data-slot="triforce"></i><i data-slot="emblem"></i><i data-slot="sword"></i><i data-slot="shield"></i><i data-slot="bow"></i><i data-slot="boomerang"></i><i data-slot="bomb"></i><i data-slot="lamp"></i><i data-slot="bottle"></i><i data-slot="key"></i><i data-slot="big-key"></i><i data-slot="compass"></i><i data-slot="map"></i><i data-slot="heart"></i><i data-slot="heart-half"></i><i data-slot="heart-empty"></i><i data-slot="heart-container"></i><i data-slot="rupee-green"></i><i data-slot="rupee-blue"></i><i data-slot="rupee-red"></i><i data-slot="enemy-small"></i><i data-slot="enemy-ranged"></i><i data-slot="enemy-soldier"></i><i data-slot="enemy-flying"></i><i data-slot="boss"></i><i data-slot="boss-final"></i><i data-slot="icon-arms"></i><i data-slot="icon-medal"></i><i data-slot="icon-path"></i><i data-slot="icon-pouch"></i><i data-slot="icon-scroll"></i></div>
 <div id="guide-search-results" role="listbox" aria-label="検索結果" hidden></div>
 <div class="tabs-shell">
   <nav class="tabs" id="tabs" role="tablist" aria-label="ガイドの画面"></nav>
@@ -869,30 +956,30 @@ body:has(#sw-update:not([hidden])) .bundle-update{top:76px}
 <footer>
   <p>進行はこのブラウザだけに残ります。別の端末へは「進行を書き出す」で移します。GitHub には送られません。</p>
 </footer>
-<script src="data/game.js?v=game-guide-studio-v32"></script>
-<script src="data/route.js?v=game-guide-studio-v32"></script>
-<script src="data/catalogs.js?v=game-guide-studio-v32"></script>
-<script src="data/maps.js?v=game-guide-studio-v32"></script>
-<script src="data/templates.js?v=game-guide-studio-v32"></script>
-<script src="data/settings.js?v=game-guide-studio-v32"></script>
-<script src="data/images.js?v=game-guide-studio-v32"></script>
-<script src="data/enemies.js?v=game-guide-studio-v32"></script>
-<script src="data/presets.js?v=game-guide-studio-v32"></script>
-<script src="data/zelda2.js?v=game-guide-studio-v32"></script>
-<script src="data/zelda2video.js?v=game-guide-studio-v32"></script>
-<script src="projects.js?v=game-guide-studio-v32"></script>
+<script src="data/game.js?v=game-guide-studio-v33"></script>
+<script src="data/route.js?v=game-guide-studio-v33"></script>
+<script src="data/catalogs.js?v=game-guide-studio-v33"></script>
+<script src="data/maps.js?v=game-guide-studio-v33"></script>
+<script src="data/templates.js?v=game-guide-studio-v33"></script>
+<script src="data/settings.js?v=game-guide-studio-v33"></script>
+<script src="data/images.js?v=game-guide-studio-v33"></script>
+<script src="data/enemies.js?v=game-guide-studio-v33"></script>
+<script src="data/presets.js?v=game-guide-studio-v33"></script>
+<script src="data/zelda2.js?v=game-guide-studio-v33"></script>
+<script src="data/zelda2video.js?v=game-guide-studio-v33"></script>
+<script src="projects.js?v=game-guide-studio-v33"></script>
 <script>GuideProjects.boot();</script>
-<script src="zip-store.js?v=game-guide-studio-v32"></script>
-<script src="progress.js?v=game-guide-studio-v32"></script>
-<script src="image-library.js?v=game-guide-studio-v32"></script>
+<script src="zip-store.js?v=game-guide-studio-v33"></script>
+<script src="progress.js?v=game-guide-studio-v33"></script>
+<script src="image-library.js?v=game-guide-studio-v33"></script>
 <script>
 window.GGS_LAZY = {
-  edit: "edit-mode.js?v=game-guide-studio-v32",
-  cards: "card-edit.js?v=game-guide-studio-v32"
+  edit: "edit-mode.js?v=game-guide-studio-v33",
+  cards: "card-edit.js?v=game-guide-studio-v33"
 };
 </script>
-<script src="theme-zelda.js?v=game-guide-studio-v32"></script>
-<script src="app.js?v=game-guide-studio-v32"></script>
-<script src="studio.js?v=game-guide-studio-v32"></script>
+<script src="theme-zelda.js?v=game-guide-studio-v33"></script>
+<script src="app.js?v=game-guide-studio-v33"></script>
+<script src="studio.js?v=game-guide-studio-v33"></script>
 </body>
 </html>

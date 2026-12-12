@@ -39,7 +39,7 @@ function validateGuide(guide) {
   Object.keys(GAME.storage).forEach(key => {
     if (String(GAME.storage[key]).indexOf("ff7r") >= 0) fail("保存キーに ff7r が残っている: " + key);
   });
-  if (GAME.cache !== "game-guide-studio-v32") fail("キャッシュ名が game-guide-studio-v32 ではない");
+  if (GAME.cache !== "game-guide-studio-v33") fail("キャッシュ名が game-guide-studio-v33 ではない");
   if (!Array.isArray(GAME.enemyFields) || GAME.enemyFields.length < 3) fail("エネミー項目が足りない");
   if (!Array.isArray(GAME.enemyKinds) || GAME.enemyKinds.length < 2) fail("エネミーの種類が足りない");
   if (!guide.GuidePresets || guide.GuidePresets.list().length < 4) fail("ゲームの型が足りない");
@@ -226,6 +226,20 @@ function validateZelda(guide, fail) {
     fail("作品の絵がキャッシュにない");
   }
   if (guide.GAME.themes.find(theme => theme.id === "accent").label !== "ゼルダの伝説") fail("表示名がゼルダの伝説ではない");
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "theme/zelda/assets.json"), "utf8"));
+  const folders = Object.values(manifest.folders || {});
+  if (folders.length !== 4) fail("テーマのフォルダが4つではない");
+  (manifest.slots || []).forEach(slot => {
+    if (!slot.file || !slot.width || !slot.height) fail("絵の一覧に幅か高さがない");
+    folders.forEach(dir => {
+      if (!fs.existsSync(path.join(root, dir, slot.file))) fail("絵がない: " + dir + "/" + slot.file);
+    });
+    const token = "--z-" + String(slot.file).replace(/\.svg$/, "");
+    if (!html.includes(token)) fail("画面が " + slot.file + " を使っていない");
+  });
+  if (!html.includes("zelda-cast") || !html.includes("data-slot=\"link-ready\"") || !html.includes("data-slot=\"boss-final\"")) {
+    fail("作品の絵の並びが画面にない");
+  }
 }
 
 function main() {

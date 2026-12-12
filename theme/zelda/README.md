@@ -15,6 +15,8 @@
 
 ゲームデータに `zeldaTheme` を書くと、タイトルよりそちらを優先します。値は `alttp`、`nes`、`zelda2`、`awakening` です。
 
+絵のファイル名、大きさ、出す場所は [ASSETS.md](ASSETS.md) と [assets.json](assets.json) にまとめてあります。四つのフォルダでファイル名は同じです。
+
 | ファイル | 使いどころ |
 | --- | --- |
 | parchment.svg | ページの紙の地 |
