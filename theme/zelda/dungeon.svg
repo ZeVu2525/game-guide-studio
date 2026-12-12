@@ -1,8 +1,1 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
-<rect width="16" height="16" fill="#f3ead4"/>
-<rect x="0" y="0" width="7" height="7" fill="#e7dcc4"/>
-<rect x="8" y="8" width="7" height="7" fill="#e7dcc4"/>
-<rect x="1" y="1" width="5" height="1" fill="#c9a227"/>
-<rect x="9" y="9" width="5" height="1" fill="#c9a227"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><!-- ハイラル城の地下の床 --><image x="0" y="0" width="32" height="32" preserveAspectRatio="none" style="image-rendering:crisp-edges;image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA+ElEQVR42u2WvQ7DIAyEL2CJLQPvL2VNXo4hW4Yqnaioazv8DF2wFClS+Ai2Obhl2487xhUAkNKJGFdc1wsAEIL/eQ/BI6UTZYzwBCMyzN/5T0d4x6GUToTgP08ZUvaj/LLtx21NmFf6lG0vT7yUHJCgcgyfvJWn3JsYVzVDbZPxMT08aZn0RitPpVS0EpeTWlLr4Z1UTq2MUu9HeZflwlfZIrUR/kuGNYdLjeRaeNIgqVxPkuvhSftg9VaTXA9P0so5LO10rdStvKvpUwmXG84qcy3vLInUnvEjvHkdS/d5y4lXw08/MP3A9APTD0w/MP3A9AN/9wNvWIrE1t+19HEAAAAASUVORK5CYII="/></svg>

@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140">
-  <filter id="fiber" x="0" y="0" width="100%" height="100%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
-  </filter>
-  <rect width="140" height="140" filter="url(#fiber)" opacity="0.18"/>
-  <path d="M8 40c18-2 22 6 36 4M90 100c14 2 20-6 34-4" fill="none" stroke="#c4b48a" stroke-width="0.6" opacity="0.45"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140"><!-- 地面の土のタイル（薄く敷く） --><image x="0" y="0" width="140" height="140" preserveAspectRatio="none" opacity="0.3" style="image-rendering:crisp-edges;image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABwCAYAAADG4PRLAAAB4UlEQVR42u3ZsW3DQBBEUVFwAQxVkkpSCSpVITuQIwMELAOkBWp3cG9ifzMYn2/3/nS/XZ8nic15yw8tj+Wtj+CP489bgPkyv/VB/HH8dL9dn2tg68d+mPkyn/B1/Nf6F+3961h/HF/DT1uHmOWx7P5XgD+eP7tHsvnJGjHAGiEKlKML3LNsvvpZfA3/6w58tZPs2VPwn+X/HGJMgaZQ+dQd+J/H1jWDr+OdQGuEtC+Qj+vL84HhPB/IB+IreT4wnOcDvcSIPVAUOHyBfFwmzweG83ygKVTK70A+Lpd3Aq0R0r5APq4vzweG83wgH4iv5PnAcJ4P9BIj9kBR4PAF8nGZPB8YzvOBplApvwP5uFzeCbRGSPsC+bi+PB8YzvOBfCC+kucDw3k+0EuM2ANFgcMXyMdl8nxgOM8HmkKl/A7k43J5J9AaIe0L5OP68nxgOM8H8oH4Sp4PDOf5QC8xYg8UBQ5fIB+XyfOB4TwfaAqV8juQj8vlnUBrhLQvkI/ry/OB4TwfyAfiK3k+MJznA73EiD1QFDh8gXxcJs8HhvN8oClUyu9APi6XdwKtEdK+QD6uL88HhvN8IB+Ir+T5wHCeD/QSI/ZAUeDwBfJxmTwfGM7zgaZQKb8D+bhc3gkMzzeSYtjzbhLImAAAAABJRU5ErkJggg=="/></svg>

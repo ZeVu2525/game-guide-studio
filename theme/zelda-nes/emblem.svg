@@ -1,8 +1,1 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 22" width="54" height="22" shape-rendering="crispEdges">
-
-<path d="M8 18 L14 6 L20 18Z" fill="#f8d800"/>
-<path d="M22 18 L28 8 L34 18Z" fill="#3cbc3c"/>
-<path d="M36 18 L42 6 L48 18Z" fill="#f8d800"/>
-
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="54" height="22" viewBox="0 0 54 22"><!-- トライフォースのかけら3つ --><image x="0" y="0" width="54" height="22" preserveAspectRatio="none" style="image-rendering:crisp-edges;image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANgAAABYCAYAAACXkDk1AAAA/0lEQVR42u3awQ2AIAxAUXAHJ3AyJ3MyJ3AIncBDE4hC3zubmJT8wKGlAAAAAAAAAAAAAABANrX3D65juyPfr/tZHYu5zTK3xZGAwEBggMBAYCAwQGAgMBAYIDAQGMyv2R5WdAcsatZdO3Obe25uMPBEBIEBAgOBgcAAgYHAQGCAwEBgkEB436r3DljUKLt25pZzbm4w8EQEgQECA4GBwACBgcBAYIDAQGCQwOte1d92wKK+2rUzN3Nzg4EnIggMEBgIDAQGCAwEBgIDBAYCg2Tq6DtgUa127czN3NxgIDAQGCAwEBgIDBAYCAwEBggMBAYAAAAAAAAAAAAAAEBSDwCFOyBfjzQXAAAAAElFTkSuQmCC"/></svg>

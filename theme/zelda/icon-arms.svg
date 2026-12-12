@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-  <path d="M14 3l2 2-7.5 7.5" fill="none" stroke="#c9a227" stroke-width="1.7" stroke-linecap="round"/>
-  <path d="M8.2 12.2l-2 2 1.2 1.2 2-2" fill="#e9c783" stroke="#8a6a1d" stroke-width="1"/>
-  <path d="M6 16.5c-2.2 2.4-2.4 4-1 4.6 1.6.6 3.2-.4 4.4-2.2" fill="none" stroke="#24563a" stroke-width="1.5" stroke-linecap="round"/>
-  <path d="M15 9.5l1.2 3.2 3.3.6-2.5 2.2.8 3.2L15 16.8l-2.8 1.9.8-3.2-2.5-2.2 3.3-.6z" fill="#e7f0df" stroke="#24563a" stroke-width="1.2" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><!-- 剣士の剣 --><image x="0" y="0" width="24" height="24" preserveAspectRatio="none" style="image-rendering:crisp-edges;image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAA7UlEQVR42u3duw2DMBRAUYgoPE5Kj5GRGCljuMw47pwBUCgsYZ6Vc3t+Ohg9ISSWRfrn1hlOstbaerZLKYW/vod7EAAAAQAgAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAQAAACAAAAQAgAAAEAIAAABAAAAIAQAAACAAAAQAgAAB0bItyIjnnNnKfpZTVChAAAAAEAIDuaugodjYWPl/70Av/vH8fb+SIagV4BAEQAAACYAy9tStG1CijphXgESQAAAQAgAAAEAAAAgBAAAI0xT/le78bjfLG0woAIAAABACAJClQX8VvHFz/NnFTAAAAAElFTkSuQmCC"/></svg>

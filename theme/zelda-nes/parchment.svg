@@ -1,13 +1,1 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
-
-<rect width="16" height="16" fill="#0a1208"/>
-<rect x="0" y="0" width="8" height="8" fill="#102810"/>
-<rect x="8" y="8" width="8" height="8" fill="#102810"/>
-<rect x="1" y="1" width="1" height="1" fill="#3cbc3c"/>
-<rect x="4" y="3" width="1" height="1" fill="#80d010"/>
-<rect x="10" y="10" width="1" height="1" fill="#3cbc3c"/>
-<rect x="13" y="12" width="1" height="1" fill="#80d010"/>
-<rect x="6" y="11" width="1" height="1" fill="#008800"/>
-
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140"><!-- 地上の木（まばらに薄く） --><image x="0" y="0" width="140" height="140" preserveAspectRatio="none" opacity="0.3" style="image-rendering:crisp-edges;image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIwAAACMCAYAAACuwEE+AAACq0lEQVR42u3cQY7TMBSAYdvqluOwR5wnx+EYnAFxp+6nLKowGctJXAa1L/H3SSOqUVn0l+14ungpVb78SLfFv8ufoelyl5dBrlPKc5il67T+/0ZYKLq8K404rWj166F2li7VjmjtnpYqWh5hoeiyccJsHbfX6eOOGvVeM3qX/I+76PQ7SZedE6b1jF57Xo90wuhSLZjr9Pce0x1s7b0nWyi6tBZMffTWIVoR9nbdGR9JutxdenbJSohhvovR5cE7zBxrhCP3kVNjxC6b38NsxBridNFl5YS5TinPl7yUUvr68y2llNL3b2/1bsojPYp06dsRt2WQ2a/fZejTRpf2h7p9crGddrHoAgAAAAAAAAAAAACww5iweF1y1CDGhMXsUoLHaf2+fm182hO75IhBet5nfNprupQjxDI+LU6XfIJddPoTJlKXcoSds/W8HumEidClBAtiTFjwLqEWjDFh8btcgofqDWF82pO6HO4OY3zaa7sc5nsY49NidCkBd5ExYYG7RA9uTFiwLpEDGxOmCwAAAAAAAAAAAACwx5gwXbbkZRBjwtoLRZd3pRGnFa1+bUzYoF3y8rjdY0yYLqUzgjFhutx3gzFh//V0GeeEMSase0EM3aUYE7b6uXVpLRhjwvoeSbrcXXp2iTFhujx0hzEmTJcPu8GYsMf+Uhq5S5kveMaEtS++uuzvCGPC2nRpfCjjsFYWiy4AAAAAAAAAAAAAADuMCYvXJUcNYkxYzC4leJzW7+vXxqc9sUuOGKTnfcanvaZLOUIs49PidMkn2EWnP2EidSlH2Dlbz+uRTpgIXUqwIMaEBe8SasEYExa/yyV4qN4Qxqc9qcvh7jDGp722y2G+hzE+LUaXEnAXGRMWuEv04MaEBesSObAxYboAAAAAAAAAAAAAAJU/NJzaYEZAcvQAAAAASUVORK5CYII="/></svg>

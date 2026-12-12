@@ -1,8 +1,1 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
-<rect width="16" height="16" fill="#0c2408"/>
-<rect x="0" y="0" width="7" height="7" fill="#143008"/>
-<rect x="8" y="8" width="7" height="7" fill="#143008"/>
-<rect x="1" y="1" width="1" height="1" fill="#3cbc3c"/>
-<rect x="10" y="10" width="1" height="1" fill="#80d010"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><!-- ダンジョンのブロック --><image x="0" y="0" width="32" height="32" preserveAspectRatio="none" style="image-rendering:crisp-edges;image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAApUlEQVR42u2WMRbCMAxDVb3O7ZZTdOgBOA6nZGdn6Cm60QvAwIMBEniWhw7Ia/JlZbCj7ngoN4wzlNrOJwxTQYYnxhm4XiQYALI8FZFX82cleEZFPponeUZEms0TfK++RDXxXsTOZQM20FfHZVmrl4epNM9UnpFZ35b1sfuVRdXgGVo0P0woPCPwNxMqzyhcE8nwnfOA84DzgH9DG3AecB74+zxwByKry/GT2tIdAAAAAElFTkSuQmCC"/></svg>

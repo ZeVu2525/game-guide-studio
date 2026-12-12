@@ -1,10 +1,1 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 24" width="220" height="24" shape-rendering="crispEdges">
-
-<rect y="11" width="220" height="2" fill="#008800"/>
-<rect x="18" y="4" width="6" height="6" fill="#80d010"/>
-<rect x="70" y="14" width="6" height="6" fill="#80d010"/>
-<rect x="120" y="3" width="6" height="6" fill="#80d010"/>
-<rect x="170" y="14" width="6" height="6" fill="#80d010"/>
-
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="24" viewBox="0 0 220 24"><!-- 地上の木の並び --><image x="0" y="0" width="220" height="24" preserveAspectRatio="none" style="image-rendering:crisp-edges;image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA3AAAABgCAYAAABc1JDRAAADRElEQVR42u3dQU7CUBSGUUqYshznxjW4DJbDMlyDce5ymIMjsSE+bOltve/1nBExhHzBTl5+0m42AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIzS+Qrasj9uLt+vT4ef/+/N39NeG/r169evX79+/frr6mdZW18BAACAAxwAAACBzKyVGjK1jzVwmg+5fvTr169fv379+vXX1U8OFjgAAAAHOAAAACKZUCtVmtr7M/r++Pjnl+b4/mfevKfTr1+/fv369evX324/OVjgAAAAHOAAAACIZDatyJQ7FE0R9eBI/fr169evX79+/XX1k48FDgAAwAEOAACASDtfwTqMvbtR6f135vj+zwM6/fr169evX79+/evuZx4WOAAAAAc4AAAAIplKk0t+56I/ryX9+vXr169fv379dfWTmwUOAADAAQ4AAIBIZtPkShP82LsSTTFljtevX79+/fr169dfVz+5WeAAAAAc4AAAAIhkKq3IHHc0GjLllyb4Ow+I7PTr169fv379+vXX308+FjgAAAAHOAAAACKZSpMbO7vPcXejOe7CpF+/fv369evXrz9nP7lZ4AAAABzgAAAAiLTzFbRlyuz+wNTe1+nXr1+/fv369etfXz/LssABAAA4wAEAABDJTygrNcfdikoPdrzzwEf9+vXr169fv379K+knBwscAACAAxwAAACR3HmmImMfClkSOKN3+vXr169fv379+tvtJx8LHAAAgAMcAAAAkUyoDShN809v5+vrz9ftr39//9iWPvPqdJj3OtGvX79+/fr169dfVz//xwIHAADgAAcAAEAk02p7rnP8y/P54Q8pTfMLXGP69evXr1+/fv366+pnQRY4AAAABzgAAAAimUfbcKn8WtKvX79+/fr169fvLMAAFjgAAAAHOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAv3wB3+4R0dMfg94AAAAASUVORK5CYII="/></svg>
