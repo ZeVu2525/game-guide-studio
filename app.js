@@ -2885,7 +2885,7 @@
     if (zoom && document.body.classList.contains("is-card-edit") && zoom.classList.contains("blk-zoom")) return;
     if (zoom) {
       event.preventDefault();
-      openZoom(zoom.getAttribute("data-zoom-src"), "", zoom.getAttribute("data-zoom-label") || "");
+      openZoom(zoom.getAttribute("data-zoom-src"), "", zoom.getAttribute("data-zoom-label") || "", zoom.classList.contains("blk-zoom"));
       return;
     }
     const map = event.target.closest("[data-map]");
@@ -3889,12 +3889,12 @@
   function applyZoom() {
     zoomImg.style.transform = "translate(" + zoomState.x + "px," + zoomState.y + "px) scale(" + zoomState.scale + ")";
   }
-  async function openZoom(src, href, label) {
+  async function openZoom(src, href, label, fromBlock) {
     zoomState.scale = 1;
     zoomState.x = 0;
     zoomState.y = 0;
     zoomState.pointers.clear();
-    const lib = mapPop.dataset.lib || "";
+    const lib = fromBlock ? "" : (mapPop.dataset.lib || "");
     let shown = "";
     if (lib && globalThis.GuideImages) shown = await GuideImages.objectUrl(lib) || "";
     if (!shown) {
