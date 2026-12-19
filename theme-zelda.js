@@ -1,6 +1,7 @@
 // 表示テーマ「ゼルダの伝説」（id は accent）の、作品ごとの見た目。
 // ゲームの zeldaTheme（または文字列の theme / themeVariant）があればそれを優先する。
 // なければ id・タイトル・サブタイトル・series から判別する。
+// スカイウォードソード（HD）は専用の見た目にする。
 // 判別できないゼルダ作品と、ゼルダ以外は神々のトライフォースの見た目に戻す。
 (function (root, factory) {
   const api = factory();
@@ -13,13 +14,15 @@
     alttp: "theme/zelda",
     nes: "theme/zelda-nes",
     zelda2: "theme/zelda-2",
-    awakening: "theme/zelda-awakening"
+    awakening: "theme/zelda-awakening",
+    ss: "theme/ss"
   };
   const CHROME = {
     alttp: "#f6f1e4",
     nes: "#000000",
     zelda2: "#081028",
-    awakening: "#f7e7ea"
+    awakening: "#f7e7ea",
+    ss: "#e6f2fb"
   };
   const EXPLICIT = {
     alttp: "alttp",
@@ -43,7 +46,14 @@
     linksawakening: "awakening",
     linkawakening: "awakening",
     夢をみる島: "awakening",
-    夢を見る島: "awakening"
+    夢を見る島: "awakening",
+    ss: "ss",
+    sshd: "ss",
+    skyward: "ss",
+    skywardsword: "ss",
+    skywardswordhd: "ss",
+    スカイウォードソード: "ss",
+    スカイウォードソードhd: "ss"
   };
 
   function fold(value) {
@@ -95,6 +105,13 @@
     return false;
   }
 
+  function hasSkyward(game, folded, packed) {
+    if (folded.includes("スカイウォード") || folded.includes("skyward")) return true;
+    if (packed.includes("sshd")) return true;
+    const id = compact(game && game.id);
+    return id === "ss" || id === "sshd";
+  }
+
   function hasLaterZelda(folded, packed) {
     const phrases = [
       "ocarina", "時のオカリナ", "majora", "ムジュラ",
@@ -138,6 +155,7 @@
     if (hasAwakening(folded, packed)) return "awakening";
     if (hasZelda2(folded, packed)) return "zelda2";
     if (hasAlttp(folded, packed)) return "alttp";
+    if (hasSkyward(game, folded, packed)) return "ss";
     if (hasLaterZelda(folded, packed)) return "alttp";
     if (hasFirstGame(game, folded, packed)) return "nes";
     return "alttp";
