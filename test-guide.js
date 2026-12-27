@@ -1815,6 +1815,14 @@ assert.ok(bundled && bundled.game.id === "zelda2");
 assert.strictEqual(guide.BUNDLED_GAMES.length, 3);
 const hogwarts = guide.BUNDLED_GAMES.find(pack => pack.game && pack.game.id === "hogwarts");
 assert.strictEqual(hogwarts.game.title, "ホグワーツ・レガシー");
+// 達成タグは、設定で選んだもの、ゲームの初期値、共通の初期値の順に使う。
+assert.deepStrictEqual(progress.achieveTagList({}, ["story", "trophy"], ["story"]), ["story"]);
+assert.deepStrictEqual(progress.achieveTagList({ achieveTags: ["trophy"] }, ["story", "trophy"], ["story"]), ["trophy"]);
+assert.deepStrictEqual(progress.achieveTagList({}, ["story", "trophy"]), ["trophy"]);
+hogwarts.route.main.forEach(row => row.items.forEach(card => {
+  const tags = progress.achieveTagList({}, hogwarts.game.flags.map(flag => flag.id), hogwarts.game.achieveTags);
+  assert.ok(progress.hasAchievementTag(card, tags), card.id + " をチェックできない");
+}));
 {
   // 条件にしているクエストは、必ず先のカードで終わっている。
   const order = hogwarts.route.main.flatMap(row => row.items).map(card => card.quest).filter(Boolean);

@@ -1282,7 +1282,7 @@
     {
       title: "このチャートの使い方", note: "上から順にチェックするだけで100%になる。", cards: [
         {
-          id: "goal", flags: ["tips"], title: "100%の中身を確認する", detail: "Steamの実績45個と、ゲーム内のコレクション・チャレンジを全部埋める。",
+          id: "goal", flags: ["howto"], title: "100%の中身を確認する", detail: "Steamの実績45個と、ゲーム内のコレクション・チャレンジを全部埋める。",
           blocks: [
             text("本編とサイドクエストを先に進め、呪文と箒と錠前Lv3を揃えてから、城・ホグズミード・各地域を1回ずつ回ります。先に見つけた物は取ってかまいません。解けない物は飛ばします。"),
             table(`
@@ -1305,13 +1305,14 @@
               悪名高い敵|21
               ホグワーツの秘密|3`),
             tips([
+              "カードを終えたら、カードをダブルクリック（スマートフォンは長押し）して「達成」にします。",
               "1個ずつ印を付けたい収集物は、「アイテム」タブの台帳にあります。回収の章で使います。",
               "地名やアイテム名は、ゲーム内の表記と少し違うことがあります。地域と炎とクエストには英語名も添えました。"
             ])
           ]
         },
         {
-          id: "missable", flags: ["tips", "deadline"], title: "取り返しのつかない要素を先に知る", detail: "寮、蝶のクエスト、許されざる呪文の3つ。",
+          id: "missable", flags: ["howto", "deadline"], title: "取り返しのつかない要素を先に知る", detail: "寮、蝶のクエスト、許されざる呪文の3つ。",
           deadline: "始める前に読む",
           blocks: [
             table(`
@@ -1323,7 +1324,7 @@
           ]
         },
         {
-          id: "backup", flags: ["tips", "deadline"], title: "手動セーブを分けて残す", detail: "不具合で数が止まったときに戻れるようにする。",
+          id: "backup", flags: ["howto", "deadline"], title: "手動セーブを分けて残す", detail: "不具合で数が止まったときに戻れるようにする。",
           deadline: "開始から最後まで続ける",
           blocks: steps([
             "章が終わるたびに、新しい枠へ手動セーブする",
@@ -1336,7 +1337,7 @@
     {
       title: "毎回やること", cards: [
         {
-          id: "habits", flags: ["tips"], title: "最後まで続ける習慣を覚える", detail: "あとで集め直さないための7つ。",
+          id: "habits", flags: ["howto"], title: "最後まで続ける習慣を覚える", detail: "あとで集め直さないための7つ。",
           blocks: lists("習慣", [
             "新しい場所に入ったらレベリオを使う。ページと宝箱が光る",
             "煙突飛行粉の炎を見たら、近くを通って解放する",
@@ -1586,7 +1587,7 @@
     {
       title: "回収の準備", cards: [
         {
-          id: "castle-how", flags: ["tips"], title: "城の回収のやり方", detail: "ページの取り方と、動物の扉の答え。",
+          id: "castle-how", flags: ["howto"], title: "城の回収のやり方", detail: "ページの取り方と、動物の扉の答え。",
           blocks: [
             table(`
               種類|取り方
@@ -1733,7 +1734,7 @@
     {
       title: "回収の準備", note: "北から南へ、13の地域を1回ずつ回る。", cards: [
         {
-          id: "region-how", flags: ["tips"], title: "1つの地域の回り方", detail: "この順番で回ると、同じ場所へ戻らない。",
+          id: "region-how", flags: ["howto"], title: "1つの地域の回り方", detail: "この順番で回ると、同じ場所へ戻らない。",
           blocks: steps([
             "マロウスイートの葉を、試練の数だけ持つ。マジックニープで1つ100",
             "地域の炎を、箒で全部解放する",
@@ -1937,7 +1938,7 @@
     {
       title: "進め方", cards: [
         {
-          id: "house-how", flags: ["tips"], title: "別のキャラクターで進める手順", detail: "1寮につき2時間ほど。収集はしなくてよい。",
+          id: "house-how", flags: ["howto"], title: "別のキャラクターで進める手順", detail: "1寮につき2時間ほど。収集はしなくてよい。",
           blocks: steps([
             "100%のセーブとは別に、新しいキャラクターを作る。難易度はストーリーにする",
             "まだ選んでいない寮に入る",
@@ -2064,8 +2065,10 @@
       { id: "item", label: "入手", chip: true, tone: "item" },
       { id: "battle", label: "戦闘", chip: true, tone: "battle" },
       { id: "trophy", label: "実績", chip: true, tone: "trophy" },
-      { id: "tips", label: "やり方", chip: true, tone: "tips" }
+      { id: "howto", label: "やり方", chip: true, tone: "tips" }
     ],
+    // 一本道なので、どのカードもチェックできるようにする。
+    achieveTags: ["story", "deadline", "side", "relation", "task", "collect", "item", "battle", "trophy", "howto"],
     hubs: [
       { id: "route", label: "ルート", kind: "route" },
       { id: "quests", label: "依頼", kind: "catalog", catalog: "quests" },

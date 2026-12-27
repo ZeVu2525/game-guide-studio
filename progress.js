@@ -219,10 +219,12 @@
     return { value: "", note: "" };
   }
 
-  function achieveTagList(book, knownIds) {
+  // gameDefaults はゲームの achieveTags。設定で選び直すまでの初期値になる。
+  function achieveTagList(book, knownIds, gameDefaults) {
     const known = Array.isArray(knownIds) && knownIds.length ? knownIds : DEFAULT_ACHIEVE_TAGS;
     if (book && Array.isArray(book.achieveTags)) return book.achieveTags.filter(id => known.indexOf(id) >= 0);
-    return DEFAULT_ACHIEVE_TAGS.filter(id => known.indexOf(id) >= 0);
+    const defaults = Array.isArray(gameDefaults) ? gameDefaults : DEFAULT_ACHIEVE_TAGS;
+    return defaults.filter(id => known.indexOf(id) >= 0);
   }
 
   function hasAchievementTag(item, tags, catalogId) {
