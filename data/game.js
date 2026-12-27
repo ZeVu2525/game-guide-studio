@@ -20,7 +20,7 @@ var GAME = {
     cardEditorTab: "ggs-sample-card-editor-tab",
     chapterEditorTab: "ggs-sample-chapter-editor-tab"
   },
-  cache: "game-guide-studio-v33",
+  cache: "game-guide-studio-v34",
   cacheFiles: [
     "./",
     "./index.html",
@@ -46,6 +46,7 @@ var GAME = {
     "./data/presets.js",
     "./data/zelda2.js",
     "./data/zelda2video.js",
+    "./data/hogwarts.js",
     "./maps/z2-west.png",
     "./maps/z2-death.png",
     "./maps/z2-maze.png",
