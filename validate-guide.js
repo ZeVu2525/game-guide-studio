@@ -281,6 +281,13 @@ function validateOot(guide, fail) {
       if (item.trophy) link(item.trophy, item.id);
     });
   });
+  pack.route.main.forEach((row, index) => {
+    const last = row.items[row.items.length - 1];
+    if (index < pack.route.main.length - 1 && last.title !== "章末チェック") fail("oot の章末チェックがない: " + row.title);
+    row.items.forEach(item => {
+      if (!item.blocks.some(block => block.type === "list" || block.type === "table")) fail("oot のカードに手順も表もない: " + item.id);
+    });
+  });
   pack.catalogs.quests.items.forEach(item => { if (!ids.has(item.card)) fail("oot の依頼のカードがない: " + item.id); });
   [["oot-gs-", 100], ["oot-hp-", 36], ["oot-hc-", 8], ["oot-song-", 13], ["oot-bottle-", 5]].forEach(pair => {
     const found = Array.from(linked.keys()).filter(id => id.indexOf(pair[0]) === 0);
