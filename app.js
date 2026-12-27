@@ -102,7 +102,7 @@
   }
 
   function currentAchieveTags() {
-    return GuideProgress.achieveTagList(cardBook, activeTagList().map(flag => flag.id));
+    return GuideProgress.achieveTagList(cardBook, activeTagList().map(flag => flag.id), GAME.achieveTags);
   }
 
   function achievementItems(items) {

@@ -40,12 +40,13 @@
 | `data/*.js` | 最初に入っている見本 |
 | `data/zelda2.js` | 同梱の『リンクの冒険』（通常版・一本道）。見本と並べてゲーム一覧に出る |
 | `data/zelda2video.js` | 同梱の『リンクの冒険（動画ルート）』。通常版とは別のゲームとして一覧に出る |
+| `data/hogwarts.js` | 同梱の『ホグワーツ・レガシー』（Steam 版・100%の一本道）。収集物は1個ずつ台帳でチェックできる |
 | `theme-zelda.js` | 「ゼルダの伝説」を、開いている作品の見た目に振り分ける |
 | `theme/zelda/` | 神々のトライフォースの絵。判別できないときもこちら |
 | `theme/zelda-nes/` | 初代ゼルダの伝説の絵 |
 | `theme/zelda-2/` | リンクの冒険の絵 |
 | `theme/zelda-awakening/` | 夢をみる島の絵 |
-| `sw.js` | オフライン用キャッシュ（`game-guide-studio-v33`） |
+| `sw.js` | オフライン用キャッシュ（`game-guide-studio-v34`） |
 
 保存キーは `ggs-` で始まり、ゲームごとに分かれます。見本は `ggs-sample-` です。
 

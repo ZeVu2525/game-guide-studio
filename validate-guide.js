@@ -12,7 +12,7 @@ function loadGuide() {
   const sandbox = { console };
   sandbox.globalThis = sandbox;
   const context = vm.createContext(sandbox);
-  for (const file of ["data/game.js", "data/route.js", "data/catalogs.js", "data/maps.js", "data/templates.js", "data/enemies.js", "data/presets.js", "data/zelda2.js", "data/zelda2video.js"]) {
+  for (const file of ["data/game.js", "data/route.js", "data/catalogs.js", "data/maps.js", "data/templates.js", "data/enemies.js", "data/presets.js", "data/zelda2.js", "data/zelda2video.js", "data/hogwarts.js"]) {
     vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
   }
   return {
@@ -39,7 +39,7 @@ function validateGuide(guide) {
   Object.keys(GAME.storage).forEach(key => {
     if (String(GAME.storage[key]).indexOf("ff7r") >= 0) fail("保存キーに ff7r が残っている: " + key);
   });
-  if (GAME.cache !== "game-guide-studio-v33") fail("キャッシュ名が game-guide-studio-v33 ではない");
+  if (GAME.cache !== "game-guide-studio-v34") fail("キャッシュ名が game-guide-studio-v34 ではない");
   if (!Array.isArray(GAME.enemyFields) || GAME.enemyFields.length < 3) fail("エネミー項目が足りない");
   if (!Array.isArray(GAME.enemyKinds) || GAME.enemyKinds.length < 2) fail("エネミーの種類が足りない");
   if (!guide.GuidePresets || guide.GuidePresets.list().length < 4) fail("ゲームの型が足りない");
@@ -120,6 +120,7 @@ function validateGuide(guide) {
   });
   ENEMIES.forEach(enemy => claim(enemy.id, "enemy"));
   validateZelda(guide, fail);
+  validateHogwarts(guide, fail);
   validateListNumbers(guide, fail);
   return errors;
 }
@@ -157,8 +158,8 @@ function validateZelda(guide, fail) {
   const packs = guide.BUNDLED_GAMES || [];
   const pack = packs.find(item => item && item.game && item.game.id === "zelda2");
   const video = packs.find(item => item && item.game && item.game.id === "zelda2-video");
-  if (!pack || !video || packs.length !== 2) {
-    fail("同梱ゲームは zelda2 と zelda2-video ではない");
+  if (!pack || !video || packs.length !== 3) {
+    fail("同梱ゲームは zelda2 と zelda2-video と hogwarts の3つではない");
     return;
   }
   if (pack.game.title !== "リンクの冒険") fail("zelda2 のタイトルが違う");
@@ -240,6 +241,74 @@ function validateZelda(guide, fail) {
   if (!html.includes("zelda-cast") || !html.includes("data-slot=\"link-ready\"") || !html.includes("data-slot=\"boss-final\"")) {
     fail("作品の絵の並びが画面にない");
   }
+}
+
+function validateHogwarts(guide, fail) {
+  const pack = (guide.BUNDLED_GAMES || []).find(item => item && item.game && item.game.id === "hogwarts");
+  if (!pack) {
+    fail("同梱ゲームに hogwarts がない");
+    return;
+  }
+  const rows = pack.route.main;
+  if (rows.length !== 13) fail("hogwarts の章が13ではない");
+  const counts = {
+    quests: 137, trophies: 45, floos: 83, revelio: 150, pages: 85, chests: 168, butterflies: 15, statues: 33,
+    merlin: 95, hotspots: 20, astronomy: 15, landing: 20, balloons: 32, keys: 16
+  };
+  Object.keys(counts).forEach(name => {
+    const size = pack.catalogs[name] ? pack.catalogs[name].items.length : 0;
+    if (size !== counts[name]) fail("hogwarts の " + name + " が " + counts[name] + " ではない: " + size);
+  });
+  const kinds = {};
+  pack.catalogs.quests.items.forEach(item => {
+    const kind = item.name.split("：")[0];
+    kinds[kind] = (kinds[kind] || 0) + 1;
+  });
+  if (kinds["メイン"] !== 43 || kinds["サイド"] !== 58 || kinds["人間関係"] !== 24 || kinds["課題"] !== 12) fail("hogwarts のクエストの内訳が違う");
+  const enemyCount = kind => pack.enemies.filter(enemy => enemy.kind === kind).length;
+  if (enemyCount("normal") !== 34 || enemyCount("foe") !== 21) fail("hogwarts の敵の数が違う");
+
+  const ids = new Set();
+  const claim = id => {
+    if (!id || ids.has(id)) fail("hogwarts の id がないか重複: " + id);
+    ids.add(id);
+  };
+  const cards = rows.flatMap(row => row.items);
+  cards.forEach(card => claim(card.id));
+  Object.values(pack.catalogs).forEach(catalog => catalog.items.forEach(item => claim(item.id)));
+  pack.enemies.forEach(enemy => claim(enemy.id));
+
+  const flags = new Set(pack.game.flags.map(flag => flag.id));
+  const quests = new Set(pack.catalogs.quests.items.map(item => item.id));
+  const trophies = new Set(pack.catalogs.trophies.items.map(item => item.id));
+  rows.forEach(row => {
+    const sections = new Set(row.sections.map(section => section.id));
+    row.items.forEach(card => {
+      if (!sections.has(card.section)) fail("hogwarts のカードに区分がない: " + card.id);
+      if (card.flags.some(flag => !flags.has(flag))) fail("hogwarts のカードに知らないタグがある: " + card.id);
+      if (card.quest && !quests.has(card.quest)) fail("hogwarts のカードのクエストがない: " + card.id);
+      if (card.trophy && !trophies.has(card.trophy)) fail("hogwarts のカードの実績がない: " + card.id);
+      (function walk(blocks) {
+        blocks.forEach(block => {
+          if (block.type === "list" && (!block.items.length || block.items.length > 24)) fail("hogwarts のリストが空か24件を超える: " + card.id);
+          if (block.type === "table" && new Set(block.rows.map(line => line.cells.length)).size !== 1) fail("hogwarts の表の列が揃っていない: " + card.id);
+          if (block.children) walk(block.children);
+        });
+      })(card.blocks);
+    });
+  });
+  // カードに結ばれていない実績は、画面でチェックできない。
+  trophies.forEach(id => {
+    if (!cards.some(card => card.trophy === id)) fail("hogwarts の実績に対応するカードがない: " + id);
+  });
+  pack.catalogs.quests.items.forEach(item => {
+    if (!item.card || !ids.has(item.card)) fail("hogwarts のクエストが進行にない: " + item.id);
+  });
+  const blob = JSON.stringify(pack);
+  if (/undefined|出典|https?:\/\//i.test(blob)) fail("hogwarts のチャートに空の値か出典かリンクがある");
+  if (!guide.GAME.cacheFiles.includes("./data/hogwarts.js")) fail("キャッシュに hogwarts がない");
+  if (!fs.readFileSync(path.join(root, "index.html"), "utf8").includes("data/hogwarts.js")) fail("画面が hogwarts を読んでいない");
+  if (!fs.readFileSync(path.join(root, "studio.js"), "utf8").includes("data/hogwarts.js")) fail("ゲーム一覧が hogwarts を読んでいない");
 }
 
 function main() {
