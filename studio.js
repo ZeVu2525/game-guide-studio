@@ -83,10 +83,11 @@
 
   function openModal() {
     note.textContent = "";
-    const version = (globalThis.GAME && GAME.cache) || "game-guide-studio-v33";
+    const version = (globalThis.GAME && GAME.cache) || "game-guide-studio-v34";
     const needed = [
       ["zelda2", "data/zelda2.js"],
-      ["zelda2-video", "data/zelda2video.js"]
+      ["zelda2-video", "data/zelda2video.js"],
+      ["oot", "data/oot.js"]
     ].filter(pair => !(globalThis.BUNDLED_GAMES || []).some(pack => pack && pack.game && pack.game.id === pair[0]));
     const paint = () => {
       if (projects.syncBundled) projects.syncBundled();
