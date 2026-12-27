@@ -13,7 +13,7 @@ assert.strictEqual(guide.GAME.storage.state, "ggs-sample-state");
 assert.strictEqual(guide.GAME.storage.textEdits, "ggs-sample-text");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ggs-sample-cards");
 assert.ok(!JSON.stringify(guide.GAME.storage).includes("ff7r"));
-assert.strictEqual(guide.GAME.cache, "game-guide-studio-v33");
+assert.strictEqual(guide.GAME.cache, "game-guide-studio-v34");
 assert.strictEqual(guide.GAME.themes.find(theme => theme.id === "accent").label, "ゼルダの伝説");
 assert.ok(!guide.GAME.themes.some(theme => theme.label === "ハイコントラスト"));
 const zeldaTheme = require("./theme-zelda.js");
@@ -1812,7 +1812,7 @@ assert.strictEqual(projects.importPackage({ app: "ff7r-guide", state: { checks: 
 assert.ok(projects.isGamePackage({ app: "ff7r-guide", kind: "game", game: { title: "古いガイド" }, route: { main: [] } }));
 const bundled = guide.BUNDLED_GAMES && guide.BUNDLED_GAMES[0];
 assert.ok(bundled && bundled.game.id === "zelda2");
-assert.strictEqual(guide.BUNDLED_GAMES.length, 2);
+assert.strictEqual(guide.BUNDLED_GAMES.length, 3);
 assert.ok(guide.BUNDLED_GAMES.some(pack => pack.game && pack.game.id === "zelda2-video" && pack.game.title === "リンクの冒険（動画ルート）"));
 const videoPack = guide.BUNDLED_GAMES.find(pack => pack.game && pack.game.id === "zelda2-video");
 assert.strictEqual((videoPack.route.main || []).length, 16);

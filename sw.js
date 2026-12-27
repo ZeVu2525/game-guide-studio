@@ -1,5 +1,5 @@
 /* 版は data/game.js の GAME.cache と同じ文字列にする。importScripts は使わない。 */
-const CACHE = "game-guide-studio-v33";
+const CACHE = "game-guide-studio-v34";
 const CORE = [
   "./",
   "./index.html",
@@ -255,6 +255,7 @@ const CORE = [
   "./data/presets.js",
   "./data/zelda2.js",
   "./data/zelda2video.js",
+  "./data/oot.js",
   "./maps/z2-west.png",
   "./maps/z2-death.png",
   "./maps/z2-maze.png",

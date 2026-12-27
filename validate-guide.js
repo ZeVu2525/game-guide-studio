@@ -12,7 +12,7 @@ function loadGuide() {
   const sandbox = { console };
   sandbox.globalThis = sandbox;
   const context = vm.createContext(sandbox);
-  for (const file of ["data/game.js", "data/route.js", "data/catalogs.js", "data/maps.js", "data/templates.js", "data/enemies.js", "data/presets.js", "data/zelda2.js", "data/zelda2video.js"]) {
+  for (const file of ["data/game.js", "data/route.js", "data/catalogs.js", "data/maps.js", "data/templates.js", "data/enemies.js", "data/presets.js", "data/zelda2.js", "data/zelda2video.js", "data/oot.js"]) {
     vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
   }
   return {
@@ -39,7 +39,7 @@ function validateGuide(guide) {
   Object.keys(GAME.storage).forEach(key => {
     if (String(GAME.storage[key]).indexOf("ff7r") >= 0) fail("保存キーに ff7r が残っている: " + key);
   });
-  if (GAME.cache !== "game-guide-studio-v33") fail("キャッシュ名が game-guide-studio-v33 ではない");
+  if (GAME.cache !== "game-guide-studio-v34") fail("キャッシュ名が game-guide-studio-v34 ではない");
   if (!Array.isArray(GAME.enemyFields) || GAME.enemyFields.length < 3) fail("エネミー項目が足りない");
   if (!Array.isArray(GAME.enemyKinds) || GAME.enemyKinds.length < 2) fail("エネミーの種類が足りない");
   if (!guide.GuidePresets || guide.GuidePresets.list().length < 4) fail("ゲームの型が足りない");
@@ -120,6 +120,7 @@ function validateGuide(guide) {
   });
   ENEMIES.forEach(enemy => claim(enemy.id, "enemy"));
   validateZelda(guide, fail);
+  validateOot(guide, fail);
   validateListNumbers(guide, fail);
   return errors;
 }
@@ -157,8 +158,8 @@ function validateZelda(guide, fail) {
   const packs = guide.BUNDLED_GAMES || [];
   const pack = packs.find(item => item && item.game && item.game.id === "zelda2");
   const video = packs.find(item => item && item.game && item.game.id === "zelda2-video");
-  if (!pack || !video || packs.length !== 2) {
-    fail("同梱ゲームは zelda2 と zelda2-video ではない");
+  if (!pack || !video || packs.length !== 3) {
+    fail("同梱ゲームは zelda2 と zelda2-video と oot ではない");
     return;
   }
   if (pack.game.title !== "リンクの冒険") fail("zelda2 のタイトルが違う");
@@ -240,6 +241,54 @@ function validateZelda(guide, fail) {
   if (!html.includes("zelda-cast") || !html.includes("data-slot=\"link-ready\"") || !html.includes("data-slot=\"boss-final\"")) {
     fail("作品の絵の並びが画面にない");
   }
+}
+
+// 時のオカリナは、台帳の数と、カードとの結びつきを数える。
+function validateOot(guide, fail) {
+  const pack = (guide.BUNDLED_GAMES || []).find(item => item && item.game && item.game.id === "oot");
+  if (!pack) {
+    fail("同梱に oot がない");
+    return;
+  }
+  if (/出典|https?:\/\//i.test(JSON.stringify(pack))) fail("oot のチャートに出典やリンクがある");
+  if (!fs.readFileSync(path.join(root, "index.html"), "utf8").includes("data/oot.js")) fail("画面が oot を読んでいない");
+  if (!guide.GAME.cacheFiles.includes("./data/oot.js")) fail("キャッシュに oot がない");
+  const ids = new Set();
+  const claim = id => {
+    if (!id || ids.has(id)) fail("oot の id がないか重複: " + id);
+    ids.add(id);
+  };
+  Object.keys(pack.catalogs).forEach(name => pack.catalogs[name].items.forEach(item => claim(item.id)));
+  pack.enemies.forEach(enemy => claim(enemy.id));
+  const flags = new Set(pack.game.flags.map(flag => flag.id));
+  const linked = new Map();
+  const link = (id, card) => {
+    if (!ids.has(id)) fail("oot のカード " + card + " が台帳にないものを指す: " + id);
+    linked.set(id, (linked.get(id) || 0) + 1);
+  };
+  pack.route.main.forEach(row => {
+    const sections = new Set((row.sections || []).map(section => section.id));
+    row.items.forEach(item => {
+      claim(item.id);
+      if (!sections.has(item.section)) fail("oot のカードの区分がない: " + item.id);
+      item.flags.forEach(flag => { if (!flags.has(flag)) fail("oot のカードのタグがない: " + item.id + " " + flag); });
+      [["item", item.items], ["battle", item.enemies], ["trophy", item.trophy]].forEach(pair => {
+        if (pair[1] && item.flags.indexOf(pair[0]) < 0) fail("oot の " + item.id + " は " + pair[0] + " のタグがないので、結びつきが画面に出ない");
+      });
+      (item.items || []).forEach(entry => link(entry.id, item.id));
+      (item.enemies || []).forEach(id => link(id, item.id));
+      if (item.quest) link(item.quest, item.id);
+      if (item.trophy) link(item.trophy, item.id);
+    });
+  });
+  pack.catalogs.quests.items.forEach(item => { if (!ids.has(item.card)) fail("oot の依頼のカードがない: " + item.id); });
+  [["oot-gs-", 100], ["oot-hp-", 36], ["oot-hc-", 8], ["oot-song-", 13], ["oot-bottle-", 5]].forEach(pair => {
+    const found = Array.from(linked.keys()).filter(id => id.indexOf(pair[0]) === 0);
+    if (found.length !== pair[1]) fail("oot の " + pair[0] + " が " + pair[1] + " ではない: " + found.length);
+    found.forEach(id => { if (linked.get(id) !== 1) fail("oot で2回取っている: " + id); });
+  });
+  if (pack.enemies.length !== 84) fail("oot の魔物が84ではない");
+  pack.enemies.forEach(enemy => { if (!linked.has(enemy.id)) fail("oot の魔物に結ぶカードがない: " + enemy.name); });
 }
 
 function main() {
