@@ -12,7 +12,7 @@ function loadGuide() {
   const sandbox = { console };
   sandbox.globalThis = sandbox;
   const context = vm.createContext(sandbox);
-  for (const file of ["data/game.js", "data/route.js", "data/catalogs.js", "data/maps.js", "data/templates.js", "data/enemies.js", "data/presets.js", "data/zelda2.js", "data/zelda2video.js"]) {
+  for (const file of ["data/game.js", "data/route.js", "data/catalogs.js", "data/maps.js", "data/templates.js", "data/enemies.js", "data/presets.js", "data/zelda2.js", "data/zelda2video.js", "data/ff-resonance.js"]) {
     vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
   }
   return {
@@ -39,7 +39,7 @@ function validateGuide(guide) {
   Object.keys(GAME.storage).forEach(key => {
     if (String(GAME.storage[key]).indexOf("ff7r") >= 0) fail("保存キーに ff7r が残っている: " + key);
   });
-  if (GAME.cache !== "game-guide-studio-v33") fail("キャッシュ名が game-guide-studio-v33 ではない");
+  if (GAME.cache !== "game-guide-studio-v34") fail("キャッシュ名が game-guide-studio-v34 ではない");
   if (!Array.isArray(GAME.enemyFields) || GAME.enemyFields.length < 3) fail("エネミー項目が足りない");
   if (!Array.isArray(GAME.enemyKinds) || GAME.enemyKinds.length < 2) fail("エネミーの種類が足りない");
   if (!guide.GuidePresets || guide.GuidePresets.list().length < 4) fail("ゲームの型が足りない");
@@ -120,6 +120,7 @@ function validateGuide(guide) {
   });
   ENEMIES.forEach(enemy => claim(enemy.id, "enemy"));
   validateZelda(guide, fail);
+  validateResonance(guide, fail);
   validateListNumbers(guide, fail);
   return errors;
 }
@@ -153,12 +154,61 @@ function validateListNumbers(guide, fail) {
   walkListBlocks(guide.BUNDLED_GAMES, fail, "同梱");
 }
 
+function validateResonance(guide, fail) {
+  const pack = (guide.BUNDLED_GAMES || []).find(item => item && item.game && item.game.id === "ff-resonance");
+  if (!pack) {
+    fail("同梱に ff-resonance がない");
+    return;
+  }
+  const where = "ff-resonance";
+  if (/出典|https?:\/\//i.test(JSON.stringify(pack))) fail(where + " のチャートに出典やリンクがある");
+  const cards = pack.route.main.flatMap(row => row.items);
+  const ids = new Set();
+  const claim = id => {
+    if (!id || ids.has(id)) fail(where + " の id が空か重複: " + id);
+    ids.add(id);
+  };
+  cards.forEach(item => claim(item.id));
+  Object.keys(pack.catalogs).forEach(name => pack.catalogs[name].items.forEach(item => claim(item.id)));
+  pack.enemies.forEach(enemy => claim(enemy.id));
+  const linked = new Set();
+  const link = (item, id) => {
+    if (!ids.has(id)) fail(where + " の " + item.id + " が、ない項目を指している: " + id);
+    linked.add(id);
+  };
+  pack.route.main.forEach(row => {
+    const sections = new Set(row.sections.map(section => section.id));
+    row.items.forEach(item => {
+      if (!sections.has(item.section)) fail(where + " の区分がない: " + item.id);
+      (item.items || []).forEach(entry => link(item, entry.id));
+      (item.enemies || []).forEach(id => link(item, id));
+      if (item.quest) link(item, item.quest);
+      if (item.trophy) link(item, item.trophy);
+    });
+  });
+  const totals = { quests: 33, trophies: 40, shards: 99, visions: 26, espers: 9, chats: 56, pickups: 94, palace: 25, arms: 36, adamantite: 8, treasures: 13, ships: 5 };
+  Object.keys(totals).forEach(name => {
+    if (pack.catalogs[name].items.length !== totals[name]) fail(where + " の " + name + " が " + totals[name] + " 件ではない");
+  });
+  ["quests", "trophies", "shards", "visions", "espers", "chats", "gear", "adamantite", "treasures", "ships"].forEach(name => {
+    pack.catalogs[name].items.forEach(item => {
+      if (!linked.has(item.id)) fail(where + " のルートで回収していない: " + item.name);
+    });
+  });
+  pack.catalogs.quests.items.forEach(item => {
+    if (!cards.some(entry => entry.id === item.card)) fail(where + " のクエストにカードがない: " + item.name);
+  });
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  if (!html.includes("data/ff-resonance.js")) fail("画面が ff-resonance を読んでいない");
+  if (!guide.GAME.cacheFiles.includes("./data/ff-resonance.js")) fail("キャッシュに ff-resonance がない");
+}
+
 function validateZelda(guide, fail) {
   const packs = guide.BUNDLED_GAMES || [];
   const pack = packs.find(item => item && item.game && item.game.id === "zelda2");
   const video = packs.find(item => item && item.game && item.game.id === "zelda2-video");
-  if (!pack || !video || packs.length !== 2) {
-    fail("同梱ゲームは zelda2 と zelda2-video ではない");
+  if (!pack || !video || packs.length !== 3) {
+    fail("同梱ゲームは zelda2 と zelda2-video と ff-resonance ではない");
     return;
   }
   if (pack.game.title !== "リンクの冒険") fail("zelda2 のタイトルが違う");
