@@ -54,7 +54,7 @@
     cardBook = GuideProgress.normalizeCardBook(Object.assign({}, cardBook, {
       labels: UI_SETTINGS.labels || {},
       difficulty: UI_SETTINGS.difficulty || "normal"
-    }));
+    }, Array.isArray(UI_SETTINGS.achieveTags) ? { achieveTags: UI_SETTINGS.achieveTags } : {}));
   }
   for (const id of Object.keys(state.checks)) {
     if (cardBook.deleted[id]) delete state.checks[id];
