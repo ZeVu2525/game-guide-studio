@@ -48,7 +48,7 @@
 | `theme/zelda-nes/` | 初代ゼルダの伝説の絵 |
 | `theme/zelda-2/` | リンクの冒険の絵 |
 | `theme/zelda-awakening/` | 夢をみる島の絵 |
-| `sw.js` | オフライン用キャッシュ（`game-guide-studio-v35`） |
+| `sw.js` | オフライン用キャッシュ（`game-guide-studio-v36`） |
 
 保存キーは `ggs-` で始まり、ゲームごとに分かれます。見本は `ggs-sample-` です。
 
@@ -87,6 +87,14 @@ node test-guide.js
 
 「ゲーム」で『ゼルダの伝説 ふしぎの木の実』を開き、①大地、②時空・連動、③時空・おもいで、④大地・連動の順で進めます。以前に個別に読み込んだゲームは別の保存枠です。
 
-「地図」から地上・収集・ウーラ・今昔のタブを切り替えられます。番号は右の凡例を参照してください。地形は画面単位で描き直した概略で、季節や仲間による全変化、海底の全通路には対応していません。ダンジョンは攻略で訪れる部屋とその順番を示します。部屋内のブロック配置や全ての扉を示す図ではありません。
+「地図」から地上・収集・四季・海底・透明床を切り替えます。44枚のうち、16迷宮と両方の勇者の洞窟は階別の部屋と訪問順を表示し、7迷宮に「仕掛け」タブがあります。414枚のカードで、以前のカードIDを維持しています。地上は画面単位、区間図は要所の接続、ブロック図は一部の部屋を抜粋。全扉・全マス・全宝箱や抽選の所要時間は未検証です。
 
 地名と座標・部屋記号は[nJOY](https://i-njoy.net/zd7_top.html)の各章と照合。地形の参照先は[ホロドラム](https://zeldawiki.wiki/wiki/Holodrum)、[ウーラ](https://i-njoy.net/zd7_d11.html)、[ラブレンヌ](https://zeldawiki.wiki/wiki/Labrynna)。指輪は[大地](https://zeldacollection.de/en/walkthroughs/oracle-of-seasons/all-64-magic-rings/)・[時空](https://zeldacollection.de/en/walkthroughs/oracle-of-ages/all-64-magic-rings/)も参照。地図は攻略用の独自の図です。
+
+
+
+### 地図の確認範囲
+
+[大地・通常](https://www.youtube.com/watch?v=h0XGRnVwDvs&t=794s) の13分14秒付近で四隅のブロックと鍵、[32分10秒付近](https://www.youtube.com/watch?v=h0XGRnVwDvs&t=1930s)で氷と南岸の岩、34分42秒付近でフシギの実を確認。[時空・連動](https://www.youtube.com/watch?v=eyzJTpR9934&t=20167s) の5時間36分付近で桟橋、5時間38分付近で図書館、[5時間45分付近](https://www.youtube.com/watch?v=eyzJTpR9934&t=20722s)で王宮から番人までを再生して照合。全編の検証や実機通しプレイは未実施。映像は同梱していません。
+
+[海底と図書館](https://www.thonky.com/zelda-oracle-of-ages/ambi-palace)、[ミカヅキ島](https://zeldauniverse.net/guides/oracle-of-ages/sidequests/pieces-of-heart/)、[あらしの海](https://www.thonky.com/zelda-oracle-of-ages/sea-of-storms)、[四季の変化](https://i-njoy.net/zd7_d19.html)も照合。時空Lv8の石板は一覧と本文に座標差があるため、[北西の箱](https://www.youtube.com/watch?v=eyzJTpR9934&t=23594s)と[南東のトロッコ](https://www.youtube.com/watch?v=eyzJTpR9934&t=23906s)を[地下2階の部屋図](https://i-njoy.net/zd7_j08.html)と照合し、北西B1・南東F5としています。

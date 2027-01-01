@@ -20,7 +20,7 @@ var GAME = {
     cardEditorTab: "ggs-sample-card-editor-tab",
     chapterEditorTab: "ggs-sample-chapter-editor-tab"
   },
-  cache: "game-guide-studio-v35",
+  cache: "game-guide-studio-v36",
   cacheFiles: [
     "./",
     "./index.html",
@@ -77,6 +77,21 @@ var GAME = {
     "./maps/oracles-j9.webp",
     "./maps/oracles-j10.webp",
     "./maps/oracles-ritual.webp",
+    "./maps/oracles-s1.webp",
+    "./maps/oracles-s2.webp",
+    "./maps/oracles-s3.webp",
+    "./maps/oracles-s4.webp",
+    "./maps/oracles-sea.webp",
+    "./maps/oracles-book.webp",
+    "./maps/oracles-isle.webp",
+    "./maps/oracles-pd1.webp",
+    "./maps/oracles-pd3.webp",
+    "./maps/oracles-pd5.webp",
+    "./maps/oracles-pj2.webp",
+    "./maps/oracles-pj3.webp",
+    "./maps/oracles-pj5.webp",
+    "./maps/oracles-pj7.webp",
+    "./maps/oracles-climate.webp",
     "./maps/z2-west.png",
     "./maps/z2-death.png",
     "./maps/z2-maze.png",
@@ -164,3 +179,4 @@ var GAME = {
 };
 
 globalThis.GAME = GAME;
+
