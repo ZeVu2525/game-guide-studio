@@ -13,7 +13,7 @@ assert.strictEqual(guide.GAME.storage.state, "ggs-sample-state");
 assert.strictEqual(guide.GAME.storage.textEdits, "ggs-sample-text");
 assert.strictEqual(guide.GAME.storage.cardEdits, "ggs-sample-cards");
 assert.ok(!JSON.stringify(guide.GAME.storage).includes("ff7r"));
-assert.strictEqual(guide.GAME.cache, "game-guide-studio-v34");
+assert.strictEqual(guide.GAME.cache, "game-guide-studio-v35");
 assert.strictEqual(guide.GAME.themes.find(theme => theme.id === "accent").label, "ゼルダの伝説");
 assert.ok(!guide.GAME.themes.some(theme => theme.label === "ハイコントラスト"));
 const zeldaTheme = require("./theme-zelda.js");
@@ -1812,7 +1812,30 @@ assert.strictEqual(projects.importPackage({ app: "ff7r-guide", state: { checks: 
 assert.ok(projects.isGamePackage({ app: "ff7r-guide", kind: "game", game: { title: "古いガイド" }, route: { main: [] } }));
 const bundled = guide.BUNDLED_GAMES && guide.BUNDLED_GAMES[0];
 assert.ok(bundled && bundled.game.id === "zelda2");
-assert.strictEqual(guide.BUNDLED_GAMES.length, 3);
+assert.strictEqual(guide.BUNDLED_GAMES.length, 4);
+{
+  const pack = guide.BUNDLED_GAMES.find(p => p.game.id === "zelda-oracles");
+  const maps = new Set(pack.game.maps.map(m => m.id));
+  const cards = Object.values(pack.route).flat().flatMap(ch => ch.items);
+  assert.strictEqual(cards.length, 380);
+  assert.strictEqual(new Set(cards.map(c => c.id)).size, cards.length);
+  assert.strictEqual(pack.catalogs.rings.items.length, 64);
+  assert.strictEqual(pack.catalogs.quests.items.length, 20);
+  assert.strictEqual(pack.game.tracks.length, 4);
+  assert.strictEqual(maps.size, 29);
+  assert.strictEqual(pack.mapFiles.length, maps.size);
+  assert.ok(guide.GAME.cacheFiles.includes("./data/zelda-oracles.js"));
+  for (const c of cards) assert.ok(maps.has(c.map), c.id);
+  for (const m of pack.mapFiles) {
+    assert.ok(maps.has(m.id) && cards.some(c => c.map === m.id), m.id);
+    assert.ok(guide.GAME.cacheFiles.includes("./" + m.file), m.file);
+    const bytes = require("fs").readFileSync(require("path").join(__dirname, m.file));
+    assert.strictEqual(bytes.toString("ascii", 8, 12), "WEBP");
+  }
+  assert.strictEqual(progress.mapSegments("oracles-p", pack.game.maps).length, 8);
+  assert.strictEqual(progress.mapTabLabel("oracles-p", pack.game.maps), "昔");
+  assert.strictEqual(progress.mapSegments("oracles-j6", pack.game.maps).length, 1);
+}
 assert.ok(guide.BUNDLED_GAMES.some(pack => pack.game && pack.game.id === "ff-resonance"));
 assert.ok(guide.BUNDLED_GAMES.some(pack => pack.game && pack.game.id === "zelda2-video" && pack.game.title === "リンクの冒険（動画ルート）"));
 const videoPack = guide.BUNDLED_GAMES.find(pack => pack.game && pack.game.id === "zelda2-video");

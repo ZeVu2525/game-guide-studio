@@ -1794,6 +1794,10 @@
   function mapSegments(mapId, presets) {
     const ids = (presets || []).map(entry => entry && entry.id).filter(Boolean);
     const id = String(mapId || "");
+    if (/^oracles-/.test(id)) {
+      const entry = (presets || []).find(m => m && m.id === id);
+      if (entry && entry.atlas) return presets.filter(m => m && m.atlas === entry.atlas && m.id).map(m => m.id);
+    }
     const palace = id.match(/^(z2-palace-\d+)(?:-[a-z])?$/);
     if (palace) {
       const prefix = palace[1];
@@ -1845,7 +1849,7 @@
     const letter = text.match(/^(?:z2-palace-\d+|z2-town-.+)-([a-z])$/);
     if (letter) return letter[1].toUpperCase();
     const preset = (presets || []).find(entry => entry && entry.id === text);
-    return (preset && preset.label) || text || "地図";
+    return (preset && (preset.tabLabel || preset.label)) || text || "地図";
   }
 
   function mapChoice(map, files, presets) {

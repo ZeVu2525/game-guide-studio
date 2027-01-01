@@ -41,12 +41,14 @@
 | `data/zelda2.js` | 同梱の『リンクの冒険』（通常版・一本道）。見本と並べてゲーム一覧に出る |
 | `data/zelda2video.js` | 同梱の『リンクの冒険（動画ルート）』。通常版とは別のゲームとして一覧に出る |
 | `data/ff-resonance.js` | 同梱の『ファイナルファンタジー レゾナンス』（100%完全クリア・一本道）。ゲーム一覧に出る |
+| `data/zelda-oracles.js` | 『ふしぎの木の実』両順の攻略・指輪・合言葉・ボス |
+| `maps/oracles-*.webp` | 大地・ウーラ・時空の地形と収集地点、階別の部屋配置 |
 | `theme-zelda.js` | 「ゼルダの伝説」を、開いている作品の見た目に振り分ける |
 | `theme/zelda/` | 神々のトライフォースの絵。判別できないときもこちら |
 | `theme/zelda-nes/` | 初代ゼルダの伝説の絵 |
 | `theme/zelda-2/` | リンクの冒険の絵 |
 | `theme/zelda-awakening/` | 夢をみる島の絵 |
-| `sw.js` | オフライン用キャッシュ（`game-guide-studio-v34`） |
+| `sw.js` | オフライン用キャッシュ（`game-guide-studio-v35`） |
 
 保存キーは `ggs-` で始まり、ゲームごとに分かれます。見本は `ggs-sample-` です。
 
@@ -80,3 +82,11 @@ node test-guide.js
 ## ライセンス
 
 コードは [LICENSE-CODE.md](LICENSE-CODE.md)（MIT）です。見本の文章は、このツールの説明用です。特定のゲームの画像や文章は含みません。
+
+## ふしぎの木の実
+
+「ゲーム」で『ゼルダの伝説 ふしぎの木の実』を開き、①大地、②時空・連動、③時空・おもいで、④大地・連動の順で進めます。以前に個別に読み込んだゲームは別の保存枠です。
+
+「地図」から地上・収集・ウーラ・今昔のタブを切り替えられます。番号は右の凡例を参照してください。地形は画面単位で描き直した概略で、季節や仲間による全変化、海底の全通路には対応していません。ダンジョンは攻略で訪れる部屋とその順番を示します。部屋内のブロック配置や全ての扉を示す図ではありません。
+
+地名と座標・部屋記号は[nJOY](https://i-njoy.net/zd7_top.html)の各章と照合。地形の参照先は[ホロドラム](https://zeldawiki.wiki/wiki/Holodrum)、[ウーラ](https://i-njoy.net/zd7_d11.html)、[ラブレンヌ](https://zeldawiki.wiki/wiki/Labrynna)。指輪は[大地](https://zeldacollection.de/en/walkthroughs/oracle-of-seasons/all-64-magic-rings/)・[時空](https://zeldacollection.de/en/walkthroughs/oracle-of-ages/all-64-magic-rings/)も参照。地図は攻略用の独自の図です。

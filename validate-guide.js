@@ -12,7 +12,7 @@ function loadGuide() {
   const sandbox = { console };
   sandbox.globalThis = sandbox;
   const context = vm.createContext(sandbox);
-  for (const file of ["data/game.js", "data/route.js", "data/catalogs.js", "data/maps.js", "data/templates.js", "data/enemies.js", "data/presets.js", "data/zelda2.js", "data/zelda2video.js", "data/ff-resonance.js"]) {
+  for (const file of ["data/game.js", "data/route.js", "data/catalogs.js", "data/maps.js", "data/templates.js", "data/enemies.js", "data/presets.js", "data/zelda2.js", "data/zelda2video.js", "data/ff-resonance.js", "data/zelda-oracles.js"]) {
     vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context, { filename: file });
   }
   return {
@@ -39,7 +39,7 @@ function validateGuide(guide) {
   Object.keys(GAME.storage).forEach(key => {
     if (String(GAME.storage[key]).indexOf("ff7r") >= 0) fail("保存キーに ff7r が残っている: " + key);
   });
-  if (GAME.cache !== "game-guide-studio-v34") fail("キャッシュ名が game-guide-studio-v34 ではない");
+  if (GAME.cache !== "game-guide-studio-v35") fail("キャッシュ名が game-guide-studio-v35 ではない");
   if (!Array.isArray(GAME.enemyFields) || GAME.enemyFields.length < 3) fail("エネミー項目が足りない");
   if (!Array.isArray(GAME.enemyKinds) || GAME.enemyKinds.length < 2) fail("エネミーの種類が足りない");
   if (!guide.GuidePresets || guide.GuidePresets.list().length < 4) fail("ゲームの型が足りない");
@@ -207,8 +207,8 @@ function validateZelda(guide, fail) {
   const packs = guide.BUNDLED_GAMES || [];
   const pack = packs.find(item => item && item.game && item.game.id === "zelda2");
   const video = packs.find(item => item && item.game && item.game.id === "zelda2-video");
-  if (!pack || !video || packs.length !== 3) {
-    fail("同梱ゲームは zelda2 と zelda2-video と ff-resonance ではない");
+  if (!pack || !video || packs.length !== 4 || !packs.some(p => p.game.id === "zelda-oracles")) {
+    fail("同梱ゲーム4作品を確認してください");
     return;
   }
   if (pack.game.title !== "リンクの冒険") fail("zelda2 のタイトルが違う");
